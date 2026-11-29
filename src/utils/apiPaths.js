@@ -123,8 +123,6 @@ export const API_PATHS = {
 
   WALLET: {
     GET_WALLET: "/api/wallet",
-    INCREASE_BALANCE: "/api/wallet",
-    UPDATE_BALANCE: "/api/wallet",
   },
 
   ADMIN_PAYMENTS: {

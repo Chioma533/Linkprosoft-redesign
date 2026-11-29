@@ -41,7 +41,6 @@ export const authService = {
 
     const params = [`state=${encodeURIComponent(state)}`];
     url += '?' + params.join('&');
-    console.log('Google OAuth redirect URL with state:', url);
     window.location.assign(url);
     return { success: true, redirectUrl: url };
   },

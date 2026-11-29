@@ -24,6 +24,7 @@ const ProfessionalCard = ({
 }) => {
   const [bookmarked, setBookmarked] = useState(isBookmarked);
   const [isContacting, setIsContacting] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
 
   const handleBookmark = (event) => {
     event.stopPropagation();
@@ -100,15 +101,21 @@ const ProfessionalCard = ({
           <div className="flex items-center gap-3">
             {/* Avatar */}
             <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-gray-100 shrink-0 shadow-sm">
-              <img
-                src={avatarUrl}
-                alt={name}
-                className="w-full h-full object-cover"
-                onError={(e) => {
-                  e.target.style.display = "none";
-                  e.target.parentElement.innerHTML = `<div class="w-full h-full bg-[#016EA6]/10 flex items-center justify-center text-[#016EA6] font-bold text-sm">${name.charAt(0)}</div>`;
-                }}
-              />
+              {imageFailed ? (
+                <div
+                  aria-label={`${name} avatar unavailable`}
+                  className="w-full h-full bg-[#016EA6]/10 flex items-center justify-center text-[#016EA6] font-bold text-sm"
+                >
+                  {name.trim().charAt(0).toUpperCase() || "?"}
+                </div>
+              ) : (
+                <img
+                  src={avatarUrl}
+                  alt={name}
+                  className="w-full h-full object-cover"
+                  onError={() => setImageFailed(true)}
+                />
+              )}
             </div>
             {/* Name + Role */}
             <div className="min-w-0">

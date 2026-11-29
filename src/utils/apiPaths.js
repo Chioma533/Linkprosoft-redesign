@@ -151,8 +151,6 @@ export const API_PATHS = {
     UPDATE_USER_STATUS: (id) => `/api/admin/users/${id}/status`,
     VERIFICATION_QUEUE: "/api/admin/users/verification-queue",
     UPDATE_USER_VERIFICATION: (id) => `/api/admin/users/${id}/verification`,
-    IMPERSONATE_USER: (id) => `/api/admin/users/${id}/impersonate`,
-
     // Jobs Management
     JOBS_METRICS: "/api/admin/jobs/metrics",
     JOBS_LIST: "/api/admin/jobs",

@@ -72,6 +72,17 @@ export const useAuthStore = create((set, get) => ({
     });
   },
 
+  updateUser: (updates) =>
+    set((state) => {
+      if (!state.user || !updates) return state;
+      return {
+        user: {
+          ...state.user,
+          ...updates,
+        },
+      };
+    }),
+
   expireSession: () => {
     socketManager.disconnect();
     useMessagingStore.getState().reset();

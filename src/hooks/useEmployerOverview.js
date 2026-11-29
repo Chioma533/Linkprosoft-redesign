@@ -4,7 +4,15 @@ import { jobService } from "../api/services/jobService";
 const formatJob = (item) => ({
   id: String(item.id || item._id || "ORD-000"),
   title: item.title || "Untitled Job",
-  professional: item.professional || item.assignedProfessional?.name || "Direct Candidate",
+  professional:
+    item.acceptedProfessional?.fullName ||
+    item.acceptedProfessional?.name ||
+    item.professional?.fullName ||
+    item.professional?.name ||
+    (typeof item.professional === "string" ? item.professional : null) ||
+    item.assignedProfessional?.fullName ||
+    item.assignedProfessional?.name ||
+    "Direct Candidate",
   status: item.status || "Posted",
   actionText: item.status === "Completed" ? "Release Funds" : (item.status || "").toLowerCase().includes("escrow") ? "Fund Escrow" : "View Progress",
   category: item.category || item.skill?.name || "Services",

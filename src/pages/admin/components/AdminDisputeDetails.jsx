@@ -19,9 +19,10 @@ const AdminDisputeDetails = ({ dispute, onBack, onResolve }) => {
     downloadAll,
   } = useDisputeDetails(dispute);
 
-  const confirmResolution = (type, percentage) => {
+  const confirmResolution = async (type, percentage) => {
     setActiveModal(null);
-    onResolve?.(dispute.id, { type, percentage });
+    const resolved = await onResolve?.(dispute.id, { type, percentage });
+    if (resolved === false) return;
     setActiveModal("success");
   };
 
@@ -30,13 +31,10 @@ const AdminDisputeDetails = ({ dispute, onBack, onResolve }) => {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <h1 className="text-2xl sm:text-[28px] font-extrabold text-gray-900 tracking-tight">
-            {dispute.id || "#DSP-1024"}
+            {dispute.id || "Dispute"}
           </h1>
           <span className="bg-gray-100 text-gray-700 font-bold text-xs px-3 py-1 rounded-full">
-            Open
-          </span>
-          <span className="bg-[#FFF1F2] text-rose-600 font-bold text-xs px-3 py-1 rounded-full">
-            High priority
+            {dispute.statusText || dispute.status || "Unknown"}
           </span>
         </div>
       </div>
@@ -46,24 +44,24 @@ const AdminDisputeDetails = ({ dispute, onBack, onResolve }) => {
           <div className="bg-white rounded-3xl p-5 sm:p-6 border-none shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="font-extrabold text-gray-900 text-lg sm:text-xl tracking-tight">
-                {dispute.jobTitle || "Kitchen Plumbing Repair"}
+                {dispute.jobTitle || "Untitled job"}
               </h3>
               <span className="bg-[#FFF4E5] text-[#FF9800] font-bold text-xs px-3 py-1 rounded-full">
-                In Progress
+                {dispute.statusText || "Unknown"}
               </span>
             </div>
             <div className="space-y-3 pt-1 text-xs font-semibold">
               <div className="flex items-center justify-between text-gray-600">
                 <span className="text-gray-400">Job ID</span>
-                <span className="font-bold text-gray-900">#958603</span>
+                <span className="font-bold text-gray-900">{dispute.jobId ? `#${String(dispute.jobId).replace(/^#/, "")}` : "Unavailable"}</span>
               </div>
               <div className="flex items-center justify-between text-gray-600">
                 <span className="text-gray-400">Category</span>
-                <span className="font-bold text-gray-900">Plumbing</span>
+                <span className="font-bold text-gray-900">{dispute.category || "Unavailable"}</span>
               </div>
               <div className="flex items-center justify-between text-gray-600">
                 <span className="text-gray-400">Date Issued</span>
-                <span className="font-bold text-gray-900">23 Jun, 2026</span>
+                <span className="font-bold text-gray-900">{dispute.date || "Unavailable"}</span>
               </div>
             </div>
           </div>
@@ -73,10 +71,10 @@ const AdminDisputeDetails = ({ dispute, onBack, onResolve }) => {
               Dispute Overview
             </h3>
             <span className="inline-block bg-[#E0F2FE] text-[#016EA6] px-3.5 py-1 rounded-full font-bold text-xs">
-              Reason: Incomplete Deliverables
+              Reason: {dispute.reason || "Unavailable"}
             </span>
             <p className="text-xs font-medium text-gray-500 leading-relaxed pt-1">
-              The client claims that the plumbing work was completed, but within 24 hours the newly installed kitchen sink began leaking beneath the cabinet. The professional has not responded to follow-up messages or scheduled a repair visit.
+              {dispute.description || "No dispute description was supplied by the server."}
             </p>
           </div>
 

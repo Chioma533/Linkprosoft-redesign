@@ -280,20 +280,6 @@ export const adminService = {
     }
   },
 
-  /**
-   * Impersonate user session
-   * POST /api/admin/users/:id/impersonate
-   * @param {string} id
-   */
-  impersonateUser: async (id) => {
-    try {
-      const response = await axiosInstance.post(API_PATHS.ADMIN.IMPERSONATE_USER(id));
-      return response.data;
-    } catch (error) {
-      console.warn("[adminService] impersonateUser error:", error.response?.data || error.message);
-      throw error;
-    }
-  },
 
   // ==========================================
   // SCREEN 3: JOBS MANAGEMENT

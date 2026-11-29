@@ -7,7 +7,6 @@ import {
   Wallet,
 } from "lucide-react";
 import { useState } from "react";
-import TopUpIcon from "../../../components/icons/TopUpIcon";
 import StatsCard from "../../../components/ui/StatsCard";
 import { greeting } from "../../../utils/greeting";
 import { formatCurrency } from "../../../utils/walletFormatting";
@@ -55,9 +54,9 @@ const WalletOverview = ({
                   onClick={onOpenWithdraw}
                   className="md:hidden bg-[#E8F3FF] text-[#104F84] hover:bg-[#D7E9FF] px-3.5 py-2 rounded-full text-[11px] font-semibold flex items-center gap-2.5 cursor-pointer"
                 >
-                  <span>Top Up Wallet</span>
+                  <span>Withdraw Funds</span>
                   <span className="flex h-8 w-8 items-center justify-center rounded-2xl bg-white border border-[#D7E9FF]">
-                    <TopUpIcon className="w-4 h-4 text-[#104F84]" />
+                    <ArrowUpRight className="w-4 h-4 text-[#104F84]" />
                   </span>
                 </button>
               </div>
@@ -86,9 +85,9 @@ const WalletOverview = ({
               onClick={onOpenWithdraw}
               className="hidden whitespace-nowrap md:flex bg-[#E8F3FF] text-[#104F84] hover:bg-[#D7E9FF] px-5 py-3 rounded-full text-sm font-semibold transition-all duration-300 items-center justify-center gap-3 relative z-10 cursor-pointer active:scale-95"
             >
-              <span>Top Up Wallet</span>
+              <span>Withdraw Funds</span>
               <span className="flex h-6 w-10 items-center justify-center rounded-2xl bg-white border border-[#D7E9FF]">
-                <TopUpIcon className="w-4 h-4 text-[#104F84]" />
+                <ArrowUpRight className="w-4 h-4 text-[#104F84]" />
               </span>
             </button>
           </div>

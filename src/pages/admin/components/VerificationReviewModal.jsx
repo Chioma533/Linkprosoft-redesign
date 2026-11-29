@@ -14,10 +14,6 @@ import {
 import { toast } from "react-hot-toast";
 import VerificationSuccessModal from "./VerificationSuccessModal";
 
-// Placeholders for illustrations to match design
-import docPlaceholder from "../../../assets/images/preview-verification_illustration.png";
-import facePlaceholder from "../../../assets/images/faceverification_illustration.jpg";
-
 const VerificationReviewModal = ({ request, onClose, onApprove, onReject }) => {
   const [rejectionText, setRejectionText] = useState("");
   const [showSuccessModal, setShowSuccessModal] = useState(false);
@@ -36,9 +32,7 @@ const VerificationReviewModal = ({ request, onClose, onApprove, onReject }) => {
   const handleActionApprove = async () => {
     setIsProcessing(true);
     try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      onApprove(request.id);
+      await onApprove(request.id);
       setShowSuccessModal(true);
     } catch (error) {
       toast.error("Failed to approve request.");
@@ -147,11 +141,15 @@ const VerificationReviewModal = ({ request, onClose, onApprove, onReject }) => {
                   </h5>
                 </div>
                 <div className="h-40 sm:h-44 bg-gray-50 border border-gray-100 rounded-lg flex items-center justify-center overflow-hidden relative group">
-                  <img
-                    src={docPlaceholder}
-                    alt="Document proof"
-                    className="max-h-full max-w-full object-contain p-2"
-                  />
+                  {request.idDocumentUrl || request.documents?.idFront ? (
+                    <img
+                      src={request.idDocumentUrl || request.documents?.idFront}
+                      alt="Uploaded document proof"
+                      className="max-h-full max-w-full object-contain p-2"
+                    />
+                  ) : (
+                    <span className="text-[10px] text-gray-400">Document unavailable</span>
+                  )}
                   <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                     <span className="bg-white/90 text-gray-800 text-[10px] font-bold px-2.5 py-1 rounded-md shadow-xs">
                       Click to view scan
@@ -171,11 +169,15 @@ const VerificationReviewModal = ({ request, onClose, onApprove, onReject }) => {
                   </h5>
                 </div>
                 <div className="h-40 sm:h-44 bg-gray-50 border border-gray-100 rounded-lg flex items-center justify-center overflow-hidden relative group">
-                  <img
-                    src={facePlaceholder}
-                    alt="User verification selfie"
-                    className="max-h-full max-w-full object-contain p-2"
-                  />
+                  {request.selfieUrl || request.documents?.selfie ? (
+                    <img
+                      src={request.selfieUrl || request.documents?.selfie}
+                      alt="Uploaded verification selfie"
+                      className="max-h-full max-w-full object-contain p-2"
+                    />
+                  ) : (
+                    <span className="text-[10px] text-gray-400">Selfie unavailable</span>
+                  )}
                   <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                     <span className="bg-white/90 text-gray-800 text-[10px] font-bold px-2.5 py-1 rounded-md shadow-xs">
                       Compare facial profile

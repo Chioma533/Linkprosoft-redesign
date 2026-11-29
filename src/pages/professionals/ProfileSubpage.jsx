@@ -14,6 +14,7 @@ import ProfilePortfolioModal from "../../components/professional/profile/Profile
 import ProfileCertificationModal from "../../components/professional/profile/ProfileCertificationModal";
 import { useProfessionalProfile } from "../../hooks/useProfessionalProfile";
 import { useDashboardStore } from "../../store/dashboardStore";
+import ProfileSkeleton from "../../components/common/preloader/dashboard/ProfileSkeleton";
 
 const ProfileSubpage = () => {
   const profile = useProfessionalProfile();
@@ -64,11 +65,7 @@ const ProfileSubpage = () => {
   };
 
   if (profile.isLoading) {
-    return (
-      <div className="flex min-h-64 items-center justify-center rounded-3xl border border-gray-100/50 bg-white text-sm text-gray-500">
-        Loading your profile…
-      </div>
-    );
+    return <ProfileSkeleton />;
   }
 
   const loadErrors = Object.values(profile.loadErrors);

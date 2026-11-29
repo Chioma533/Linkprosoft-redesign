@@ -5,19 +5,11 @@ import {
   Split,
   Wallet,
 } from "lucide-react";
-import { toast } from "react-hot-toast";
-
 const PartyCard = ({ name, role, onView }) => (
   <div className="bg-gray-50/70 rounded-2xl p-4 border-none text-center space-y-2">
-    <img
-      src={
-        role === "Client"
-          ? "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80"
-          : "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80"
-      }
-      alt={role}
-      className="w-12 h-12 rounded-full object-cover mx-auto"
-    />
+    <div className="w-12 h-12 rounded-full bg-blue-50 text-[#016EA6] mx-auto flex items-center justify-center font-bold text-sm">
+      {name === "Unknown" ? "?" : name.charAt(0).toUpperCase()}
+    </div>
     <div>
       <div className="flex items-center justify-center gap-1.5">
         <h5 className="text-xs font-bold text-gray-800">{name}</h5>
@@ -25,17 +17,15 @@ const PartyCard = ({ name, role, onView }) => (
           {role}
         </span>
       </div>
-      <p className="text-[10px] text-gray-400 font-medium truncate mt-0.5">
-        samuel293@gmail.com
-      </p>
-      <p className="text-[10px] text-gray-500 font-bold mt-1">12 jobs posted</p>
+      {onView && (
+        <button
+          onClick={onView}
+          className="mt-2 w-full py-2 bg-[#016EA6] hover:bg-[#015582] text-white font-bold text-xs rounded-xl transition-all cursor-pointer border-none"
+        >
+          View Profile
+        </button>
+      )}
     </div>
-    <button
-      onClick={onView}
-      className="w-full py-2 bg-[#016EA6] hover:bg-[#015582] text-white font-bold text-xs rounded-xl transition-all cursor-pointer border-none"
-    >
-      View Profile
-    </button>
   </div>
 );
 
@@ -55,6 +45,7 @@ const ResolutionAction = ({ icon: Icon, label, onClick }) => (
 );
 
 const DisputeSidePanel = ({
+  dispute,
   onSelectParty,
   onOpenResolution,
 }) => (
@@ -65,24 +56,24 @@ const DisputeSidePanel = ({
       </h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <PartyCard
-          name="Samuel Owoniyi"
+          name={dispute?.employer || "Unknown"}
           role="Client"
           onView={() =>
             onSelectParty({
-              name: "Samuel Owoniyi",
+              name: dispute?.employer || "Unknown",
               role: "Client",
-              email: "samuel293@gmail.com",
+              email: dispute?.employerEmail || "Email unavailable",
             })
           }
         />
         <PartyCard
-          name="Samuel Owoniyi"
+          name={dispute?.professional || "Unknown"}
           role="Professional"
           onView={() =>
             onSelectParty({
-              name: "Samuel Owoniyi",
+              name: dispute?.professional || "Unknown",
               role: "Professional",
-              email: "samuel293@gmail.com",
+              email: dispute?.professionalEmail || "Email unavailable",
             })
           }
         />
@@ -102,16 +93,18 @@ const DisputeSidePanel = ({
         <div>
           <span className="text-xs text-white/80 font-medium block">Money hold</span>
           <span className="text-2xl sm:text-3xl font-extrabold block mt-1">
-            ₦540,000
+            {dispute?.amount || "—"}
           </span>
         </div>
         <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0">
           <Lock className="w-7 h-7 stroke-[2]" />
         </div>
       </div>
-      <p className="text-[11px] font-medium text-gray-400">
-        Funded Jan 5, 2024 ● Paid with card: Visa ****4242
-      </p>
+      {dispute?.date && (
+        <p className="text-[11px] font-medium text-gray-400">
+          Dispute posted {dispute.date}
+        </p>
+      )}
     </div>
 
     <div className="bg-white rounded-3xl p-5 sm:p-6 border-none shadow-xs space-y-4">
@@ -133,11 +126,6 @@ const DisputeSidePanel = ({
           icon={Split}
           label="Split Money"
           onClick={() => onOpenResolution("split")}
-        />
-        <ResolutionAction
-          icon={Lock}
-          label="Keep Escrow on Hold"
-          onClick={() => toast.success("Dispute status kept on hold.")}
         />
       </div>
     </div>

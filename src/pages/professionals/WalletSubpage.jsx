@@ -1,12 +1,10 @@
 import { useState } from "react";
 import { useWalletData } from "../../hooks/useWalletData";
-import { useDashboardStore } from "../../store/dashboardStore";
 import WalletOverview from "./components/WalletOverview";
 import WithdrawalModal from "./components/WithdrawalModal";
 
 const WalletSubpage = () => {
   const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
-  const { setActiveTab } = useDashboardStore();
   const {
     user,
     availableBalance,
@@ -36,10 +34,7 @@ const WalletSubpage = () => {
       />
       <WithdrawalModal
         isOpen={isWithdrawOpen}
-        userName={userName}
-        availableBalance={availableBalance}
         onClose={() => setIsWithdrawOpen(false)}
-        onGoHome={() => setActiveTab("overview")}
       />
     </>
   );

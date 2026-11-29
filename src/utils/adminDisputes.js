@@ -18,7 +18,7 @@ export const formatDisputeTrend = (trend) => {
 
 export const normalizeDispute = (dispute) => {
   const rawStatus = String(dispute.status || "open").toLowerCase();
-  const rawAmount = dispute.amount || dispute.disputedAmount || 0;
+  const rawAmount = dispute.amount ?? dispute.disputedAmount ?? null;
   const disputeId = dispute.id || dispute._id;
   const statusText =
     rawStatus === "resolved"
@@ -32,32 +32,36 @@ export const normalizeDispute = (dispute) => {
       ? String(disputeId).startsWith("#")
         ? String(disputeId)
         : `#${disputeId}`
-      : `#DSP-${Math.floor(Math.random() * 10000)}`,
-    rawId: disputeId || "DSP-1024",
-    jobId: dispute.jobId || dispute.job?.id || "JOB-703",
-    jobTitle: dispute.jobTitle || dispute.job?.title || "Kitchen Plumbing",
+      : "—",
+    rawId: disputeId || null,
+    jobId: dispute.jobId || dispute.job?.id || null,
+    jobTitle: dispute.jobTitle || dispute.job?.title || "Untitled job",
     raisedBy:
       dispute.raisedBy?.name ||
-      (typeof dispute.raisedBy === "string" ? dispute.raisedBy : "Samuel O"),
+      (typeof dispute.raisedBy === "string" ? dispute.raisedBy : "Unknown"),
     against:
       dispute.against?.name ||
-      (typeof dispute.against === "string" ? dispute.against : "Elvis C"),
+      (typeof dispute.against === "string" ? dispute.against : "Unknown"),
     employer:
       dispute.employer?.name ||
-      (typeof dispute.employer === "string" ? dispute.employer : "Samuel O"),
+      (typeof dispute.employer === "string" ? dispute.employer : "Unknown"),
     professional:
       dispute.professional?.name ||
       (typeof dispute.professional === "string"
         ? dispute.professional
-        : "Elvis C"),
+        : "Unknown"),
     amount:
       typeof rawAmount === "number"
         ? `₦${rawAmount.toLocaleString()}`
-        : rawAmount,
-    numericAmount: typeof rawAmount === "number" ? rawAmount : 0,
-    reason: dispute.reason || "Poor Workmanship",
+        : rawAmount || "—",
+    numericAmount: typeof rawAmount === "number" ? rawAmount : null,
+    reason: dispute.reason || "Reason unavailable",
     status: rawStatus === "under_review" ? "review" : rawStatus,
     statusText,
+    category: dispute.category || dispute.job?.category || null,
+    description: dispute.description || dispute.details || null,
+    employerEmail: dispute.employer?.email || (typeof dispute.employerEmail === "string" ? dispute.employerEmail : null),
+    professionalEmail: dispute.professional?.email || (typeof dispute.professionalEmail === "string" ? dispute.professionalEmail : null),
     date: dispute.createdAt
       ? new Date(dispute.createdAt)
           .toLocaleDateString("en-GB", {

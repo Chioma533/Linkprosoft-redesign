@@ -29,8 +29,6 @@ const DisputeResolutionModal = ({
         <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl relative text-center">
           <div className="relative z-10 my-4 inline-flex items-center justify-center">
             <div className="flex items-center -space-x-4">
-              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" className="w-16 h-16 rounded-full border-2 border-white object-cover" alt="Client" />
-              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" className="w-16 h-16 rounded-full border-2 border-white object-cover" alt="Professional" />
               <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-7 h-7 bg-emerald-500 rounded-full border-2 border-white flex items-center justify-center text-white">
                 <Check className="w-4 h-4 stroke-[3]" />
               </div>
@@ -38,7 +36,7 @@ const DisputeResolutionModal = ({
           </div>
           <h3 className="text-xl font-extrabold text-gray-900">Dispute Resolved Successfully</h3>
           <p className="text-xs font-semibold text-gray-500 max-w-xs mx-auto leading-relaxed mt-2">
-            The dispute is now closed. Both parties have been notified, and funds have been processed.
+            The resolution was accepted by the server. Reloading will confirm the latest dispute status.
           </p>
           <div className="space-y-2.5 mt-7">
             <button onClick={onClose} className="w-full py-3.5 bg-[#016EA6] text-white font-bold text-sm rounded-full cursor-pointer border-none">View Details</button>
@@ -70,8 +68,8 @@ const DisputeResolutionModal = ({
           </div>
         ) : (
           <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-xs my-4">
-            <p className="text-sm font-extrabold text-gray-900">{type === "release" ? "Samuel Owoniyi" : "Elvis Chimanda"}</p>
-            <p className="text-xs text-gray-500 mt-1">samuel293@gmail.com</p>
+            <p className="text-sm font-extrabold text-gray-900">Confirm resolution</p>
+            <p className="text-xs text-gray-500 mt-1">This action is submitted to the platform for processing.</p>
           </div>
         )}
 

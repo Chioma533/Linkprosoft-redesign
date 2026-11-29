@@ -18,10 +18,6 @@ import { toast } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import VerificationSuccessModal from "./VerificationSuccessModal";
 
-// Placeholder images
-import docPlaceholder from "../../../assets/images/preview-verification_illustration.png";
-import facePlaceholder from "../../../assets/images/faceverification_illustration.jpg";
-
 const VerificationRequestDetailPage = ({ request, onApprove, onReject }) => {
   const navigate = useNavigate();
   const [rejectionReason, setRejectionReason] = useState("");
@@ -44,9 +40,7 @@ const VerificationRequestDetailPage = ({ request, onApprove, onReject }) => {
   const handleApprove = async () => {
     setIsProcessing(true);
     try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      onApprove(request.id);
+      await onApprove(request.id);
       setShowSuccessModal(true);
       toast.success("Verification request approved successfully.");
     } catch (error) {
@@ -69,10 +63,8 @@ const VerificationRequestDetailPage = ({ request, onApprove, onReject }) => {
 
     setIsProcessing(true);
     try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
       const fullReason = `${rejectionCategory}: ${rejectionReason}`;
-      onReject(request.id, fullReason);
+      await onReject(request.id, fullReason);
       toast.success("Verification request rejected.");
       navigate(-1);
     } catch (error) {
@@ -200,11 +192,15 @@ const VerificationRequestDetailPage = ({ request, onApprove, onReject }) => {
                   </div>
 
                   <div className="relative h-56 bg-gray-50 border border-gray-100 rounded-xl flex items-center justify-center overflow-hidden group">
-                    <img
-                      src={docPlaceholder}
-                      alt="Document proof"
-                      className="max-h-full max-w-full object-contain p-3"
-                    />
+                    {request.idDocumentUrl || request.documents?.idFront ? (
+                      <img
+                        src={request.idDocumentUrl || request.documents?.idFront}
+                        alt="Uploaded document proof"
+                        className="max-h-full max-w-full object-contain p-3"
+                      />
+                    ) : (
+                      <span className="text-xs text-gray-400">Document unavailable</span>
+                    )}
 
                     {/* Hover overlay */}
                     <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-2 justify-center">
@@ -230,11 +226,15 @@ const VerificationRequestDetailPage = ({ request, onApprove, onReject }) => {
                   </div>
 
                   <div className="relative h-56 bg-gray-50 border border-gray-100 rounded-xl flex items-center justify-center overflow-hidden group">
-                    <img
-                      src={facePlaceholder}
-                      alt="Verification selfie"
-                      className="max-h-full max-w-full object-contain p-3"
-                    />
+                    {request.selfieUrl || request.documents?.selfie ? (
+                      <img
+                        src={request.selfieUrl || request.documents?.selfie}
+                        alt="Uploaded verification selfie"
+                        className="max-h-full max-w-full object-contain p-3"
+                      />
+                    ) : (
+                      <span className="text-xs text-gray-400">Selfie unavailable</span>
+                    )}
 
                     {/* Hover overlay */}
                     <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-2 justify-center">

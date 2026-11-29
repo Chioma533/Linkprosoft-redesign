@@ -760,9 +760,52 @@ Until these decisions are made, implementation may proceed only on safe preparat
 
 The program is complete only when every numbered finding above has passed its stated acceptance criteria, no P0 remains open, P1 exceptions have an accountable owner/date/risk acceptance, production configuration/migration/test evidence is archived, and staging smoke tests prove the critical user journeys on the exact deployment topology intended for launch.
 
+## Approved-architecture implementation update - 2026-11-29
+
+- **LP-SEC-001:** Public direct wallet mutation has been safely contained with explicit `410 Gone` responses and removal of browser mutation helpers. This is not a ledger implementation. `LINKPROSOFT_FINANCIAL_MIGRATION_AND_RECONCILIATION.md` documents the verified financial tables/pathways and the evidence required before creating ledger schema or opening entries.
+- **LP-BE-004 / LP-OPS-003 / LP-SEC-004 / LP-SEC-005 / LP-BE-005:** `LINKPROSOFT_PRODUCTION_TOPOLOGY_REPORT.md` confirms source alignment with the Vercel `/api` to Render rewrite and identifies the unverified proxy/cookie/OAuth/Redis/WebSocket controls. Production settings must not be inferred or changed from source review alone.
+- **LP-BE-006 / LP-SEC-002:** The legacy bearer-token impersonation endpoint is disabled pending policy. Re-enablement requires the approved dedicated-session design: a stored session ID, actor/subject identity, exact expiry, revocation, no refresh, protected target/route policy, audit events, and frontend active/stop state. Do not replace this with another browser-readable JWT.
+
 ## Implementation refinements recorded 2026-11-29
 
 - **LP-SEC-002 / LP-BE-006:** Standard browser authentication endpoints are token-free, but impersonation remains a separate bearer-token exposure. It must not be treated as resolved by the ordinary auth-response change. The approved end state is a separately signed, short-lived, revocable impersonation session with a reason, actor/target/session claims, durable audit trail, no refresh, sensitive-route restrictions, and a persistent frontend banner. This requires an explicit privileged-admin policy and session-version work from LP-SEC-006.
 - **LP-DB-002:** CI already contains a disposable `linkprosoft_test` PostgreSQL service. The test guard requires the workflow to set `TEST_DATABASE_URL` explicitly, which is now part of the implementation. Reproducible schema provisioning cannot safely be added until LP-DB-001 has an approved ordered legacy migration manifest; duplicate migration prefixes make filename sorting unsafe. The integration suite also needs transactional fixture cleanup or per-worker schemas after that manifest exists.
 - **LP-BE-001:** The safe interim disposition is explicit `501 Not Implemented` for the unimplemented list/detail/update/delete operations, rather than false successful responses. Frontend tracing found no callers for those four endpoints. Implementing full assignment CRUD remains dependent on payment/dispute transition policy.
 - **LP-OPS-001:** A bounded ordered shutdown routine is appropriate without changing deployment topology: stop HTTP acceptance, close Socket.IO, Redis, and PostgreSQL once, and exit. Readiness endpoint semantics and platform probe configuration remain staging/deployment work and must not be inferred from source alone.
+
+## Confirmed financial architecture update - 2026-11-29
+
+The following rules supersede earlier speculative wallet assumptions:
+
+1. Employer wallet balances are real employer money.
+2. Employers cannot unrestrictedly withdraw unused wallet funds. Such withdrawals require an authorized and audited support/admin process.
+3. Funding a job leaves money in the employer wallet; it is not escrow.
+4. The appointment/recruitment event is the intended trigger for an atomic, idempotent wallet-to-escrow transfer.
+5. Escrow is a separate Linkprosoft liability and must remain separate from platform revenue and professional payable funds.
+6. An approved refund returns verified funds to the employer wallet and links to the original escrow funding and job.
+7. Refund credit is prohibited from request-only or unconfirmed-provider operations and must be duplicate-safe.
+8. Professionals may withdraw once released funds become available. Request, transfer initiation, and confirmed settlement are separate states.
+
+Partial refunds and funded-job reservation require approval and must not be invented or implemented.
+
+### Existing implementation conflicts
+
+- `acceptAndFundService.ts` performs assignment and application state changes in a database transaction but does not move wallet or escrow funds.
+- `PaymentScreen.jsx` initiates payment after acceptance and describes it as escrow, while the backend creates a Paystack `pending_payment` row and has no wallet debit or escrow ledger.
+- Employer wallet storage is a mutable snapshot only; no ledger or deposit/refund/withdrawal history exists.
+- No professional payable wallet or payout-request creation endpoint is implemented. The professional withdrawal modal is UI-only and falsely claims instant fee-adjusted settlement.
+- Payout approval can mark a transfer `completed` even after a transfer result was unavailable. It must distinguish initiation from confirmed settlement.
+- Refund paths call Paystack and update local records without one atomic wallet/escrow/refund ledger transaction.
+- Admin finance routes are admin-only and audit events are written best-effort, without a fully approved support-withdrawal or dual-authorization policy.
+
+### Safest implementation sequence
+
+1. Complete migration/schema and historical reconciliation evidence.
+2. Obtain and approve all opening balances and wallet/reservation/refund policies.
+3. Implement a durable immutable ledger and financial account model before replacing wallet mutations.
+4. Add verified wallet deposit posting and duplicate-safe provider event handling.
+5. Implement appointment-triggered wallet-to-escrow posting inside the assignment transaction, with a database idempotency key.
+6. Implement release to professional payable balance and separate platform revenue recognition.
+7. Implement professional withdrawal request, provider transfer initiation, settlement confirmation and retry states.
+8. Implement approved/confirmed refunds and partial refunds only if the approved policy permits them.
+9. Implement authorised support/admin employer withdrawal with reason, ticket, dual approval and immutable audit.

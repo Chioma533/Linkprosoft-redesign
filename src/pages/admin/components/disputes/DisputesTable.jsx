@@ -17,6 +17,8 @@ const DisputesTable = ({
   onRaisedByChange,
   onStatusChange,
   onView,
+  pagination,
+  onPageChange,
 }) => (
   <div className="bg-white rounded-3xl p-5 sm:p-7 mt-6 shadow-xs border-none">
     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
@@ -170,25 +172,26 @@ const DisputesTable = ({
 
     <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mt-6 pt-2 border-none">
       <span className="text-xs font-medium text-gray-500">
-        Showing page 1 of 5 pages
+        Showing page {pagination?.page || 1} of {pagination?.totalPages || 1} pages
       </span>
 
       <div className="flex items-center gap-1.5">
-        {[1, 2, 3].map((page) => (
-          <button
-            key={page}
-            className={`w-6 h-6 rounded text-xs font-semibold flex items-center justify-center cursor-pointer border-none ${
-              page === 1
-                ? "bg-[#1E1B4B] text-white shadow-xs"
-                : "hover:bg-gray-100 text-gray-500"
-            }`}
-          >
-            {page}
-          </button>
-        ))}
-        <span className="text-xs text-gray-400 px-1">...</span>
-        <button className="w-6 h-6 rounded hover:bg-gray-100 text-gray-500 font-semibold text-xs flex items-center justify-center cursor-pointer border-none">
-          5
+        <button
+          disabled={(pagination?.page || 1) <= 1}
+          onClick={() => onPageChange((pagination?.page || 1) - 1)}
+          className="px-2 h-6 rounded hover:bg-gray-100 disabled:opacity-40 text-gray-500 font-semibold text-xs border-none"
+        >
+          Previous
+        </button>
+        <span className="text-xs text-gray-500 px-1">
+          {pagination?.page || 1}
+        </span>
+        <button
+          disabled={(pagination?.page || 1) >= (pagination?.totalPages || 1)}
+          onClick={() => onPageChange((pagination?.page || 1) + 1)}
+          className="px-2 h-6 rounded hover:bg-gray-100 disabled:opacity-40 text-gray-500 font-semibold text-xs border-none"
+        >
+          Next
         </button>
       </div>
     </div>

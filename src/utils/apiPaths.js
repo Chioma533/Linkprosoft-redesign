@@ -34,6 +34,7 @@ export const API_PATHS = {
     GET_MY_PROFILE: "/api/profiles/me",
     UPDATE_PROFILE: "/api/profiles/me",
     UPDATE_MY_PROFILE: "/api/profiles/me",
+    UPDATE_MY_EMPLOYER_PROFILE: "/api/profiles/employers/me",
     DELETE_MY_PROFILE: "/api/profiles/me",
     GET_PROFILE_BY_USER_ID: (userId) => `/api/profiles/${userId}`,
     GET_DETAILED_PROFILE: (userId) => `/api/profiles/${userId}/detailed`,

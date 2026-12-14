@@ -29,6 +29,7 @@ const EmployerManageJobsSubpage = ({ onViewProject }) => {
   const panelProps = {
     greeting,
     userName,
+    verificationUser: user,
     onPostJob: () => setShowWizard(true),
     upcomingJobsCount: jobs.upcomingJobsCount,
     completedJobsCount: jobs.completedJobsCount,

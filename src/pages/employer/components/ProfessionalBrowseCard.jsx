@@ -1,5 +1,5 @@
 import { toast } from "react-hot-toast";
-import { FiCheckCircle, FiMail, FiStar, FiBookmark } from "react-icons/fi";
+import { FiMail, FiStar, FiBookmark } from "react-icons/fi";
 import VerificationBadge from "../../../components/common/VerificationBadge";
 import {
   formatProfessionalCurrency,
@@ -65,12 +65,13 @@ const ProfessionalBrowseCard = ({ professional, variant = "desktop" }) => {
             {professional.avatarUrl ? (
               <img src={professional.avatarUrl} alt={`${name} avatar`} className="w-full h-full object-cover rounded-full" />
             ) : initials}
-            <span className="absolute -bottom-1 -right-1 w-5 h-5 bg-green-500 rounded-full border-2 border-white flex items-center justify-center" title="Verified Pro">
-              <FiCheckCircle className="w-3 h-3 text-white fill-current" />
-            </span>
+            <VerificationBadge user={verificationUser} variant="avatar" size="sm" className="absolute -bottom-1 -right-1" />
           </div>
           <div>
-            <h3 className="font-bold text-gray-900 text-sm leading-tight">{name}</h3>
+            <div className="flex items-center gap-1.5">
+              <h3 className="font-bold text-gray-900 text-sm leading-tight">{name}</h3>
+              <VerificationBadge user={verificationUser} size="sm" />
+            </div>
             <span className="text-[10px] text-gray-400 font-bold">{professional.profession || professional.role || "Professional"}</span>
           </div>
         </div>

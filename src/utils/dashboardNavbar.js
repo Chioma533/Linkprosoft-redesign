@@ -4,8 +4,15 @@ export const isUserVerified = (user) =>
   Boolean(
     user?.isVerified ||
     user?.is_verified ||
+    user?.account_verified ||
+    user?.verified === true ||
+    user?.verified === "verified" ||
     user?.verificationStatus === "verified" ||
-    user?.verification_status === "verified"
+    user?.verificationStatus === "approved" ||
+    user?.verification_status === "verified" ||
+    user?.verification_status === "approved" ||
+    user?.verification?.status === "verified" ||
+    user?.verification?.status === "approved"
   );
 
 export const getUserDisplayName = (user, role, professionalFallback = "Queen Michael") =>

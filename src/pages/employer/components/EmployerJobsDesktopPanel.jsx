@@ -8,11 +8,13 @@ import {
   FiXCircle,
 } from "react-icons/fi";
 import StatsCard from "../../../components/ui/StatsCard";
+import VerificationBadge from "../../../components/common/VerificationBadge";
 import { formatEmployerJobCurrency, getEmployerJobStatusStyle } from "../../../utils/employerJobFormatting";
 
 const EmployerJobsDesktopPanel = ({
   greeting,
   userName,
+  verificationUser,
   onPostJob,
   totalAllJobs,
   upcomingJobsCount,
@@ -35,7 +37,13 @@ const EmployerJobsDesktopPanel = ({
 }) => (
   <div className="hidden md:block space-y-8">
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div><h2 className="text-2xl font-normal text-gray-900">{greeting} {userName}</h2><p className="text-sm text-gray-400 mt-1 font-light">Manage your jobs and payments effortlessly.</p></div>
+      <div>
+        <div className="flex items-center gap-2">
+          <h2 className="text-2xl font-normal text-gray-900">{greeting} {userName}</h2>
+          <VerificationBadge user={{ ...verificationUser, role: verificationUser?.role || "employer" }} size="md" />
+        </div>
+        <p className="text-sm text-gray-400 mt-1 font-light">Manage your jobs and payments effortlessly.</p>
+      </div>
       <button onClick={onPostJob} className="flex items-center justify-center gap-2 bg-[#016EA6] hover:bg-[#061EA6] text-white px-6 py-2.5 rounded-full text-xs font-bold transition-all duration-300 cursor-pointer self-start sm:self-center"><FiPlus className="w-4 h-4" /><span>Post a Job</span></button>
     </div>
 

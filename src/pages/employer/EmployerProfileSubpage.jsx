@@ -5,12 +5,19 @@ import {
   CalendarDays,
   Check,
   CircleUserRound,
+  Edit2,
   LockKeyhole,
+  LoaderCircle,
   MapPin,
   RefreshCw,
+  Save,
+  X,
 } from "lucide-react";
+import { toast } from "react-hot-toast";
+import { authService } from "../../api/services/authService";
 import { profileService } from "../../api/services/profileService";
 import Avatar from "../../components/common/Avatar";
+import VerificationBadge from "../../components/common/VerificationBadge";
 import { useAuthStore } from "../../store/authStore";
 
 const formatDate = (value, options = { month: "short", year: "numeric" }) => {
@@ -61,10 +68,13 @@ const JobRow = ({ job }) => (
 );
 
 const EmployerProfileSubpage = ({ employerId }) => {
-  const { user } = useAuthStore();
+  const { user, updateUser } = useAuthStore();
   const [profile, setProfile] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [editForm, setEditForm] = useState({ profession: "", bio: "", location: "" });
 
   const loadProfile = useCallback(async () => {
     setIsLoading(true);
@@ -87,15 +97,22 @@ const EmployerProfileSubpage = ({ employerId }) => {
   }, [loadProfile]);
 
   const employer = profile?.employer || {};
-  const isOwnProfile = (user?.id || user?.userId) === employerId;
-  const employerAvatar = isOwnProfile ? user?.avatar || employer.avatarUrl : employer.avatarUrl;
+  const currentUserId = user?.id || user?.userId;
+  const isOwnProfile = Boolean(currentUserId && employerId && String(currentUserId) === String(employerId));
+  const employerAvatar = isOwnProfile
+    ? user?.avatar || user?.avatarUrl || employer.avatarUrl
+    : employer.avatarUrl;
   const stats = profile?.stats || {};
-  const jobs = profile?.jobs || [];
+  const jobs = useMemo(() => (Array.isArray(profile?.jobs) ? profile.jobs : []), [profile?.jobs]);
   const categories = useMemo(
     () => [...new Set(jobs.map((job) => job.category).filter(Boolean))].slice(0, 6),
     [jobs],
   );
   const displayName = employer.fullName || "Employer";
+  const profession = employer.profession ?? employer.headline ?? "";
+  const about = employer.bio ?? employer.about ?? (isOwnProfile ? user?.bio : "") ?? "";
+  const location = employer.location ?? (isOwnProfile ? user?.location : "") ?? "";
+  const coverImage = employer.coverImageUrl || employer.coverUrl || employer.cover_url;
   const initials = displayName
     .split(/\s+/)
     .filter(Boolean)
@@ -103,10 +120,94 @@ const EmployerProfileSubpage = ({ employerId }) => {
     .map((part) => part[0])
     .join("")
     .toUpperCase();
-  const memberYear = formatDate(employer.createdAt, { year: "numeric" });
+  const memberYear = formatDate(employer.createdAt || employer.created_at, { year: "numeric" });
   const identityVerified = ["verified", "approved"].includes(
-    String(employer.verificationStatus || "").toLowerCase(),
+    String(
+      employer.verificationStatus ||
+      employer.verification_status ||
+      employer.verification?.status ||
+      (employer.verified === true || employer.verified === "verified" ? "verified" : ""),
+    ).toLowerCase(),
   );
+  const verificationUser = {
+    ...(isOwnProfile ? user : {}),
+    ...employer,
+    role: employer.role || (isOwnProfile ? user?.role : null) || "employer",
+    verification_status:
+      employer.verification_status ||
+      employer.verificationStatus ||
+      employer.verification?.status ||
+      (employer.is_verified === true ? "verified" : undefined) ||
+      (employer.isVerified === true ? "verified" : undefined) ||
+      (employer.verified === true ? "verified" : undefined) ||
+      (isOwnProfile ? user?.verification_status : undefined) ||
+      (isOwnProfile ? user?.verificationStatus : undefined) ||
+      (isOwnProfile ? user?.verification?.status : undefined) ||
+      (isOwnProfile && user?.is_verified === true ? "verified" : undefined) ||
+      (isOwnProfile && user?.isVerified === true ? "verified" : undefined) ||
+      (isOwnProfile && user?.verified === true ? "verified" : undefined) ||
+      (isOwnProfile && user?.verified === "verified" ? "verified" : undefined),
+  };
+
+  const startEditing = () => {
+    setEditForm({
+      profession,
+      bio: about,
+      location,
+    });
+    setIsEditing(true);
+  };
+
+  const cancelEditing = () => {
+    setEditForm({ profession, bio: about, location });
+    setIsEditing(false);
+  };
+
+  const handleSave = async (event) => {
+    event.preventDefault();
+    if (!isOwnProfile || isSaving) return;
+
+    setIsSaving(true);
+    const profileFields = {
+      profession: editForm.profession.trim(),
+      bio: editForm.bio.trim(),
+    };
+    const profileSave = profileService.updateMyEmployerProfile(profileFields);
+    const locationChanged = editForm.location.trim() !== String(location).trim();
+    const locationSave = locationChanged
+      ? authService.updateMe({ location: editForm.location.trim() })
+      : Promise.resolve(null);
+    const [profileResult, locationResult] = await Promise.allSettled([profileSave, locationSave]);
+
+    if (profileResult.status === "fulfilled") {
+      setProfile((current) => ({
+        ...current,
+        employer: { ...current.employer, ...profileFields, ...(profileResult.value || {}) },
+      }));
+    }
+
+    if (locationResult.status === "fulfilled" && locationChanged) {
+      const savedUser = locationResult.value || {};
+      updateUser({ ...savedUser, location: savedUser.location ?? editForm.location.trim() });
+      setProfile((current) => ({
+        ...current,
+        employer: { ...current.employer, location: savedUser.location ?? editForm.location.trim() },
+      }));
+    }
+
+    setIsSaving(false);
+    if (profileResult.status === "rejected" || locationResult.status === "rejected") {
+      const saveErrors = [
+        profileResult.status === "rejected" && `Profile details: ${profileResult.reason?.response?.data?.message || profileResult.reason?.message || "save failed"}`,
+        locationResult.status === "rejected" && `Location: ${locationResult.reason?.response?.data?.message || locationResult.reason?.message || "save failed"}`,
+      ].filter(Boolean);
+      toast.error(saveErrors.join(". "));
+      return;
+    }
+
+    toast.success("Employer profile updated");
+    setIsEditing(false);
+  };
 
   if (isLoading) {
     return (
@@ -137,10 +238,18 @@ const EmployerProfileSubpage = ({ employerId }) => {
   return (
     <main className="mx-auto w-full max-w-[1280px] px-0 pb-8 sm:px-5 lg:px-8">
       <article className="overflow-hidden rounded-b-[24px] bg-white sm:rounded-[24px]">
-        <div className="relative h-[150px] overflow-hidden bg-[#10181A] sm:h-[190px] lg:h-[220px]">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_24%_110%,#3b4544_0%,#1b2425_42%,#0b1112_76%)]" />
-          <div className="absolute inset-0 opacity-40 [background-image:linear-gradient(180deg,transparent_45%,#080d0e_100%),repeating-linear-gradient(175deg,transparent_0px,transparent_13px,#78807c_14px,#171e1e_18px)]" />
-          <div className="absolute -bottom-9 left-[22%] h-24 w-[55%] rounded-[50%] bg-[#343c3b]/75 blur-sm" />
+        <div
+          className="relative h-[150px] overflow-hidden bg-[#10181A] bg-cover bg-center sm:h-[190px] lg:h-[220px]"
+          style={coverImage ? { backgroundImage: `url("${coverImage}")` } : undefined}
+        >
+          <div className={`absolute inset-0 ${coverImage ? "bg-gradient-to-t from-black/50 via-transparent to-black/10" : "bg-[radial-gradient(ellipse_at_24%_110%,#3b4544_0%,#1b2425_42%,#0b1112_76%)]"}`} />
+          {!coverImage && (
+            <>
+              <div className="absolute inset-0 opacity-40 [background-image:linear-gradient(180deg,transparent_45%,#080d0e_100%),repeating-linear-gradient(175deg,transparent_0px,transparent_13px,#78807c_14px,#171e1e_18px)]" />
+              <div className="absolute -bottom-9 left-[22%] h-24 w-[55%] rounded-[50%] bg-[#343c3b]/75 blur-sm" />
+            </>
+          )}
+          {coverImage && <div className="absolute inset-0 bg-black/20" />}
         </div>
 
         <div className="px-5 pb-8 sm:px-10 lg:px-[7%]">
@@ -152,37 +261,117 @@ const EmployerProfileSubpage = ({ employerId }) => {
                 imageClassName="h-full w-full rounded-full object-cover"
                 fallback={initials || <CircleUserRound className="h-9 w-9" />}
               />
-              {identityVerified && (
-                <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border-[3px] border-white bg-[#087BA8] text-white">
-                  <Check className="h-4 w-4" />
-                </span>
-              )}
+              <VerificationBadge
+                user={verificationUser}
+                variant="avatar"
+                size="lg"
+                className="absolute -bottom-1 -right-1"
+              />
             </div>
             <div className="min-w-0 pb-1 pt-3">
-              <h1 className="truncate text-lg font-medium text-[#202020] sm:text-xl">{displayName}</h1>
-              <p className="mt-1 max-w-[780px] text-xs leading-relaxed text-[#696969] sm:text-[13px]">
-                Employer on Linkprosoft, hiring skilled professionals for residential and business projects.
-              </p>
+              <div className="flex min-w-0 items-center gap-2">
+                <h1 className="truncate text-lg font-medium text-[#202020] sm:text-xl">{displayName}</h1>
+                <VerificationBadge user={verificationUser} size="md" />
+              </div>
+              {isEditing ? (
+                <input
+                  aria-label="Profile headline"
+                  value={editForm.profession}
+                  onChange={(event) => setEditForm((current) => ({ ...current, profession: event.target.value }))}
+                  placeholder="Add a short profile headline"
+                  maxLength={160}
+                  className="mt-1 w-full max-w-[780px] rounded-lg border border-[#DDE3E8] bg-white px-2.5 py-1.5 text-xs text-[#333] outline-none focus:border-[#0879A8] sm:text-[13px]"
+                />
+              ) : (
+                <p className="mt-1 max-w-[780px] text-xs leading-relaxed text-[#696969] sm:text-[13px]">
+                  {profession || "Hiring skilled professionals for residential and business projects."}
+                </p>
+              )}
             </div>
-            <span className="mb-1 hidden shrink-0 rounded-full bg-[#E4F1F6] px-3 py-1 text-[11px] font-medium text-[#14749A] sm:inline-flex">
-              Employer
-            </span>
+            {isOwnProfile ? (
+              <div className="mb-1 flex shrink-0 items-center gap-2">
+                {isEditing ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={cancelEditing}
+                      disabled={isSaving}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] px-3 py-2 text-[11px] font-medium text-[#555] hover:bg-[#F7F7F7] disabled:opacity-50"
+                    >
+                      <X className="h-3.5 w-3.5" /> Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      form="employer-profile-edit"
+                      disabled={isSaving}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#0879A8] px-4 py-2.5 text-[11px] font-medium text-white hover:bg-[#05658F] disabled:cursor-wait disabled:opacity-60"
+                    >
+                      {isSaving ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+                      {isSaving ? "Saving…" : "Save Changes"}
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={startEditing}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] px-4 py-2 text-[11px] font-medium text-[#333] hover:bg-[#F7F7F7]"
+                  >
+                    <Edit2 className="h-3.5 w-3.5" /> Edit
+                  </button>
+                )}
+              </div>
+            ) : (
+              <span className="mb-1 hidden shrink-0 rounded-full bg-[#E4F1F6] px-3 py-1 text-[11px] font-medium text-[#14749A] sm:inline-flex">
+                Employer
+              </span>
+            )}
           </div>
 
           <div className="flex flex-wrap gap-x-5 gap-y-2 pb-6 text-xs text-[#7D8490]">
-            {employer.location && (
-              <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" />{employer.location}</span>
+            {(location || isEditing) && (
+              isEditing ? (
+                <label className="inline-flex items-center gap-2">
+                  <MapPin className="h-4 w-4 shrink-0" />
+                  <input
+                    aria-label="Location"
+                    value={editForm.location}
+                    onChange={(event) => setEditForm((current) => ({ ...current, location: event.target.value }))}
+                    placeholder="City, region"
+                    maxLength={120}
+                    className="w-44 rounded-lg border border-[#DDE3E8] bg-white px-2.5 py-1.5 text-xs text-[#333] outline-none focus:border-[#0879A8]"
+                  />
+                </label>
+              ) : (
+                <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" />{location}</span>
+              )
             )}
             {memberYear && (
               <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-4 w-4" />Member since {memberYear}</span>
             )}
-            <span className="inline-flex items-center gap-1.5"><LockKeyhole className="h-4 w-4" />Contact unlocks after escrow</span>
+            {!isOwnProfile && (
+              <span className="inline-flex items-center gap-1.5"><LockKeyhole className="h-4 w-4" />Contact unlocks after escrow</span>
+            )}
           </div>
 
           <Surface title="About me" className="mb-5">
-            <p className="text-[13px] leading-[1.65] text-[#777D86]">
-              This employer hasn’t added an introduction yet. View their recent public job posts below to learn more about their hiring needs.
-            </p>
+            {isEditing ? (
+              <form id="employer-profile-edit" onSubmit={handleSave}>
+                <textarea
+                  aria-label="About me"
+                  value={editForm.bio}
+                  onChange={(event) => setEditForm((current) => ({ ...current, bio: event.target.value }))}
+                  placeholder="Share your experience, the projects you hire for, and what professionals can expect when working with you."
+                  maxLength={2000}
+                  rows={5}
+                  className="w-full resize-y rounded-xl border border-[#DDE3E8] bg-white p-3 text-[13px] leading-[1.65] text-[#555] outline-none focus:border-[#0879A8]"
+                />
+                <p className="mt-1 text-right text-[11px] text-[#858B95]">{editForm.bio.length}/2000</p>
+              </form>
+            ) : (
+              <p className="whitespace-pre-line text-[13px] leading-[1.65] text-[#777D86]">
+                {about || "This employer hasn’t added an introduction yet. View their recent public job posts below to learn more about their hiring needs."}
+              </p>
+            )}
           </Surface>
 
           <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-3">

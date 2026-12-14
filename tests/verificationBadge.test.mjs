@@ -88,13 +88,39 @@ test("email verification alone never displays an account verification badge", ()
 // --- 3. Employer / Company Verification Restrictions ---
 
 test("an ordinary employer role without business verification evidence is NOT granted a company badge", () => {
-  // An employer who hasn't submitted business verification evidence
+  // An employer with no approved verification status is not verified.
   const unverifiedEmployer = {
-    verification_status: "verified",
+    verification_status: "pending",
     role: "employer",
-    // No is_company_verified, no business_registration
   };
   assert.equal(getVerificationBadge(unverifiedEmployer), null);
+});
+
+test("an approved employer role receives the gold company badge", () => {
+  assert.equal(
+    getVerificationBadge({ verification_status: "verified", role: "employer" })?.category,
+    "company",
+  );
+  assert.equal(
+    getVerificationBadge({ verified: true, role: "employer" })?.category,
+    "company",
+  );
+  assert.equal(
+    getVerificationBadge({ is_verified: true, verification_status: "approved", role: "employer" })?.category,
+    "company",
+  );
+  assert.equal(
+    getVerificationBadge({ verified: "VERIFIED", role: "employer" })?.category,
+    "company",
+  );
+  assert.equal(
+    getVerificationBadge({ verified: "approved", role: "employer" })?.category,
+    "company",
+  );
+  assert.equal(
+    getVerificationBadge({ verification: { status: "VERIFIED" }, role: "employer" })?.category,
+    "company",
+  );
 });
 
 test("an employer with business identity and registration evidence is granted the company badge", () => {

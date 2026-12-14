@@ -34,6 +34,11 @@ export const profileService = {
     }
   },
 
+  updateMyEmployerProfile: async (payload) => {
+    const response = await axiosInstance.put(API_PATHS.PROFILE.UPDATE_MY_EMPLOYER_PROFILE, payload);
+    return response.data?.data?.profile || response.data?.data || response.data;
+  },
+
   setAvatar: async (mediaId) => dataOf(await axiosInstance.post(API_PATHS.PROFILE.AVATAR, { mediaId })),
   clearAvatar: async () => axiosInstance.delete(API_PATHS.PROFILE.AVATAR),
   setCover: async (mediaId) => dataOf(await axiosInstance.post(API_PATHS.PROFILE.COVER, { mediaId })),

@@ -178,6 +178,8 @@ graph LR
 | **24** | `POST /api/profiles/me/portfolio` | `portfolioController.createMyPortfolioItem` | `portfolioService.createPortfolioItem` | `protect` | Adds portfolio project item (`{ title, description?, imageUrl?, linkUrl? }`). |
 | **25** | `PUT /api/profiles/me/portfolio/:portfolioItemId` | `portfolioController.updateMyPortfolioItem` | `portfolioService.updatePortfolioItem` | `protect` | Updates portfolio project item. |
 | **26** | `DELETE /api/profiles/me/portfolio/:portfolioItemId` | `portfolioController.deleteMyPortfolioItem` | `portfolioService.deletePortfolioItem` | `protect` | Deletes portfolio project item. |
+| **27** | `GET /api/profiles/employers/:employerId` | `profileController.getPublicEmployerProfile` | `employerProfileService.getPublicEmployerProfile` | Public; employer UUID validated | Returns public employer details, up to 10 public job posts, and job/assignment stats. Does not expose email or other private account fields. |
+| **28** | `PUT /api/profiles/employers/me` | `profileController.updateMyEmployerProfile` | `employerProfileService.updateMyEmployerProfile` | `protect`, `authorize('employer')` | Updates the authenticated employer's `profession` and/or `bio`; owner ID comes from the session. |
 | **27** | `GET /api/reviews/:professionalId` | `reviewsController.listReviews` | `reviewsService.listReviews` | Public | Paginated reviews list and rating breakdown. |
 
 ---

@@ -10,10 +10,12 @@ import ToggleOffIcon from "../../../components/icons/ToggleOffIcon";
 import InformationCircleIcon from "../../../components/icons/InformationCircleIcon";
 import DatabaseLockedIcon from "../../../components/icons/DatabaseLockedIcon";
 import BorderFullIcon from "../../../components/icons/BorderFullIcon";
+import VerificationBadge from "../../../components/common/VerificationBadge";
 
 const EmployerJobsMobilePanel = ({
   greeting,
   userName,
+  verificationUser,
   onPostJob,
   upcomingJobsCount,
   completedJobsCount,
@@ -34,7 +36,10 @@ const EmployerJobsMobilePanel = ({
   <div className="md:hidden space-y-6">
     <div className="flex items-center justify-between gap-2">
       <div>
-        <h2 className="text-2xl font-normal text-gray-900">{greeting} {userName}</h2>
+        <div className="flex items-center gap-2">
+          <h2 className="text-2xl font-normal text-gray-900">{greeting} {userName}</h2>
+          <VerificationBadge user={{ ...verificationUser, role: verificationUser?.role || "employer" }} size="md" />
+        </div>
         <p className="text-xs text-gray-400 mt-1 font-light">Manage, jobs, appointment, finance and schedules</p>
       </div>
       <button onClick={onPostJob} className="flex items-center justify-center gap-1.5 bg-[#016EA6] hover:bg-[#061EA6] text-white px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer shrink-0">

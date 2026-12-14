@@ -128,20 +128,18 @@ export const resolveVerificationCategory = (user = {}) => {
   }
 
   // 2. Company / Employer Verified
-  // Must NOT automatically be granted simply because an account has an employer role.
+  // A successfully approved employer verification is sufficient evidence for the
+  // company tier. Additional business fields are also recognized for API variants.
   if (
     category === "company" ||
     category === "corporate" ||
     role === "company" ||
-    (category === "employer" && (user.is_company_verified || user.company_verified || user.business_registration || user.business_name)) ||
-    (role === "employer" && (user.is_company_verified || user.company_verified || user.business_registration || user.business_name || category === "company"))
+    category === "employer" ||
+    role === "employer" ||
+    role === "corporate" ||
+    role === "business"
   ) {
     return "company";
-  }
-
-  // An employer role without business/company verification evidence does NOT qualify for company badge
-  if (role === "employer") {
-    return null;
   }
 
   // 3. Professional Verified
@@ -164,7 +162,15 @@ export const getVerificationBadge = (user = {}) => {
   if (!user || typeof user !== "object") return null;
 
   // Email verification alone never displays an account verification badge
-  if (user.is_email_verified && !user.verification_status && !user.verificationStatus && !user.verified) {
+  if (
+    (user.is_email_verified || user.isEmailVerified) &&
+    !user.verification_status &&
+    !user.verificationStatus &&
+    !user.verified &&
+    !user.isVerified &&
+    !user.is_verified &&
+    !user.verification?.status
+  ) {
     return null;
   }
 
@@ -172,13 +178,26 @@ export const getVerificationBadge = (user = {}) => {
   const rawStatus = (
     user.verification_status ||
     user.verificationStatus ||
-    (user.verified === "verified" ? "verified" : null) ||
-    (user.isVerified === true ? "verified" : null) ||
+    user.verification_status_label ||
+    user.accountVerificationStatus ||
+    user.account_verification_status ||
+    user.identity_verification_status ||
+    user.verified_status ||
     user.verification?.status ||
+    user.verification?.overallStatus ||
+    user.verification?.overall_status ||
+    user.identityVerification?.status ||
+    user.identity_verification?.status ||
+    (typeof user.verified === "string" ? user.verified : null) ||
+    (user.verified === true ? "verified" : null) ||
+    (user.isVerified === true ? "verified" : null) ||
+    (user.is_verified === true ? "verified" : null) ||
+    (user.account_verified === true ? "verified" : null) ||
     ""
-  ).toLowerCase();
+  );
+  const normalizedStatus = String(rawStatus).trim().toLowerCase();
 
-  if (rawStatus !== "verified" && rawStatus !== "approved") {
+  if (normalizedStatus !== "verified" && normalizedStatus !== "approved") {
     return null;
   }
 

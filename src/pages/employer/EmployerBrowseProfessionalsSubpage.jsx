@@ -12,6 +12,7 @@ import useEmployerProfessionals from "../../hooks/useEmployerProfessionals";
 import ProfessionalBrowseFilters from "./components/ProfessionalBrowseFilters";
 import ProfessionalBrowseCard from "./components/ProfessionalBrowseCard";
 import { formatProfessionalCurrency } from "../../utils/employerProfessionals";
+import VerificationBadge from "../../components/common/VerificationBadge";
 
 const EmployerBrowseProfessionalsSubpage = () => {
   const { user } = useAuthStore();
@@ -57,7 +58,10 @@ const EmployerBrowseProfessionalsSubpage = () => {
     <div className="space-y-6 animate-fade-in pb-8">
       <div className="md:hidden space-y-6">
         <div>
-          <h2 className="text-2xl font-normal text-gray-900">{greeting} {userName}</h2>
+          <div className="flex items-center gap-2">
+            <h2 className="text-2xl font-normal text-gray-900">{greeting} {userName}</h2>
+            <VerificationBadge user={{ ...user, role: user?.role || "employer" }} size="md" />
+          </div>
           <p className="text-xs text-gray-400 mt-1 font-light">Manage, jobs, appointments, finance and schedules</p>
         </div>
         <div className="grid grid-cols-2 gap-4">

@@ -13,6 +13,7 @@ import { formatCurrency } from "../../../utils/walletFormatting";
 
 const WalletOverview = ({
   userName,
+  financialDataAvailable,
   availableBalance,
   pendingEarnings,
   totalEarnings,
@@ -23,7 +24,8 @@ const WalletOverview = ({
   onOpenWithdraw,
 }) => {
   const [showBalance, setShowBalance] = useState(true);
-  const formattedWalletBalance = formatCurrency(availableBalance);
+  const formattedWalletBalance = financialDataAvailable ? formatCurrency(availableBalance) : "Unavailable";
+  const financialValue = (value) => financialDataAvailable ? formatCurrency(value) : "Unavailable";
 
   return (
     <div className="space-y-8 animate-fade-in">
@@ -62,7 +64,7 @@ const WalletOverview = ({
               </div>
               <div>
                 <span className="text-xs text-sky-200 font-medium tracking-wide">
-                  Total Balance
+                  Wallet balance
                 </span>
                 <div className="flex items-center gap-3 mt-1">
                   <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight">
@@ -95,10 +97,10 @@ const WalletOverview = ({
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-        <StatsCard title="Available Balance" value={formattedWalletBalance} icon={Wallet} iconColor="text-blue-500" />
-        <StatsCard title="Pending Earnings" value={formatCurrency(pendingEarnings)} icon={Clock} iconColor="text-orange-500" />
-        <StatsCard title="Total Earnings" value={formatCurrency(totalEarnings)} icon={DollarSign} iconColor="text-green-500" />
-        <StatsCard title="Total Withdrawn" value={formatCurrency(totalWithdrawn)} icon={ArrowUpRight} iconColor="text-[#016EA6]" />
+        <StatsCard title="Available Balance" value={financialValue(availableBalance)} icon={Wallet} iconColor="text-blue-500" />
+        <StatsCard title="Pending Earnings" value={financialValue(pendingEarnings)} icon={Clock} iconColor="text-orange-500" />
+        <StatsCard title="Total Earnings" value={financialValue(totalEarnings)} icon={DollarSign} iconColor="text-green-500" />
+        <StatsCard title="Total Withdrawn" value={financialValue(totalWithdrawn)} icon={ArrowUpRight} iconColor="text-[#016EA6]" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -133,7 +135,7 @@ const WalletOverview = ({
                 </table>
               </div>
             ) : (
-              <p className="text-sm text-gray-500 py-6">No active escrow payments yet.</p>
+              <p className="text-sm text-gray-500 py-6">Escrow details are unavailable until the ledger-backed financial API is enabled.</p>
             )}
           </div>
         </div>
@@ -159,7 +161,7 @@ const WalletOverview = ({
               ))}
             </div>
           ) : (
-            <p className="text-sm text-gray-500">No wallet activity yet.</p>
+            <p className="text-sm text-gray-500">Transaction history is unavailable until the ledger-backed financial API is enabled.</p>
           )}
         </div>
       </div>
@@ -180,7 +182,7 @@ const WalletOverview = ({
             ))}
           </div>
         ) : (
-          <p className="text-sm text-gray-500">No upcoming payouts at the moment.</p>
+          <p className="text-sm text-gray-500">Upcoming payout information is unavailable until the payout lifecycle API is enabled.</p>
         )}
       </div>
     </div>

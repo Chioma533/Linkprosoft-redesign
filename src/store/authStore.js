@@ -61,6 +61,12 @@ export const useAuthStore = create((set, get) => ({
   isSessionLoading: true,
 
   setAuth: ({ user }) => {
+    const prevUserId = get().user?.id ?? get().user?.userId ?? null;
+    const nextUserId = user?.id ?? user?.userId ?? null;
+    if (!nextUserId || (prevUserId && String(prevUserId) !== String(nextUserId))) {
+      useDashboardStore.getState().clearNotifications();
+      useMessagingStore.getState().reset();
+    }
     // User identity is derived from the cookie session, never persisted tokens.
     clearPersistedAuth();
     set({

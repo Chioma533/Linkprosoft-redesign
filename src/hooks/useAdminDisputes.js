@@ -52,30 +52,26 @@ export default function useAdminDisputes() {
   const resolveDispute = useCallback(async (disputeId, resolutionData) => {
     try {
       const cleanId = String(disputeId || "").replace(/^#/, "");
-      await adminService.arbitrateDispute(cleanId, {
-        resolution: resolutionData.type || "split",
-        clientPercentage:
-          resolutionData.type === "refund"
-            ? 100
-            : resolutionData.type === "release"
-              ? 0
-              : 100 - (resolutionData.percentage || 50),
-        proPercentage:
-          resolutionData.type === "release"
-            ? 100
-            : resolutionData.type === "refund"
-              ? 0
-              : resolutionData.percentage || 50,
-        notes: resolutionData.notes || "Arbitrated via Admin Dashboard",
+      const type = resolutionData.type || "split";
+      const response = await adminService.arbitrateDispute(cleanId, {
+        decision: type === "refund" ? "REFUND_CLIENT" : type === "release" ? "RELEASE_TO_PROFESSIONAL" : "SPLIT",
+        clientSharePercentage: type === "refund" ? 100 : type === "release" ? 0 : 100 - (resolutionData.percentage || 50),
+        professionalSharePercentage: type === "release" ? 100 : type === "refund" ? 0 : resolutionData.percentage || 50,
+        resolutionNotes: resolutionData.notes || "Arbitrated via Admin Dashboard",
       });
-      setDisputes((current) =>
-        current.map((dispute) =>
-          dispute.id === disputeId || dispute.rawId === disputeId
-            ? { ...dispute, status: "resolved", statusText: "Resolved" }
-            : dispute,
-        ),
-      );
-      toast.success("Dispute resolved successfully");
+      const payload = response?.data ?? response;
+      const persistedDispute = payload?.dispute || payload?.data?.dispute || payload?.data;
+      if (persistedDispute?.id) {
+        const normalized = normalizeDispute(persistedDispute);
+        setDisputes((current) => current.map((dispute) => (
+          dispute.id === disputeId || dispute.rawId === disputeId || dispute.rawId === cleanId
+            ? normalized
+            : dispute
+        )));
+      } else {
+        await fetchDisputesData();
+      }
+      toast.success("Dispute resolution saved. Refreshing the current status.");
       return true;
     } catch (error) {
       console.warn(
@@ -85,7 +81,7 @@ export default function useAdminDisputes() {
       toast.error(error.response?.data?.message || "Unable to resolve dispute.");
       return false;
     }
-  }, []);
+  }, [fetchDisputesData]);
 
   return { metrics, disputes, isLoading, pagination, fetchDisputesData, setDisputes, resolveDispute };
 }

@@ -2,11 +2,16 @@ import { io } from "socket.io-client";
 import { API_BASE_URL } from "./apiPaths";
 
 let socket = null;
+let activeToken = undefined;
 
 export const socketManager = {
   connect(token) {
-    if (socket?.connected) return socket;
+    const normalizedToken = token || null;
+    if (socket && activeToken === normalizedToken && (socket.connected || socket.active)) {
+      return socket;
+    }
     if (socket) socket.disconnect();
+    activeToken = normalizedToken;
     socket = io(API_BASE_URL, {
       auth: token ? { token } : {},
       withCredentials: true,
@@ -21,6 +26,10 @@ export const socketManager = {
   disconnect() {
     socket?.disconnect();
     socket = null;
+    activeToken = undefined;
+  },
+  getSocket() {
+    return socket;
   },
   emit(event, payload, callback) {
     socket?.emit(event, payload, callback);

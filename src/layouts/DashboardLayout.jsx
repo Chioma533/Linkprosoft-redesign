@@ -16,8 +16,8 @@ const DashboardLayout = ({ children }) => {
   const [showSkeleton, setShowSkeleton] = useState(true);
 
   useEffect(() => {
-    fetchDashboardData();
-  }, [fetchDashboardData]);
+    fetchDashboardData(role);
+  }, [fetchDashboardData, role]);
 
   /* Fires on mount (initial tab) AND on every subsequent tab switch */
   useEffect(() => {
@@ -77,7 +77,7 @@ const DashboardLayout = ({ children }) => {
               <p className="mt-1 text-xs text-gray-500">{error}</p>
               <button
                 type="button"
-                onClick={fetchDashboardData}
+                onClick={() => fetchDashboardData(role)}
                 className="mt-4 rounded-full bg-[#016EA6] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#061EA6]"
               >
                 Try again

@@ -58,5 +58,6 @@ export const useEmployerOverview = () => {
   }, [employerJobs, jobSearch, statusFilter]);
   const jobFormatter = (jobs) => jobs.map((job) => ({ "Order ID": job.id, "Job Title": job.title, Professional: job.professional, Status: job.status, Action: job.actionText || "View Details", Budget: job.budget ? `\u20a6${job.budget.toLocaleString()}` : "\u2014" }));
 
-  return { employerJobs, isLoadingJobs, activeJobs, awaitingAction, completedJobs, scheduleJobs, escrowTotal: awaitingAction.reduce((total, job) => total + job.budget, 0), filteredActiveJobs, jobSearch, setJobSearch, statusFilter, setStatusFilter, showFilterMenu, setShowFilterMenu, scheduleFilter, setScheduleFilter, fetchLiveJobs, jobFormatter };
+  // Job budgets and textual job states are not an authoritative escrow balance.
+  return { employerJobs, isLoadingJobs, activeJobs, awaitingAction, completedJobs, scheduleJobs, escrowTotal: null, filteredActiveJobs, jobSearch, setJobSearch, statusFilter, setStatusFilter, showFilterMenu, setShowFilterMenu, scheduleFilter, setScheduleFilter, fetchLiveJobs, jobFormatter };
 };

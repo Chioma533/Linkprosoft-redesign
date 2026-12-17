@@ -413,11 +413,11 @@ export const adminService = {
    * Assign dispute to an admin
    * PATCH /api/admin/disputes/:id/assign
    * @param {string} id
-   * @param {string} adminId
+   * @param {string} assignedAdminId
    */
-  assignDispute: async (id, adminId) => {
+  assignDispute: async (id, assignedAdminId) => {
     try {
-      const response = await axiosInstance.patch(API_PATHS.ADMIN.ASSIGN_DISPUTE(id), { adminId });
+      const response = await axiosInstance.patch(API_PATHS.ADMIN.ASSIGN_DISPUTE(id), { assignedAdminId });
       return response.data;
     } catch (error) {
       console.warn("[adminService] assignDispute error:", error.response?.data || error.message);
@@ -427,13 +427,13 @@ export const adminService = {
 
   /**
    * Arbitrate and resolve dispute
-   * PATCH /api/admin/disputes/:id/arbitrate
+   * POST /api/admin/disputes/:id/arbitrate
    * @param {string} id
-   * @param {Object} payload - { resolution, clientPercentage, proPercentage, notes }
+   * @param {Object} payload - { decision, clientSharePercentage, professionalSharePercentage, resolutionNotes }
    */
   arbitrateDispute: async (id, payload) => {
     try {
-      const response = await axiosInstance.patch(API_PATHS.ADMIN.ARBITRATE_DISPUTE(id), payload);
+      const response = await axiosInstance.post(API_PATHS.ADMIN.ARBITRATE_DISPUTE(id), payload);
       return response.data;
     } catch (error) {
       console.warn("[adminService] arbitrateDispute error:", error.response?.data || error.message);

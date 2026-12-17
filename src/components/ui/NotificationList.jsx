@@ -3,6 +3,7 @@ import NotificationCard from "./NotificationCard";
 const NotificationList = ({
   notifications,
   limit = 3,
+  onNotificationClick,
 }) => {
   return (
     <div className="space-y-4">
@@ -12,6 +13,7 @@ const NotificationList = ({
           <NotificationCard
             key={notification.id}
             notification={notification}
+            onClick={onNotificationClick}
           />
         ))}
     </div>

@@ -1,5 +1,11 @@
 import axiosInstance from "../../utils/axiosInstance";
 import { API_PATHS } from "../../utils/apiPaths";
+import {
+  normalizeNotificationPreferences,
+  normalizeNotificationRecord,
+  sanitizeNotificationId,
+  sortNotificationsNewestFirst,
+} from "../../utils/notificationMapper";
 
 const extractList = (response) => {
   if (!response) return [];
@@ -79,36 +85,95 @@ const normalizeScheduleItem = (job, index) => {
   };
 };
 
+const extractNotificationsPayload = (responseData, options = {}) => {
+  const envelopeData =
+    responseData && typeof responseData === "object" && !Array.isArray(responseData)
+      ? responseData.data ?? responseData
+      : responseData;
+
+  let rawList = [];
+  if (Array.isArray(envelopeData)) {
+    rawList = envelopeData;
+  } else if (Array.isArray(envelopeData?.notifications)) {
+    rawList = envelopeData.notifications;
+  } else if (Array.isArray(envelopeData?.items)) {
+    rawList = envelopeData.items;
+  } else if (Array.isArray(responseData?.notifications)) {
+    rawList = responseData.notifications;
+  }
+
+  const notifications = sortNotificationsNewestFirst(
+    rawList
+      .map((item, index) => {
+        const normalized = normalizeNotificationRecord(item, options);
+        if (!normalized) return null;
+        if (normalized.id === null || normalized.id === undefined) {
+          return { ...normalized, id: `notification-fallback-${index}` };
+        }
+        return normalized;
+      })
+      .filter(Boolean)
+  );
+
+  const rawUnreadCount =
+    envelopeData?.unreadCount ??
+    envelopeData?.unread_count ??
+    responseData?.unreadCount ??
+    responseData?.unread_count;
+
+  const unreadCount =
+    typeof rawUnreadCount === "number" && Number.isFinite(rawUnreadCount)
+      ? Math.max(0, Math.floor(rawUnreadCount))
+      : notifications.filter((item) => !item.isRead).length;
+
+  return { notifications, unreadCount };
+};
+
 export const notificationService = {
-  getMessages: async () => {
-    try {
-      const response = await axiosInstance.get("/api/messages");
-      if (Array.isArray(response.data)) return response.data;
-      if (Array.isArray(response.data?.messages)) return response.data.messages;
-      return [];
-    } catch (error) {
-      console.warn("Live messages endpoint not reachable:", error.message);
-      return [];
-    }
+  getNotifications: async (filter = "all", limit = 20, options = {}) => {
+    const safeFilter = filter === "unread" ? "unread" : "all";
+    const numericLimit = Number(limit);
+    const safeLimit = Number.isFinite(numericLimit)
+      ? Math.min(100, Math.max(1, Math.floor(numericLimit)))
+      : 20;
+
+    const response = await axiosInstance.get(API_PATHS.NOTIFICATIONS.GET_NOTIFICATIONS, {
+      params: { filter: safeFilter, limit: safeLimit },
+    });
+
+    return extractNotificationsPayload(response?.data, options);
   },
 
-  getNotifications: async (filter = "all", limit = 10) => {
-    try {
-      const response = await axiosInstance.get(
-        API_PATHS.NOTIFICATIONS.GET_NOTIFICATIONS,
-        {
-          params: { filter, limit },
-        },
-      );
-      const data = response.data;
-      if (Array.isArray(data)) return data;
-      if (Array.isArray(data?.notifications)) return data.notifications;
-      if (Array.isArray(data?.items)) return data.items;
-      return [];
-    } catch (error) {
-      console.warn("Live notifications endpoint not reachable:", error.message);
-      return [];
+  markAsRead: async (id) => {
+    const safeId = sanitizeNotificationId(id);
+    if (safeId === null) {
+      throw new Error("A valid notification ID is required to mark as read.");
     }
+    const response = await axiosInstance.patch(API_PATHS.NOTIFICATIONS.MARK_AS_READ(safeId));
+    const payload = response?.data?.data ?? response?.data ?? {};
+    return {
+      success: Boolean(payload.success ?? true),
+      unreadCount:
+        typeof payload.unreadCount === "number" && Number.isFinite(payload.unreadCount)
+          ? Math.max(0, Math.floor(payload.unreadCount))
+          : undefined,
+    };
+  },
+
+  markAllRead: async () => {
+    const response = await axiosInstance.patch(API_PATHS.NOTIFICATIONS.MARK_ALL_READ);
+    const payload = response?.data?.data ?? response?.data ?? {};
+    return {
+      success: Boolean(payload.success ?? true),
+      markedCount:
+        typeof payload.markedCount === "number" && Number.isFinite(payload.markedCount)
+          ? Math.max(0, Math.floor(payload.markedCount))
+          : 0,
+      unreadCount:
+        typeof payload.unreadCount === "number" && Number.isFinite(payload.unreadCount)
+          ? Math.max(0, Math.floor(payload.unreadCount))
+          : 0,
+    };
   },
 
   getPerformanceMetrics: async (period = "this_week") => {
@@ -189,13 +254,25 @@ export const notificationService = {
     }
   },
 
-  getNotificationPreferences: async () => {
+  getPreferences: async () => {
     const response = await axiosInstance.get(API_PATHS.NOTIFICATIONS.PREFERENCES);
-    return response.data?.data ?? response.data;
+    return normalizeNotificationPreferences(response?.data?.data ?? response?.data);
   },
 
-  updateNotificationPreferences: async (preferences) => {
-    const response = await axiosInstance.patch(API_PATHS.NOTIFICATIONS.PREFERENCES, preferences);
-    return response.data?.data ?? response.data;
+  updatePreferences: async (preferences = {}) => {
+    const body = {};
+    if (typeof preferences.pushEnabled === "boolean") {
+      body.pushEnabled = preferences.pushEnabled;
+    }
+    if (typeof preferences.emailEnabled === "boolean") {
+      body.emailEnabled = preferences.emailEnabled;
+    }
+    const response = await axiosInstance.patch(API_PATHS.NOTIFICATIONS.PREFERENCES, body);
+    return normalizeNotificationPreferences(response?.data?.data ?? response?.data);
   },
+
+  getNotificationPreferences: async () => notificationService.getPreferences(),
+
+  updateNotificationPreferences: async (preferences) =>
+    notificationService.updatePreferences(preferences),
 };

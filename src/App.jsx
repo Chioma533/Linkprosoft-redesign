@@ -28,6 +28,12 @@ import EmployerTrendingProfessionalsPage from "./pages/employer/EmployerTrending
 import LegalPage from "./pages/LegalPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import { SESSION_EXPIRED_EVENT } from "./utils/sessionExpiry";
+import { useNotificationRealtime } from "./hooks/useNotificationRealtime";
+
+const NotificationRealtimeBridge = () => {
+  useNotificationRealtime();
+  return null;
+};
 
 const SessionExpiryHandler = () => {
   const navigate = useNavigate();
@@ -81,6 +87,7 @@ const App = () => {
   return (
     <Router>
         <SessionExpiryHandler />
+        <NotificationRealtimeBridge />
         <div className="app-shell min-h-screen bg-white text-gray-900 font-sans">
           <Routes>
             <Route path="/" element={<LandingPage />} />

@@ -101,14 +101,8 @@ export const useEmployerJobDetails = (jobId) => {
     }
   };
 
-  const isEscrowFunded = Boolean(
-    job?.escrow?.funded ||
-    job?.assignment?.paymentStatus === "funded" ||
-    job?.payment?.status === "held_in_escrow" ||
-    job?.payment?.status === "released",
-  );
   const status = (job?.status || "").toLowerCase();
-  const isJobInProgress = isEscrowFunded || status === "in_progress" || status === "in progress";
+  const isJobInProgress = status === "in_progress" || status === "in progress";
   const displayStatus = isJobInProgress ? "In Progress" : job?.status || "Posted";
   const assignmentId = job?.assignment?.id || job?.assignmentId || job?.assignment_id || null;
   const canOpenDispute = Boolean(assignmentId) && ["completed", "complete"].includes(String(job?.status || "").toLowerCase());
@@ -116,7 +110,7 @@ export const useEmployerJobDetails = (jobId) => {
   return {
     job, setJob, matchedPros, isLoading, isLoadingMatches, invitingId, loadError,
     messages, inputText, setInputText, handleSendMessage,
-    handleInviteProfessional, isEscrowFunded, isJobInProgress, displayStatus,
+    handleInviteProfessional, isJobInProgress, displayStatus,
     assignmentId, canOpenDispute,
   };
 };

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   LayoutDashboard,
   Users,
@@ -15,9 +15,15 @@ import {
 } from "lucide-react";
 import Logo from "../../../public/temp_figma_mockups/linkprosoft-logo.png";
 import { useAuthStore } from "../../store/authStore";
-import { useNavigate } from "react-router-dom";
+import { useDashboardStore } from "../../store/dashboardStore";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import NotificationIcon from "../../components/icons/NotificationIcon";
 import ThemeSwitcher from "../../components/common/ThemeSwitcher";
+import {
+  formatUnreadBadgeCount,
+  getNotificationBellAriaLabel,
+  getUnreadNotificationsCount,
+} from "../../utils/dashboardNavbar";
 
 // Subpages
 import AdminOverviewSubpage from "./AdminOverviewSubpage";
@@ -30,11 +36,19 @@ import AdminSettingsSubpage from "./AdminSettingsSubpage";
 
 const AdminDahboardPage = () => {
   const { logout, user } = useAuthStore();
+  const { notifications: storeNotifications = [], unreadCount: storeUnreadCount } = useDashboardStore();
   const navigate = useNavigate();
+  const location = useLocation();
   const [activeTab, setActiveTab] = useState("jobs"); // default view tab
   const [tabParams, setTabParams] = useState(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+
+  useEffect(() => {
+    if (location.state?.tab) {
+      setActiveTab(location.state.tab);
+      setTabParams(location.state);
+    }
+  }, [location.state]);
 
   const handleNavigate = (tab, params = null) => {
     setActiveTab(tab);
@@ -42,18 +56,11 @@ const AdminDahboardPage = () => {
     setIsSidebarOpen(false);
   };
 
-  // System admin notifications
-  const [notifications, setNotifications] = useState([
-    { id: 1, text: "David Kim submitted Engineering Diploma verification.", time: "10m ago", read: false },
-    { id: 2, text: "New Dispute Raised: DISP-801 on contract JOB-703.", time: "1h ago", read: false },
-    { id: 3, text: "Escrow release pending for JOB-701 milestones.", time: "2h ago", read: true },
-  ]);
-
   const handleLogout = async () => {
     try {
       await logout();
       navigate("/login");
-    } catch (e) {
+    } catch {
       navigate("/login");
     }
   };
@@ -119,11 +126,9 @@ const AdminDahboardPage = () => {
     setIsSidebarOpen(false);
   };
 
-  const markAllRead = () => {
-    setNotifications(notifications.map(n => ({ ...n, read: true })));
-  };
-
-  const unreadCount = notifications.filter(n => !n.read).length;
+  const unreadCount = getUnreadNotificationsCount(storeNotifications, storeUnreadCount);
+  const unreadBadgeText = formatUnreadBadgeCount(unreadCount);
+  const notificationsAriaLabel = getNotificationBellAriaLabel(unreadCount);
 
   return (
     <div className="admin-dashboard flex h-screen bg-[#F8FAFC] text-gray-800 font-sans relative overflow-hidden">
@@ -250,41 +255,22 @@ const AdminDahboardPage = () => {
 
             {/* Notification Bell */}
             <div className="relative flex shrink-0 items-center justify-center">
-              <div
-                className="admin-header-icon-button inline-flex w-9 h-9 shrink-0 items-center justify-center p-0 text-gray-500 hover:text-gray-800 rounded-xl transition-colors relative cursor-pointer border-none"
-                title="Notifications"
+              <Link
+                to="/notifications"
+                aria-label={notificationsAriaLabel}
+                title={notificationsAriaLabel}
+                className="admin-header-icon-button inline-flex w-9 h-9 shrink-0 items-center justify-center p-0 text-gray-500 hover:text-gray-800 rounded-xl transition-colors relative cursor-pointer border-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#016EA6]"
               >
                 <NotificationIcon size={18} />
                 {unreadCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full" />
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-rose-500 text-white text-[10px] font-bold leading-none rounded-full ring-2 ring-[#F8FAFC] inline-flex items-center justify-center"
+                  >
+                    {unreadBadgeText}
+                  </span>
                 )}
-              </div>
-
-              {/* Notification Drawer popup */}
-              {isNotificationsOpen && (
-                <>
-                  <div className="fixed inset-0 z-40" onClick={() => setIsNotificationsOpen(false)} />
-                  <div className="absolute right-0 mt-2 w-80 bg-white border-none rounded-2xl p-4 shadow-xl z-50 space-y-3">
-                    <div className="flex items-center justify-between border-b border-gray-100 pb-2">
-                      <h4 className="text-xs font-extrabold text-gray-800">Notifications</h4>
-                      <button
-                        onClick={markAllRead}
-                        className="text-[10px] font-bold text-[#016EA6] hover:underline"
-                      >
-                        Mark all read
-                      </button>
-                    </div>
-                    <div className="space-y-3 max-h-60 overflow-y-auto">
-                      {notifications.map(n => (
-                        <div key={n.id} className="text-xs font-semibold leading-relaxed border-b border-gray-50 pb-2 last:border-0">
-                          <p className={n.read ? "text-gray-500 font-medium" : "text-gray-800"}>{n.text}</p>
-                          <span className="text-[9px] text-gray-400 block mt-1">{n.time}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              )}
+              </Link>
             </div>
 
             {/* Profile Dropdown: Avatar + Name + Dropdown Arrow */}

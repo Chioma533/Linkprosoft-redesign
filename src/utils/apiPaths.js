@@ -101,6 +101,8 @@ export const API_PATHS = {
     DELETE_ASSIGNMENT: (id) => `/api/assignments/${id}`,
     APPROVE_SATISFACTION: (id) => `/api/assignments/${id}/approve-satisfaction`,
     DISPUTE_SATISFACTION: (id) => `/api/assignments/${id}/dispute-satisfaction`,
+    ACCEPT_INVITATION: (id) => `/api/assignments/${encodeURIComponent(id)}/accept`,
+    DECLINE_INVITATION: (id) => `/api/assignments/${encodeURIComponent(id)}/decline`,
   },
 
   APPLICATIONS: {
@@ -211,7 +213,7 @@ export const API_PATHS = {
 
   NOTIFICATIONS: {
     GET_NOTIFICATIONS: "/api/notifications",
-    MARK_AS_READ: (id) => `/api/notifications/${id}/read`,
+    MARK_AS_READ: (id) => `/api/notifications/${encodeURIComponent(id)}/read`,
     MARK_ALL_READ: "/api/notifications/mark-all-read",
     PREFERENCES: "/api/notifications/preferences",
   },

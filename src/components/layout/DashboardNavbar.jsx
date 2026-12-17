@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useMemo } from "react";
 import {
   FiSearch,
   FiMessageSquare,
+  FiBell,
   FiUser,
   FiMenu,
   FiChevronLeft,
@@ -13,11 +14,14 @@ import MessageIcon from "../icons/Message02Icon";
 import NotificationIcon from "../icons/NotificationIcon";
 import { useAuthStore } from "../../store/authStore";
 import { useDashboardStore } from "../../store/dashboardStore";
+import { useMessagingStore } from "../../store/messagingStore";
 import VerificationBadge from "../common/VerificationBadge";
 import Avatar from "../common/Avatar";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { getDashboardNavigationItems } from "../../constants/dashboardNavigation.js";
 import {
+  formatUnreadBadgeCount,
+  getNotificationBellAriaLabel,
   getUnreadMessagesCount,
   getUnreadNotificationsCount,
   getUserDisplayName,
@@ -25,6 +29,7 @@ import {
   isUserVerified,
 } from "../../utils/dashboardNavbar.js";
 import { searchDashboard } from "../../utils/dashboardNavbarSearch.js";
+import { navigateToNotification } from "../../utils/notificationNavigation.js";
 
 const DashboardNavbar = ({ title, isOpen, onMenuClick }) => {
   const location = useLocation();
@@ -33,6 +38,8 @@ const DashboardNavbar = ({ title, isOpen, onMenuClick }) => {
   const {
     messages = [],
     notifications = [],
+    unreadCount,
+    markNotificationRead,
     jobs = [],
     myJobs = [],
     setActiveTab,
@@ -42,6 +49,7 @@ const DashboardNavbar = ({ title, isOpen, onMenuClick }) => {
     setSelectedJob,
     setGlobalSearchQuery,
   } = useDashboardStore();
+  const { threads = [], setActiveThread } = useMessagingStore();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
@@ -90,14 +98,29 @@ const DashboardNavbar = ({ title, isOpen, onMenuClick }) => {
     }
   }, [mobileSearchOpen]);
 
-  const unreadMessagesCount = getUnreadMessagesCount(messages);
-  const unreadNotificationsCount = getUnreadNotificationsCount(notifications);
+  const searchableMessages = useMemo(() => {
+    if (threads.length > 0) {
+      return threads.map((thread) => ({
+        id: thread.id,
+        threadId: thread.id,
+        senderName: thread.participant?.fullName || "Conversation",
+        lastMessage: thread.lastMessage || "",
+        unread: Number(thread.unreadCount || 0) > 0,
+      }));
+    }
+    return messages;
+  }, [threads, messages]);
+
+  const unreadMessagesCount = getUnreadMessagesCount(messages, threads);
+  const unreadNotificationsCount = getUnreadNotificationsCount(notifications, unreadCount);
+  const unreadBadgeText = formatUnreadBadgeCount(unreadNotificationsCount);
+  const notificationsAriaLabel = getNotificationBellAriaLabel(unreadNotificationsCount);
   const navigationItems = getDashboardNavigationItems(role);
 
   // Compute live search suggestions
   const searchResults = useMemo(() => {
-    return searchDashboard(searchQuery, navigationItems, myJobs, jobs, messages, notifications);
-  }, [searchQuery, navigationItems, myJobs, jobs, messages, notifications]);
+    return searchDashboard(searchQuery, navigationItems, myJobs, jobs, searchableMessages, notifications);
+  }, [searchQuery, navigationItems, myJobs, jobs, searchableMessages, notifications]);
 
   const hasResults =
     searchResults.navMatches.length > 0 ||
@@ -124,6 +147,33 @@ const DashboardNavbar = ({ title, isOpen, onMenuClick }) => {
     }
   };
 
+  const handleSelectMessage = (msg) => {
+    if (msg?.threadId) {
+      setActiveThread(msg.threadId);
+    }
+    handleSelectNav(role === "employer" ? "messages" : "chat");
+  };
+
+  const handleSelectNotification = (notif) => {
+    setIsSearchFocused(false);
+    setMobileSearchOpen(false);
+    if (notif && !notif.isRead && notif.id !== null && notif.id !== undefined) {
+      markNotificationRead(notif.id).catch(() => {});
+    }
+    navigateToNotification(notif, {
+      role,
+      navigate,
+      locationPathname: location.pathname,
+      setActiveTab,
+      setPreviousTab,
+      currentTab: title,
+      setSelectedJob,
+      myJobs,
+      setActiveThread,
+      fallbackToNotificationsPage: true,
+    });
+  };
+
   const handleFullSearch = (targetTab) => {
     if (searchQuery.trim()) {
       setGlobalSearchQuery(searchQuery.trim());
@@ -141,6 +191,8 @@ const DashboardNavbar = ({ title, isOpen, onMenuClick }) => {
         handleSelectNav(searchResults.navMatches[0].id);
       } else if (searchResults.jobMatches.length > 0) {
         handleSelectJob(searchResults.jobMatches[0]);
+      } else if (searchResults.notifMatches.length > 0) {
+        handleSelectNotification(searchResults.notifMatches[0]);
       } else {
         handleFullSearch(role === "employer" ? "browse-professionals" : "browse-jobs");
       }
@@ -322,8 +374,8 @@ const DashboardNavbar = ({ title, isOpen, onMenuClick }) => {
                       </p>
                       {searchResults.messageMatches.map((msg, idx) => (
                         <button
-                          key={idx}
-                          onClick={() => handleSelectNav(role === "employer" ? "messages" : "chat")}
+                          key={msg.id || idx}
+                          onClick={() => handleSelectMessage(msg)}
                           className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-[#EBF3FA]/70 transition-colors cursor-pointer"
                         >
                           <div className="flex items-center gap-2.5 truncate">
@@ -335,6 +387,35 @@ const DashboardNavbar = ({ title, isOpen, onMenuClick }) => {
                               <p className="text-[10px] text-gray-400 truncate">{msg.lastMessage || msg.content || "Open conversation"}</p>
                             </div>
                           </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Category: Notifications */}
+                  {searchResults.notifMatches.length > 0 && (
+                    <div className="px-3 border-t border-gray-50 pt-2">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 px-2 mb-1">
+                        Notifications
+                      </p>
+                      {searchResults.notifMatches.map((notif, idx) => (
+                        <button
+                          key={notif.id || idx}
+                          onClick={() => handleSelectNotification(notif)}
+                          className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-[#EBF3FA]/70 transition-colors cursor-pointer"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0 flex-1 pr-2">
+                            <div className="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                              <FiBell className="w-3.5 h-3.5" />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="font-semibold text-gray-800 truncate">{notif.title || "Notification"}</p>
+                              <p className="text-[10px] text-gray-400 truncate">{notif.body || notif.message || ""}</p>
+                            </div>
+                          </div>
+                          {!notif.isRead && (
+                            <span className="w-2 h-2 rounded-full bg-[#016EA6] shrink-0" />
+                          )}
                         </button>
                       ))}
                     </div>
@@ -440,15 +521,22 @@ const DashboardNavbar = ({ title, isOpen, onMenuClick }) => {
         </button>
 
         {/* Notifications Alert */}
-        <div
-          className="dashboard-notifications-action relative p-2 md:items-center md:justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-all cursor-pointer hidden md:flex"
-          title="Notifications"
+        <Link
+          to="/notifications"
+          aria-label={notificationsAriaLabel}
+          title={notificationsAriaLabel}
+          className="dashboard-notifications-action relative inline-flex items-center justify-center p-2 text-gray-500 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-all cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#016EA6]"
         >
           <NotificationIcon size={20} />
           {unreadNotificationsCount > 0 && (
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white animate-pulse" />
+            <span
+              aria-hidden="true"
+              className="dashboard-notifications-badge absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold leading-none rounded-full ring-2 ring-white inline-flex items-center justify-center"
+            >
+              {unreadBadgeText}
+            </span>
           )}
-        </div>
+        </Link>
 
         {/* Vertical Divider */}
         <div className="w-px h-6 bg-gray-100 hidden sm:block" />
@@ -573,6 +661,26 @@ const DashboardNavbar = ({ title, isOpen, onMenuClick }) => {
                             <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">
                               {job.status || "Active"}
                             </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Notifications */}
+                    {searchResults.notifMatches.length > 0 && (
+                      <div className="border-t border-gray-100 pt-2">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Notifications</p>
+                        {searchResults.notifMatches.map((notif, idx) => (
+                          <button
+                            key={notif.id || idx}
+                            onClick={() => handleSelectNotification(notif)}
+                            className="w-full p-2.5 rounded-xl bg-gray-50/70 hover:bg-sky-50 text-left mb-1.5 flex items-center justify-between gap-2"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <p className="font-bold text-xs text-gray-900 truncate">{notif.title || "Notification"}</p>
+                              <p className="text-[10px] text-gray-400 truncate">{notif.body || notif.message || ""}</p>
+                            </div>
+                            {!notif.isRead && <span className="w-2 h-2 rounded-full bg-[#016EA6] shrink-0" />}
                           </button>
                         ))}
                       </div>

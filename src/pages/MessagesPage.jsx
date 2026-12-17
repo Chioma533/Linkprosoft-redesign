@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import MessageSidebar from "../components/messages/MessageSidebar";
 import ConversationHeader from "../components/messages/ConversationHeader";
 import MessageBubble from "../components/messages/MessageBubble";
@@ -20,13 +21,26 @@ const MessagesPage = () => {
     markThreadAsRead, sendMessage, setMessageInput, approvedContacts, approvedContactsLoading,
     loadApprovedContacts, startConversation, respondToMessageRequest, deleteAttachment,
   } = useMessaging();
+  const location = useLocation();
   const [activeTab, setActiveTab] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
-  const [showConversation, setShowConversation] = useState(false);
+  const [showConversation, setShowConversation] = useState(() => Boolean(activeThreadId || location.state?.threadId));
   const [showStartConversation, setShowStartConversation] = useState(false);
   const typingTimeout = useRef(null);
   const typingActive = useRef(false);
   const endRef = useRef(null);
+
+  useEffect(() => {
+    const incomingThreadId = location.state?.threadId;
+    if (incomingThreadId) {
+      if (incomingThreadId !== activeThreadId) {
+        setActiveThread(incomingThreadId);
+      }
+      setShowConversation(true);
+    } else if (activeThreadId) {
+      setShowConversation(true);
+    }
+  }, [location.state?.threadId, activeThreadId, setActiveThread]);
 
   useEffect(() => {
     if (currentUser?.id) {

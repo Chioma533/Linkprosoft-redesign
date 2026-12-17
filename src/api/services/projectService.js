@@ -79,4 +79,27 @@ export const projectService = {
       throw error;
     }
   },
+
+  getAssignmentById: async (assignmentId) => {
+    const response = await axiosInstance.get(
+      API_PATHS.ASSIGNMENTS.GET_ASSIGNMENT_BY_ID(encodeURIComponent(assignmentId))
+    );
+    return response.data?.data ?? response.data;
+  },
+
+  acceptInvitation: async (assignmentId) => {
+    const response = await axiosInstance.patch(
+      API_PATHS.ASSIGNMENTS.ACCEPT_INVITATION(assignmentId),
+      {}
+    );
+    return response.data?.data ?? response.data;
+  },
+
+  declineInvitation: async (assignmentId) => {
+    const response = await axiosInstance.patch(
+      API_PATHS.ASSIGNMENTS.DECLINE_INVITATION(assignmentId),
+      {}
+    );
+    return response.data?.data ?? response.data;
+  },
 };

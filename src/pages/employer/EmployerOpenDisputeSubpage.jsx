@@ -189,7 +189,7 @@ const EmployerOpenDisputeSubpage = ({ jobId, onBack }) => {
         <div className="text-xs space-y-1 font-semibold leading-relaxed">
           <p className="font-bold">Important Notice About Disputes</p>
           <p className="text-amber-600">
-            Filing a dispute locks the remaining escrow budget. Our moderation team will investigate both parties' progress, messages, and uploaded gallery evidence to reach a fair resolution. This process typically takes 3-5 business days.
+            Filing a dispute sends your request and evidence for review. Any escrow hold, refund decision, or processing timeline will be shown only after it is confirmed by the platform.
           </p>
         </div>
       </div>
@@ -253,17 +253,17 @@ const EmployerOpenDisputeSubpage = ({ jobId, onBack }) => {
             <label className="text-xs font-bold text-gray-700 block mb-1.5">Requested Refund Amount (₦)</label>
             <input
               type="number"
-              placeholder="Enter amount to claim back from escrow"
+              placeholder="Enter the amount you are requesting"
               value={refundAmount}
               onChange={(e) => setRefundAmount(e.target.value)}
               className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-full text-xs outline-none focus:bg-white focus:border-rose-500 transition-all font-semibold text-gray-700"
             />
             <span className="text-[9px] text-gray-400 mt-1 block">
               {isLoadingJob
-                ? "Loading available escrow balance..."
+                ? "Loading assignment details..."
                 : escrowBalance > 0
-                  ? `Available escrow balance: ₦${escrowBalance.toLocaleString()}`
-                  : "Available escrow balance: ₦0"}
+                  ? `Requested amount must not exceed the assignment amount: ₦${escrowBalance.toLocaleString()}`
+                  : "This is a request only; the confirmed refund amount will be decided by the platform."}
             </span>
           </div>
 

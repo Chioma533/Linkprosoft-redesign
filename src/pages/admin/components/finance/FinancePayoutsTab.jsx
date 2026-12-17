@@ -3,14 +3,11 @@ import { Users, Search, ChevronDown, Eye, ArrowUpRight, Loader2 } from "lucide-r
 import { toast } from "react-hot-toast";
 import { adminService } from "../../../../api/services/adminService";
 import ApprovePayoutModal from "./ApprovePayoutModal";
-import PayoutSuccessModal from "./PayoutSuccessModal";
 
 const FinancePayoutsTab = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedPayout, setSelectedPayout] = useState(null);
-  const [showSuccessModal, setShowSuccessModal] = useState(false);
-  const [activePayoutData, setActivePayoutData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isApproving, setIsApproving] = useState(false);
   const [metrics, setMetrics] = useState(null);
@@ -42,7 +39,8 @@ const FinancePayoutsTab = () => {
               professional: p.professional?.name || (typeof p.professional === "string" ? p.professional : "Professional"),
               amount: formattedAmount,
               bank: p.bank || p.bankName || "GT Bank",
-              status: p.status === "successful" || p.status === "SUCCESS" ? "Successful" : p.status || "Pending",
+              // Preserve the backend lifecycle state. Approval does not prove transfer settlement.
+              status: p.status || "Unavailable",
               date: p.createdAt ? new Date(p.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }).toLowerCase() : "",
             };
           });
@@ -97,13 +95,9 @@ const FinancePayoutsTab = () => {
 
     try {
       await adminService.approvePayout(payoutId);
-      toast.success("Payout approved successfully");
-      setPayouts((prev) =>
-        prev.map((p) => (p.id === selectedPayout.id ? { ...p, status: "Successful" } : p))
-      );
-      setActivePayoutData(selectedPayout);
       setSelectedPayout(null);
-      setShowSuccessModal(true);
+      await fetchPayoutsData();
+      toast.success("Payout approval was recorded. Transfer settlement remains pending provider confirmation.");
     } catch (err) {
       console.warn("[FinancePayoutsTab] Backend approve payout:", err);
       toast.error(err?.response?.data?.message || "Failed to approve payout");
@@ -261,13 +255,7 @@ const FinancePayoutsTab = () => {
                       </div>
                     </td>
                     <td className="py-3.5 px-3">
-                      <span
-                        className={`inline-block text-[11px] font-bold px-3 py-1 rounded-full ${
-                          item.status === "Successful"
-                            ? "bg-[#E6F9F0] text-[#00CC66]"
-                            : "bg-[#FFF4E5] text-[#FF9800]"
-                        }`}
-                      >
+                      <span className="inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700">
                         {item.status}
                       </span>
                     </td>
@@ -322,13 +310,7 @@ const FinancePayoutsTab = () => {
                 </div>
                 <div className="flex items-center justify-between pt-1">
                   <span className="font-extrabold text-gray-900 text-sm">{item.amount}</span>
-                  <span
-                    className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
-                      item.status === "Successful"
-                        ? "bg-[#E6F9F0] text-[#00CC66]"
-                        : "bg-[#FFF4E5] text-[#FF9800]"
-                    }`}
-                  >
+                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
                     {item.status}
                   </span>
                 </div>
@@ -371,13 +353,6 @@ const FinancePayoutsTab = () => {
         />
       )}
 
-      {/* Modal 2: Payout Successful Confirmation Overlay */}
-      {showSuccessModal && (
-        <PayoutSuccessModal
-          payout={activePayoutData}
-          onClose={() => setShowSuccessModal(false)}
-        />
-      )}
     </div>
   );
 };

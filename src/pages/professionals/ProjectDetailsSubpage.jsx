@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { FiMapPin, FiBriefcase, FiSmile, FiArrowLeft, FiAlertTriangle, FiCheckCircle, FiSend, FiX } from "react-icons/fi";
+import { FiMapPin, FiBriefcase, FiArrowLeft, FiAlertTriangle, FiSend, FiX } from "react-icons/fi";
 import { useDashboardStore } from "../../store/dashboardStore";
 import { formatCurrency } from "../../utils/formatCurrency";
 import ProjectModals from "../../components/ui/ProjectModals";
@@ -12,13 +12,16 @@ import { API_PATHS } from "../../utils/apiPaths";
 import DisputeEvidenceUploader from "../../components/common/DisputeEvidenceUploader";
 import mediaService from "../../api/services/mediaService";
 import disputeService from "../../api/services/disputeService";
+import { projectService } from "../../api/services/projectService";
 
 const ProjectDetailsSubpage = () => {
-  const { selectedJob, previousTab, setActiveTab } = useDashboardStore();
+  const { selectedJob, previousTab, setActiveTab, setSelectedJob, fetchMyJobs } = useDashboardStore();
+  const [respondingAction, setRespondingAction] = useState(null);
   const [activeModal, setActiveModal] = useState(null); // null, 'confirm-submit', 'success-submit', 'confirm-cancel', 'success-cancel'
   const [isDisputeModalOpen, setIsDisputeModalOpen] = useState(false);
   const [disputeReason, setDisputeReason] = useState("");
   const [disputeEvidence, setDisputeEvidence] = useState([]);
+  const [createdDisputeId, setCreatedDisputeId] = useState(null);
   const [isSubmittingDispute, setIsSubmittingDispute] = useState(false);
   const [chatMessage, setChatMessage] = useState("");
   const [messagesList, setMessagesList] = useState([
@@ -49,6 +52,44 @@ const ProjectDetailsSubpage = () => {
       </div>
     );
   }
+
+  const assignmentId = selectedJob.assignmentId || selectedJob.assignment_id || selectedJob.assignment?.id;
+  const assignmentStatus = String(
+    selectedJob.assignmentStatus || selectedJob.assignment?.status || selectedJob.status || ""
+  ).toLowerCase();
+  const isInvitedAssignment = assignmentStatus === "invited" && Boolean(assignmentId);
+
+  const handleInvitationResponse = async (decision) => {
+    if (!assignmentId || respondingAction) return;
+    setRespondingAction(decision);
+    try {
+      const updated =
+        decision === "accept"
+          ? await projectService.acceptInvitation(assignmentId)
+          : await projectService.declineInvitation(assignmentId);
+      fetchMyJobs().catch(() => {});
+      if (decision === "accept") {
+        const nextStatus = updated?.assignment?.status || updated?.status || "accepted";
+        setSelectedJob({
+          ...selectedJob,
+          assignmentStatus: nextStatus,
+          status: nextStatus,
+        });
+        toast.success("Project invitation accepted.");
+      } else {
+        setSelectedJob(null);
+        setActiveTab("my-jobs");
+        toast.success("Project invitation declined.");
+      }
+    } catch (err) {
+      toast.error(
+        err?.response?.data?.message ||
+          `Unable to ${decision} this project invitation. Please check its current status.`
+      );
+    } finally {
+      setRespondingAction(null);
+    }
+  };
 
   const job = {
     id: selectedJob.id || "job-1",
@@ -85,15 +126,22 @@ const ProjectDetailsSubpage = () => {
 
     setIsSubmittingDispute(true);
     try {
-      let disputeId = null;
-      if (job.id && API_PATHS.ASSIGNMENTS.DISPUTE_SATISFACTION) {
-        const res = await axiosInstance.patch(API_PATHS.ASSIGNMENTS.DISPUTE_SATISFACTION(job.id), {
+      if (!assignmentId || !API_PATHS.ASSIGNMENTS.DISPUTE_SATISFACTION) {
+        throw new Error("This project is missing its assignment reference. Return to My Jobs and select the contract again.");
+      }
+
+      let disputeId = createdDisputeId;
+      if (!disputeId) {
+        const res = await axiosInstance.patch(API_PATHS.ASSIGNMENTS.DISPUTE_SATISFACTION(assignmentId), {
           reason: disputeReason,
         });
         disputeId = res.data?.data?.dispute?.id || res.data?.data?.id;
+        if (!disputeId) throw new Error("The dispute was not confirmed by the server. Please try again.");
+        setCreatedDisputeId(disputeId);
       }
 
       // Upload and link any supporting evidence
+      const failedEvidence = [];
       if (disputeEvidence.length > 0) {
         for (let i = 0; i < disputeEvidence.length; i++) {
           try {
@@ -107,17 +155,24 @@ const ProjectDetailsSubpage = () => {
             }
           } catch (evErr) {
             console.warn("Evidence upload failed:", evErr);
+            failedEvidence.push(disputeEvidence[i]);
           }
         }
+      }
+
+      if (failedEvidence.length > 0) {
+        setDisputeEvidence(failedEvidence);
+        toast.error("Your dispute was created, but some evidence could not be uploaded. Please retry the remaining files.");
+        return;
       }
 
       toast.success("Dispute submitted with supporting evidence. Our administrative mediation team has been notified.");
       setIsDisputeModalOpen(false);
       setDisputeReason("");
       setDisputeEvidence([]);
+      setCreatedDisputeId(null);
     } catch (error) {
-      toast.success("Dispute logged successfully for mediation.");
-      setIsDisputeModalOpen(false);
+      toast.error(error.response?.data?.message || error.message || "Unable to submit the dispute. Your details have been kept so you can retry.");
     } finally {
       setIsSubmittingDispute(false);
     }
@@ -173,24 +228,47 @@ const ProjectDetailsSubpage = () => {
         </div>
 
         <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 min-w-[160px] sm:self-start lg:self-center">
-          <button
-            onClick={() => setActiveModal("confirm-submit")}
-            className="w-full bg-sky-50 hover:bg-[#016EA6] text-[#016EA6] hover:text-white py-2.5 px-4 rounded-full text-xs font-bold transition-all cursor-pointer text-center"
-          >
-            Submit Project
-          </button>
-          <button
-            onClick={() => setActiveModal("confirm-cancel")}
-            className="w-full bg-red-50 hover:bg-red-100 text-red-500 py-2.5 px-4 rounded-full text-xs font-bold transition-all cursor-pointer text-center"
-          >
-            Cancel Project
-          </button>
-          <button
-            onClick={() => setIsDisputeModalOpen(true)}
-            className="w-full bg-amber-50 hover:bg-amber-100 text-amber-600 py-2.5 px-4 rounded-full text-xs font-bold transition-all cursor-pointer text-center"
-          >
-            Open Dispute
-          </button>
+          {isInvitedAssignment ? (
+            <>
+              <button
+                type="button"
+                disabled={Boolean(respondingAction)}
+                onClick={() => handleInvitationResponse("accept")}
+                className="w-full bg-[#016EA6] hover:bg-[#01507B] text-white py-2.5 px-4 rounded-full text-xs font-bold transition-all cursor-pointer text-center disabled:opacity-50"
+              >
+                {respondingAction === "accept" ? "Accepting..." : "Accept Invitation"}
+              </button>
+              <button
+                type="button"
+                disabled={Boolean(respondingAction)}
+                onClick={() => handleInvitationResponse("decline")}
+                className="w-full bg-red-50 hover:bg-red-100 text-red-600 py-2.5 px-4 rounded-full text-xs font-bold transition-all cursor-pointer text-center disabled:opacity-50"
+              >
+                {respondingAction === "decline" ? "Declining..." : "Decline Invitation"}
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                onClick={() => setActiveModal("confirm-submit")}
+                className="w-full bg-sky-50 hover:bg-[#016EA6] text-[#016EA6] hover:text-white py-2.5 px-4 rounded-full text-xs font-bold transition-all cursor-pointer text-center"
+              >
+                Submit Project
+              </button>
+              <button
+                onClick={() => setActiveModal("confirm-cancel")}
+                className="w-full bg-red-50 hover:bg-red-100 text-red-500 py-2.5 px-4 rounded-full text-xs font-bold transition-all cursor-pointer text-center"
+              >
+                Cancel Project
+              </button>
+              <button
+                onClick={() => setIsDisputeModalOpen(true)}
+                className="w-full bg-amber-50 hover:bg-amber-100 text-amber-600 py-2.5 px-4 rounded-full text-xs font-bold transition-all cursor-pointer text-center"
+              >
+                Open Dispute
+              </button>
+            </>
+          )}
         </div>
       </div>
 
@@ -204,19 +282,19 @@ const ProjectDetailsSubpage = () => {
             </svg>
           </div>
           <div>
-            <span className="text-xs text-sky-200 font-semibold tracking-wide uppercase">Escrow Protected Payment</span>
+            <span className="text-xs text-sky-200 font-semibold tracking-wide uppercase">Project payment status</span>
             <span className="text-[10px] text-sky-200/80 font-medium block mt-1">Total Agreed Project Budget</span>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">{formatCurrency(job.budget)}</h1>
           </div>
         </div>
         <div className="flex items-center gap-3 relative z-10 w-full md:w-auto">
           <div className="bg-white/10 border border-white/10 p-3 rounded-2xl text-left flex-1 md:flex-initial md:min-w-[120px]">
-            <span className="text-[9px] text-sky-200 font-bold block">In Escrow</span>
-            <span className="text-xs font-extrabold block mt-0.5">{formatCurrency(job.budget)}</span>
+            <span className="text-[9px] text-sky-200 font-bold block">Escrow amount</span>
+            <span className="text-xs font-extrabold block mt-0.5">Unavailable</span>
           </div>
           <div className="bg-white/10 border border-white/10 p-3 rounded-2xl text-left flex-1 md:flex-initial md:min-w-[120px]">
             <span className="text-[9px] text-sky-200 font-bold block">Status</span>
-            <span className="text-xs font-extrabold text-emerald-300 block mt-0.5">Funded</span>
+            <span className="text-xs font-extrabold text-sky-100 block mt-0.5">Check assignment details</span>
           </div>
         </div>
       </div>
@@ -309,7 +387,7 @@ const ProjectDetailsSubpage = () => {
 
             <form onSubmit={handleOpenDispute} className="space-y-4">
               <p className="text-xs text-gray-500 leading-relaxed">
-                Opening a dispute places the project escrow on hold while an administrator reviews work milestones, proofs, and communication logs.
+                Your dispute request is sent to the platform for review. Any hold or financial decision will be shown only after the server confirms it.
               </p>
 
               <div>

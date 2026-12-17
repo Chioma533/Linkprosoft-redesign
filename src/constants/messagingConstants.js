@@ -12,4 +12,5 @@ export const SOCKET_EVENTS = {
   MESSAGE_READ: "messageRead",
   REQUEST_ACCEPTED: "requestAccepted",
   REQUEST_DECLINED: "requestDeclined",
+  NOTIFICATION_NEW: "notification:new",
 };

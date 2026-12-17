@@ -5,6 +5,12 @@ import Logo from "../../../public/temp_figma_mockups/linkprosoft-logo.png";
 import NotificationIcon from "../../components/icons/NotificationIcon";
 
 import { useAuthStore } from "../../store/authStore";
+import { useDashboardStore } from "../../store/dashboardStore";
+import {
+  formatUnreadBadgeCount,
+  getNotificationBellAriaLabel,
+  getUnreadNotificationsCount,
+} from "../../utils/dashboardNavbar";
 import VerificationBadge from "../../components/common/VerificationBadge";
 import Avatar from "../../components/common/Avatar";
 import PostJobWizard from "../../pages/employer/PostJobWizard";
@@ -18,6 +24,10 @@ const BuyerNavbar = ({ activePage = "browse" }) => {
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
   const { user, logout } = useAuthStore();
+  const { notifications = [], unreadCount } = useDashboardStore();
+  const unreadNotificationsCount = getUnreadNotificationsCount(notifications, unreadCount);
+  const unreadBadgeText = formatUnreadBadgeCount(unreadNotificationsCount);
+  const notificationsAriaLabel = getNotificationBellAriaLabel(unreadNotificationsCount);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -86,13 +96,23 @@ const BuyerNavbar = ({ activePage = "browse" }) => {
               </button>
 
               {/* Notifications */}
-              <div
+              <Link
                 id="nav-notifications-btn"
-                className="relative p-2 text-gray-500 hover:text-gray-900 hover:bg-gray-50 rounded-full transition-all cursor-pointer"
-                title="Notifications"
+                to="/notifications"
+                aria-label={notificationsAriaLabel}
+                title={notificationsAriaLabel}
+                className="relative inline-flex items-center justify-center p-2 text-gray-500 hover:text-gray-900 hover:bg-gray-50 rounded-full transition-all cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#016EA6]"
               >
                 <NotificationIcon size={20} />
-              </div>
+                {unreadNotificationsCount > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold leading-none rounded-full ring-2 ring-white inline-flex items-center justify-center"
+                  >
+                    {unreadBadgeText}
+                  </span>
+                )}
+              </Link>
 
               {/* Post a Job CTA */}
               <button
@@ -181,12 +201,29 @@ const BuyerNavbar = ({ activePage = "browse" }) => {
               <div className="flex items-center gap-3">
                 <button
                   id="mobile-messages-btn"
-                  onClick={() => navigate("/employer/dashboard")}
+                  onClick={() => navigate("/employer/dashboard", { state: { tab: "messages" } })}
                   className="p-2 text-gray-600 hover:text-gray-900 transition-colors rounded-full hover:bg-gray-50"
                   title="Messages"
                 >
                   <FiMessageSquare className="w-5 h-5 text-gray-600" />
                 </button>
+
+                <Link
+                  to="/notifications"
+                  aria-label={notificationsAriaLabel}
+                  title={notificationsAriaLabel}
+                  className="relative inline-flex items-center justify-center p-2 text-gray-600 hover:text-gray-900 transition-colors rounded-full hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#016EA6]"
+                >
+                  <NotificationIcon size={20} />
+                  {unreadNotificationsCount > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold leading-none rounded-full ring-2 ring-white inline-flex items-center justify-center"
+                    >
+                      {unreadBadgeText}
+                    </span>
+                  )}
+                </Link>
 
                 <button
                   id="mobile-avatar-btn"

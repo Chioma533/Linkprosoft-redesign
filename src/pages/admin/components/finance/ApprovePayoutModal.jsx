@@ -32,7 +32,7 @@ const ApprovePayoutModal = ({ payout, onClose, onConfirm, isApproving = false })
           <div>
             <span className="text-xs font-semibold text-gray-500 block">Total Payout Amount</span>
             <span className="text-2xl sm:text-3xl font-extrabold text-gray-900 block mt-1">
-              {payout.amount || "₦690,000"}
+              {payout.amount || "Unavailable"}
             </span>
           </div>
 
@@ -45,27 +45,17 @@ const ApprovePayoutModal = ({ payout, onClose, onConfirm, isApproving = false })
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
           {/* Recipient */}
           <div className="bg-gray-50/80 rounded-2xl p-3.5 flex items-center gap-3 border-none">
-            <img
-              src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80"
-              alt="Samuel Owoniyi"
-              className="w-9 h-9 rounded-full object-cover shrink-0"
-            />
             <div className="min-w-0">
               <span className="text-[10px] font-bold text-gray-400 block uppercase tracking-wider">Recipient</span>
-              <h5 className="text-xs font-bold text-gray-800 truncate">{payout.professional || "Samuel Owoniyi"}</h5>
+              <h5 className="text-xs font-bold text-gray-800 truncate">{payout.professional || "Unavailable"}</h5>
             </div>
           </div>
 
           {/* Job Reference */}
           <div className="bg-gray-50/80 rounded-2xl p-3.5 flex items-center gap-3 border-none">
-            <img
-              src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=100&auto=format&fit=crop&q=80"
-              alt="Kitchen Plumbing"
-              className="w-9 h-9 rounded-full object-cover shrink-0"
-            />
             <div className="min-w-0">
               <span className="text-[10px] font-bold text-gray-400 block uppercase tracking-wider">Job Reference</span>
-              <h5 className="text-xs font-bold text-gray-800 truncate">{payout.job || "Kitchen Plumbing"}</h5>
+              <h5 className="text-xs font-bold text-gray-800 truncate">{payout.job || "Unavailable"}</h5>
             </div>
           </div>
         </div>
@@ -74,9 +64,9 @@ const ApprovePayoutModal = ({ payout, onClose, onConfirm, isApproving = false })
         <div className="bg-[#FFF5ED] rounded-2xl p-4 flex items-start gap-3 border-none mb-6">
           <AlertTriangle className="w-5 h-5 text-[#FF7A00] shrink-0 mt-0.5" />
           <div className="text-left space-y-0.5">
-            <h5 className="text-xs font-bold text-[#FF7A00]">Irreversible Transaction</h5>
+            <h5 className="text-xs font-bold text-[#FF7A00]">Confirm payout approval</h5>
             <p className="text-[11px] font-medium text-[#FF7A00]/90 leading-relaxed">
-              This will release funds from the platform account to the professional's bank account. This action cannot be undone.
+              This records an approval request. It does not confirm that a provider transfer has been initiated or settled.
             </p>
           </div>
         </div>

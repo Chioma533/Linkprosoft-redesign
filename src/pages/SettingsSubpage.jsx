@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { notificationService } from "../api/services/notificationService";
 import {
@@ -26,13 +26,21 @@ import { useTheme } from "../context/useTheme";
 import ChangePasswordModal from "../components/settings/ChangePasswordModal";
 import LinkedAccountsModal from "../components/settings/LinkedAccountsModal";
 
-const SettingRow = ({ icon: Icon, label, onClick, iconClass = "", trailing }) => {
+const SettingRow = ({ icon: Icon, label, description, statusBadge, onClick, iconClass = "", trailing }) => {
   const contents = (
     <>
       <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${iconClass}`}>
         <Icon className="h-4 w-4" />
       </span>
-      <span className="flex-1 text-left text-[11px] text-[#424242]">{label}</span>
+      <div className="flex-1 min-w-0 py-2 text-left">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] font-medium text-[#424242]">{label}</span>
+          {statusBadge}
+        </div>
+        {description && (
+          <p className="mt-0.5 text-[10px] leading-snug text-[#7A7A7A]">{description}</p>
+        )}
+      </div>
     </>
   );
 
@@ -66,10 +74,31 @@ const SettingSection = ({ title, children }) => (
   </section>
 );
 
-const NotificationSwitch = ({ label, enabled, onToggle, icon: Icon, iconClass }) => (
+const NotificationSwitch = ({
+  label,
+  description,
+  channelActive,
+  enabled,
+  disabled = false,
+  onToggle,
+  icon: Icon,
+  iconClass,
+}) => (
   <SettingRow
     icon={Icon}
     label={label}
+    description={description}
+    statusBadge={
+      <span
+        className={`rounded-full px-2 py-0.5 text-[9px] font-medium ${
+          channelActive
+            ? "bg-emerald-50 text-emerald-700"
+            : "bg-amber-50 text-amber-700"
+        }`}
+      >
+        {channelActive ? "Active" : "Saved preference · Delivery inactive"}
+      </span>
+    }
     iconClass={iconClass}
     trailing={
       <button
@@ -77,11 +106,14 @@ const NotificationSwitch = ({ label, enabled, onToggle, icon: Icon, iconClass })
         role="switch"
         aria-checked={enabled}
         aria-label={label}
+        disabled={disabled}
         onClick={(event) => {
           event.stopPropagation();
-          onToggle(!enabled);
+          if (!disabled) {
+            onToggle(!enabled);
+          }
         }}
-        className={`relative h-[18px] w-[34px] shrink-0 rounded-full transition-colors ${
+        className={`relative h-[18px] w-[34px] shrink-0 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
           enabled ? "bg-[#DCEEF5]" : "bg-[#E4E4E4]"
         }`}
       >
@@ -138,43 +170,24 @@ const ThemePreferenceSetting = () => {
   );
 };
 
-const getNotificationPrefsStorageKey = (userId) =>
-  `linkprosoft_notification_prefs_${userId || "guest"}`;
-
-const readStoredNotificationPrefs = (userId) => {
-  try {
-    const raw = localStorage.getItem(getNotificationPrefsStorageKey(userId));
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    return {
-      pushEnabled: typeof parsed.pushEnabled === "boolean" ? parsed.pushEnabled : true,
-      emailEnabled: typeof parsed.emailEnabled === "boolean" ? parsed.emailEnabled : true,
-    };
-  } catch {
-    return null;
-  }
-};
-
-const writeStoredNotificationPrefs = (userId, prefs) => {
-  try {
-    localStorage.setItem(getNotificationPrefsStorageKey(userId), JSON.stringify(prefs));
-  } catch {
-    // Ignore storage quota / privacy mode errors
-  }
-};
-
 const SettingsSubpage = () => {
   const { user, logout } = useAuthStore();
   const { setActiveTab } = useDashboardStore();
   const navigate = useNavigate();
   const userId = user?.id || user?.userId;
-  const storedPrefs = readStoredNotificationPrefs(userId);
   const [pushEnabled, setPushEnabled] = useState(
-    storedPrefs?.pushEnabled ?? user?.pushNotifications ?? user?.push_notifications ?? true
+    Boolean(user?.pushNotifications ?? user?.push_notifications ?? false)
   );
   const [emailEnabled, setEmailEnabled] = useState(
-    storedPrefs?.emailEnabled ?? user?.emailNotifications ?? user?.email_notifications ?? true
+    Boolean(user?.emailNotifications ?? user?.email_notifications ?? false)
   );
+  const [channels, setChannels] = useState({
+    inApp: true,
+    push: false,
+    email: false,
+  });
+  const [prefsLoading, setPrefsLoading] = useState(true);
+  const [prefsError, setPrefsError] = useState(null);
   const [isSavingPrefs, setIsSavingPrefs] = useState(false);
   const [showChangePassword, setShowChangePassword] = useState(false);
   const [showLinkedAccounts, setShowLinkedAccounts] = useState(false);
@@ -183,36 +196,31 @@ const SettingsSubpage = () => {
   const name = user?.fullName || user?.full_name || user?.name || "Your account";
   const avatar = user?.avatar || user?.avatarUrl || user?.avatar_url;
 
-  useEffect(() => {
-    let isMounted = true;
-    const localPrefs = readStoredNotificationPrefs(userId);
-    if (localPrefs) {
-      setPushEnabled(localPrefs.pushEnabled);
-      setEmailEnabled(localPrefs.emailEnabled);
+  const loadPreferences = useCallback(async () => {
+    setPrefsLoading(true);
+    setPrefsError(null);
+    try {
+      const remote = await notificationService.getPreferences();
+      setPushEnabled(Boolean(remote.pushEnabled));
+      setEmailEnabled(Boolean(remote.emailEnabled));
+      setChannels({
+        inApp: Boolean(remote.channels?.inApp ?? true),
+        push: Boolean(remote.channels?.push ?? false),
+        email: Boolean(remote.channels?.email ?? false),
+      });
+    } catch (err) {
+      setPrefsError(
+        err?.response?.data?.message ||
+          "Could not load notification preferences from the server."
+      );
+    } finally {
+      setPrefsLoading(false);
     }
+  }, []);
 
-    const syncPreferences = async () => {
-      try {
-        const remote = await notificationService.getNotificationPreferences();
-        if (!isMounted || !remote) return;
-        const nextPush =
-          remote.pushEnabled ?? remote.push_enabled ?? remote.pushNotifications ?? localPrefs?.pushEnabled ?? true;
-        const nextEmail =
-          remote.emailEnabled ?? remote.email_enabled ?? remote.emailNotifications ?? localPrefs?.emailEnabled ?? true;
-        const normalized = { pushEnabled: Boolean(nextPush), emailEnabled: Boolean(nextEmail) };
-        setPushEnabled(normalized.pushEnabled);
-        setEmailEnabled(normalized.emailEnabled);
-        writeStoredNotificationPrefs(userId, normalized);
-      } catch {
-        // Backend preference endpoint may not exist yet; keep localStorage state
-      }
-    };
-
-    syncPreferences();
-    return () => {
-      isMounted = false;
-    };
-  }, [userId]);
+  useEffect(() => {
+    loadPreferences();
+  }, [loadPreferences, userId]);
 
   const handleToggleNotification = async (channel, nextValue) => {
     const prevPrefs = { pushEnabled, emailEnabled };
@@ -223,23 +231,26 @@ const SettingsSubpage = () => {
 
     setPushEnabled(nextPrefs.pushEnabled);
     setEmailEnabled(nextPrefs.emailEnabled);
-    writeStoredNotificationPrefs(userId, nextPrefs);
     setIsSavingPrefs(true);
 
     try {
-      await notificationService.updateNotificationPreferences(nextPrefs);
-      toast.success("Notification preferences updated");
+      const saved = await notificationService.updatePreferences(nextPrefs);
+      setPushEnabled(Boolean(saved.pushEnabled));
+      setEmailEnabled(Boolean(saved.emailEnabled));
+      setChannels({
+        inApp: Boolean(saved.channels?.inApp ?? true),
+        push: Boolean(saved.channels?.push ?? false),
+        email: Boolean(saved.channels?.email ?? false),
+      });
+      setPrefsError(null);
+      toast.success("Notification preference saved to your account.");
     } catch (err) {
-      const status = err?.response?.status;
-      if (status === 404 || status === 405 || status === 501) {
-        // Endpoint not yet deployed on backend; localStorage persistence still applies
-        toast.success("Notification preference saved");
-      } else {
-        setPushEnabled(prevPrefs.pushEnabled);
-        setEmailEnabled(prevPrefs.emailEnabled);
-        writeStoredNotificationPrefs(userId, prevPrefs);
-        toast.error(err?.response?.data?.message || "Failed to update notification preferences");
-      }
+      setPushEnabled(prevPrefs.pushEnabled);
+      setEmailEnabled(prevPrefs.emailEnabled);
+      toast.error(
+        err?.response?.data?.message ||
+          "Failed to save notification preferences to the server."
+      );
     } finally {
       setIsSavingPrefs(false);
     }
@@ -304,19 +315,62 @@ const SettingsSubpage = () => {
       </SettingSection>
 
       <SettingSection title="Notification">
+        {prefsError && (
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-3 bg-red-50 px-3 py-2.5 text-[11px] text-red-700"
+          >
+            <span>{prefsError}</span>
+            <button
+              type="button"
+              onClick={loadPreferences}
+              className="shrink-0 rounded-full border border-red-200 bg-white px-2.5 py-1 text-[10px] font-semibold text-red-700 hover:bg-red-100"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+        <SettingRow
+          icon={Bell}
+          label="In-app notifications"
+          description="Delivered in real time to your dashboard bell and notifications inbox."
+          statusBadge={
+            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-medium text-emerald-700">
+              {channels.inApp ? "Active" : "Inactive"}
+            </span>
+          }
+          iconClass="bg-[#E6F4FA] text-[#0879A8]"
+          trailing={
+            <span className="text-[10px] font-semibold text-[#0879A8]">Always on</span>
+          }
+        />
         <NotificationSwitch
           icon={Bell}
-          label="Push notification"
+          label="Push notification preference"
+          description={
+            channels.push
+              ? "Receive browser or device push alerts."
+              : "Only in-app notifications are currently delivered. Your choice is saved on your account for future push delivery."
+          }
+          channelActive={channels.push}
           iconClass="bg-[#FFF4E7] text-[#D8891C]"
           enabled={pushEnabled}
-          onToggle={(val) => !isSavingPrefs && handleToggleNotification("push", val)}
+          disabled={prefsLoading || isSavingPrefs}
+          onToggle={(val) => handleToggleNotification("push", val)}
         />
         <NotificationSwitch
           icon={Mail}
-          label="Email notification"
+          label="Email notification preference"
+          description={
+            channels.email
+              ? "Receive email alerts for important account activity."
+              : "Only in-app notifications are currently delivered. Your choice is saved on your account for future email delivery."
+          }
+          channelActive={channels.email}
           iconClass="bg-[#EAF5FF] text-[#2980C8]"
           enabled={emailEnabled}
-          onToggle={(val) => !isSavingPrefs && handleToggleNotification("email", val)}
+          disabled={prefsLoading || isSavingPrefs}
+          onToggle={(val) => handleToggleNotification("email", val)}
         />
       </SettingSection>
 

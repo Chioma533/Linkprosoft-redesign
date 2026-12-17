@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Users, Search, ChevronDown, Eye, ArrowUpRight, Loader2 } from "lucide-react";
-import { toast } from "react-hot-toast";
 import { adminService } from "../../../../api/services/adminService";
 
 const FinanceRefundsTab = () => {
@@ -35,7 +34,8 @@ const FinanceRefundsTab = () => {
               client: r.client?.name || (typeof r.client === "string" ? r.client : "Client"),
               amount: formattedAmount,
               reason: r.reason || "Service not delivered",
-              status: r.status === "successful" || r.status === "SUCCESS" ? "Successful" : r.status || "Pending",
+              // Preserve the backend lifecycle state. A refund request or approval is not settlement.
+              status: r.status || "Unavailable",
               date: r.createdAt ? new Date(r.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }).toLowerCase() : "",
             };
           });
@@ -224,7 +224,7 @@ const FinanceRefundsTab = () => {
                       {item.reason}
                     </td>
                     <td className="py-3.5 px-3">
-                      <span className="inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-[#E6F9F0] text-[#00CC66]">
+                      <span className="inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700">
                         {item.status}
                       </span>
                     </td>
@@ -265,7 +265,7 @@ const FinanceRefundsTab = () => {
                 </div>
                 <div className="flex items-center justify-between pt-1">
                   <span className="font-extrabold text-gray-900 text-sm">{item.amount}</span>
-                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#E6F9F0] text-[#00CC66]">
+                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
                     {item.status}
                   </span>
                 </div>

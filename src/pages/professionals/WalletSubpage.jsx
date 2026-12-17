@@ -7,6 +7,7 @@ const WalletSubpage = () => {
   const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
   const {
     user,
+    financialDataAvailable,
     availableBalance,
     totalEarnings,
     pendingEarnings,
@@ -23,6 +24,7 @@ const WalletSubpage = () => {
     <>
       <WalletOverview
         userName={userName}
+        financialDataAvailable={financialDataAvailable}
         availableBalance={availableBalance}
         pendingEarnings={pendingEarnings}
         totalEarnings={totalEarnings}

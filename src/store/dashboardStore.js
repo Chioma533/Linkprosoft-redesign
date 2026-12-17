@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { projectService } from "../api/services/projectService";
 import { notificationService } from "../api/services/notificationService";
+import { upsertNotificationList } from "../utils/notificationMapper";
 
 export const useDashboardStore = create((set, get) => ({
   jobs: [],
@@ -8,6 +9,9 @@ export const useDashboardStore = create((set, get) => ({
   applications: [],
   messages: [],
   notifications: [],
+  unreadCount: 0,
+  notificationsLoading: false,
+  notificationsError: null,
   metrics: null,
   schedules: [],
   activeTab: "overview", // overview, browse-jobs, my-jobs, applications, schedule, wallet
@@ -23,38 +27,146 @@ export const useDashboardStore = create((set, get) => ({
   setPreviousTab: (tab) => set({ previousTab: tab }),
   setGlobalSearchQuery: (query) => set({ globalSearchQuery: query }),
   setHighlightSection: (section) => set({ highlightSection: section }),
-  reset: () => set({ jobs: [], myJobs: [], applications: [], messages: [], notifications: [], metrics: null, schedules: [], selectedJob: null, highlightSection: null, error: null, isLoading: false }),
+  clearNotifications: () =>
+    set({
+      notifications: [],
+      unreadCount: 0,
+      notificationsLoading: false,
+      notificationsError: null,
+    }),
+  reset: () =>
+    set({
+      jobs: [],
+      myJobs: [],
+      applications: [],
+      messages: [],
+      notifications: [],
+      unreadCount: 0,
+      notificationsLoading: false,
+      notificationsError: null,
+      metrics: null,
+      schedules: [],
+      selectedJob: null,
+      highlightSection: null,
+      error: null,
+      isLoading: false,
+    }),
+
+  fetchNotifications: async ({ filter = "all", limit = 50, role = null, silent = false } = {}) => {
+    if (!silent) {
+      set({ notificationsLoading: true, notificationsError: null });
+    }
+    try {
+      const result = await notificationService.getNotifications(filter, limit, { role });
+      set((state) => ({
+        notifications: filter === "all" ? result.notifications : state.notifications,
+        unreadCount: result.unreadCount,
+        notificationsLoading: false,
+        notificationsError: null,
+      }));
+      return result;
+    } catch (err) {
+      const message =
+        err?.response?.data?.message || err.message || "Failed to load notifications";
+      set({
+        notificationsLoading: false,
+        notificationsError: message,
+      });
+      throw err;
+    }
+  },
+
+  markNotificationRead: async (notificationId) => {
+    const existing = get().notifications.find(
+      (item) => String(item?.id) === String(notificationId)
+    );
+    if (existing?.isRead) {
+      return { success: true, unreadCount: get().unreadCount };
+    }
+
+    const result = await notificationService.markAsRead(notificationId);
+    set((state) => {
+      let decremented = false;
+      const notifications = state.notifications.map((item) => {
+        if (String(item?.id) !== String(notificationId)) return item;
+        if (!item.isRead) decremented = true;
+        return { ...item, isRead: true, unread: false };
+      });
+      const unreadCount =
+        typeof result?.unreadCount === "number"
+          ? result.unreadCount
+          : decremented
+            ? Math.max(0, state.unreadCount - 1)
+            : state.unreadCount;
+      return { notifications, unreadCount };
+    });
+    return result;
+  },
+
+  markAllNotificationsRead: async () => {
+    const result = await notificationService.markAllRead();
+    set((state) => ({
+      notifications: state.notifications.map((item) => ({
+        ...item,
+        isRead: true,
+        unread: false,
+      })),
+      unreadCount: typeof result?.unreadCount === "number" ? result.unreadCount : 0,
+    }));
+    return result;
+  },
+
+  applyRealtimeNotification: (rawNotification, options = {}) => {
+    let outcome = { notification: null, wasDuplicate: false, inserted: false };
+    set((state) => {
+      const result = upsertNotificationList(
+        state.notifications,
+        rawNotification,
+        state.unreadCount,
+        options
+      );
+      outcome = {
+        notification: result.notification,
+        wasDuplicate: result.wasDuplicate,
+        inserted: result.inserted,
+      };
+      return {
+        notifications: result.notifications,
+        unreadCount: result.unreadCount,
+      };
+    });
+    return outcome;
+  },
 
   /**
    * Fetch all dashboard sidebar data EXCEPT browse-jobs.
    * Jobs for the professional feed are loaded separately by BrowseJobsSubpage
    * with the correct skillId filter to prevent showing unmatched jobs.
    */
-  fetchDashboardData: async () => {
+  fetchDashboardData: async (role = null) => {
     set({ isLoading: true, error: null });
     try {
-      const [myJobs, applications, messages, notifications, metrics, schedules] = await Promise.all([
+      const [myJobs, applications, , metrics, schedules] = await Promise.all([
         projectService.getMyJobs(),
         projectService.getApplications(),
-        notificationService.getMessages(),
-        notificationService.getNotifications(),
+        get()
+          .fetchNotifications({ filter: "all", limit: 30, role })
+          .catch(() => null),
         notificationService.getPerformanceMetrics(),
-        notificationService.getSchedules()
+        notificationService.getSchedules(),
       ]);
 
       set({
         myJobs,
         applications,
-        messages,
-        notifications,
         metrics,
         schedules,
-        isLoading: false
+        isLoading: false,
       });
     } catch (err) {
       set({
         error: err.message || "Failed to fetch dashboard data",
-        isLoading: false
+        isLoading: false,
       });
     }
   },

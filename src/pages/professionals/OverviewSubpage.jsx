@@ -1,6 +1,9 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { FiCheckCircle, FiClock, FiStar } from "react-icons/fi";
 import { useDashboardStore } from "../../store/dashboardStore";
+import { useMessagingStore } from "../../store/messagingStore";
+import { navigateToNotification } from "../../utils/notificationNavigation";
 import WelcomeHeader from "../../components/common/WelcomeHeader";
 import DashboardStats from "../../components/common/DashboardStats";
 import MoneyBag02Icon from "../../components/icons/MoneyBag02Icon";
@@ -11,12 +14,22 @@ import { useExport } from "../../hooks/useExport";
 import OverviewWidgets from "./components/OverviewWidgets";
 
 const OverviewSubpage = () => {
+  const navigate = useNavigate();
   const { user } = useAuthStore();
   const [jobSearch, setJobSearch] = useState("");
   const [messageFilter, setMessageFilter] = useState("unread");
   const [notificationFilter, setNotificationFilter] = useState("all");
   const [performancePeriod, setPerformancePeriod] = useState("this_week");
-  const { metrics, myJobs, messages, notifications, setActiveTab } = useDashboardStore();
+  const {
+    metrics,
+    myJobs,
+    notifications,
+    markNotificationRead,
+    setActiveTab,
+    setPreviousTab,
+    setSelectedJob,
+  } = useDashboardStore();
+  const { threads = [], setActiveThread } = useMessagingStore();
   const { exportData } = useExport();
 
   const stats = [
@@ -34,8 +47,49 @@ const OverviewSubpage = () => {
     const category = (job.category?.name || job.category || "").toLowerCase();
     return title.includes(query) || client.includes(query) || category.includes(query);
   });
-  const filteredMessages = (messages || []).filter((message) => messageFilter !== "unread" || Boolean(message.unread));
-  const filteredNotifications = (notifications || []).filter((item) => notificationFilter !== "unread" || Boolean(item.unread ?? !item.is_read));
+  const threadMessages = useMemo(
+    () =>
+      threads.map((thread) => ({
+        id: thread.id,
+        threadId: thread.id,
+        sender: thread.participant?.fullName || "Conversation",
+        avatar: thread.participant?.avatarUrl || thread.participant?.avatar || null,
+        text: thread.lastMessage || "No messages yet",
+        unread: Number(thread.unreadCount || 0) > 0,
+      })),
+    [threads]
+  );
+  const filteredMessages = threadMessages.filter(
+    (message) => messageFilter !== "unread" || Boolean(message.unread)
+  );
+  const filteredNotifications = (notifications || []).filter(
+    (item) => notificationFilter !== "unread" || Boolean(item.unread ?? !item.isRead)
+  );
+
+  const handleOpenChat = (msg) => {
+    if (msg?.threadId) {
+      setActiveThread(msg.threadId);
+    }
+    setActiveTab("chat");
+  };
+
+  const handleNotificationClick = (notif) => {
+    if (notif && !notif.isRead && notif.id !== null && notif.id !== undefined) {
+      markNotificationRead(notif.id).catch(() => {});
+    }
+    navigateToNotification(notif, {
+      role: user?.role || "professional",
+      navigate,
+      locationPathname: "/professional/dashboard",
+      setActiveTab,
+      setPreviousTab,
+      currentTab: "overview",
+      setSelectedJob,
+      myJobs,
+      setActiveThread,
+      fallbackToNotificationsPage: true,
+    });
+  };
   const formatJobsForExport = (jobs) => jobs.map((job) => ({
     "Order ID": job.orderId || job.order_id || (job.id ? `ORD-${job.id}` : "—"),
     "Job Title": job.title || job.jobTitle || "Untitled Job",
@@ -66,10 +120,11 @@ const OverviewSubpage = () => {
         messages={filteredMessages}
         messageFilter={messageFilter}
         onMessageFilterChange={setMessageFilter}
-        onOpenChat={() => setActiveTab("chat")}
+        onOpenChat={handleOpenChat}
         notifications={filteredNotifications}
         notificationFilter={notificationFilter}
         onNotificationFilterChange={setNotificationFilter}
+        onNotificationClick={handleNotificationClick}
         performancePeriod={performancePeriod}
         onPerformancePeriodChange={setPerformancePeriod}
         metrics={metrics}

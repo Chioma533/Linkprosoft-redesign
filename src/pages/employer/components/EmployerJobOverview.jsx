@@ -2,7 +2,7 @@ import { FiAlertTriangle, FiArrowLeft, FiCheck } from "react-icons/fi";
 import { formatCurrency } from "../../../utils/formatCurrency";
 
 const EmployerJobOverview = ({
-  job, jobId, displayStatus, isJobInProgress, isEscrowFunded, assignmentId,
+  job, jobId, displayStatus, isJobInProgress, assignmentId,
   canOpenDispute, onBack, onMarkComplete, onOpenDispute,
 }) => {
   const title = job?.title || "Job Details";
@@ -21,7 +21,7 @@ const EmployerJobOverview = ({
     </div>
     <div className="bg-gradient-to-r from-[#013554] via-[#01507B] to-[#016EA6] p-6 rounded-3xl text-white shadow-md relative overflow-hidden flex flex-col lg:flex-row lg:items-center justify-between gap-6">
       <div className="absolute inset-0 opacity-10 pointer-events-none bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-sky-200 via-transparent to-transparent" />
-      <div className="space-y-4 relative z-10 flex-1"><div><span className="text-[10px] text-sky-200 font-semibold tracking-wide">{isEscrowFunded ? "Escrow Funded & Protected" : "Escrow Protected Job"}</span><div className="flex items-baseline gap-2 mt-1"><span className="text-[10px] text-sky-200">Budget:</span><h2 className="text-xl font-extrabold">{budget > 0 ? formatCurrency(budget) : "Negotiable"}</h2></div></div>
+      <div className="space-y-4 relative z-10 flex-1"><div><span className="text-[10px] text-sky-200 font-semibold tracking-wide">Assignment funding status</span><div className="flex items-baseline gap-2 mt-1"><span className="text-[10px] text-sky-200">Agreed budget:</span><h2 className="text-xl font-extrabold">{budget > 0 ? formatCurrency(budget) : "Negotiable"}</h2></div></div>
         <div className="grid grid-cols-3 gap-4 border-t border-white/10 pt-3 max-w-lg"><div><span className="text-[8px] text-sky-200 block uppercase font-bold">Status</span><span className="text-xs font-extrabold mt-0.5 block capitalize">{displayStatus}</span></div><div><span className="text-[8px] text-sky-200 block uppercase font-bold">Location</span><span className="text-xs font-extrabold mt-0.5 block">{location}</span></div><div><span className="text-[8px] text-sky-200 block uppercase font-bold">Visibility</span><span className="text-xs font-extrabold mt-0.5 block">{job?.visibility || "Public"}</span></div></div>
       </div>
     </div>

@@ -1,8 +1,7 @@
 import React, { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   FiUser,
-  FiGrid,
   FiMenu,
   FiX,
 } from "react-icons/fi";
@@ -13,7 +12,15 @@ import { useAuthStore } from "../../store/authStore";
 import VerificationBadge from "../../components/common/VerificationBadge";
 import Avatar from "../../components/common/Avatar";
 import { useDashboardStore } from "../../store/dashboardStore";
-import { getUnreadMessagesCount, getUnreadNotificationsCount, getUserDisplayName, getUserRole, isUserVerified } from "../../utils/dashboardNavbar";
+import { useMessagingStore } from "../../store/messagingStore";
+import {
+  formatUnreadBadgeCount,
+  getNotificationBellAriaLabel,
+  getUnreadMessagesCount,
+  getUnreadNotificationsCount,
+  getUserDisplayName,
+  getUserRole,
+} from "../../utils/dashboardNavbar";
 
 /**
  * ProfessionalNavbar — top nav for the DefaultProfessionalScreen.
@@ -21,7 +28,6 @@ import { getUnreadMessagesCount, getUnreadNotificationsCount, getUserDisplayName
  * No "Post a Job" button — professionals don't post jobs.
  */
 const ProfessionalNavbar = ({ activePage = "browse-jobs" }) => {
-  const location = useLocation()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
   const { user } = useAuthStore();
@@ -29,9 +35,10 @@ const ProfessionalNavbar = ({ activePage = "browse-jobs" }) => {
 const {
   messages = [],
   notifications = [],
+  unreadCount,
   setActiveTab,
-  setPreviousTab,
-} = useDashboardStore()
+} = useDashboardStore();
+const { threads = [] } = useMessagingStore();
   const navLinks = [
     { id: "browse-jobs", label: "Browse Jobs", path: "/professional/home" },
     { id: "dashboard", label: "My Dashboard", path: "/professional/dashboard" },
@@ -39,12 +46,11 @@ const {
   ];
 
   const role = getUserRole(user);
-  const isVerified = isUserVerified(user);
 
-  const userName = user?.fullName || user?.full_name || "Professional";
-
-  const unreadMessagesCount = getUnreadMessagesCount(messages);
-  const unreadNotificationsCount = getUnreadNotificationsCount(notifications);
+  const unreadMessagesCount = getUnreadMessagesCount(messages, threads);
+  const unreadNotificationsCount = getUnreadNotificationsCount(notifications, unreadCount);
+  const unreadBadgeText = formatUnreadBadgeCount(unreadNotificationsCount);
+  const notificationsAriaLabel = getNotificationBellAriaLabel(unreadNotificationsCount);
 
   return (
     <nav className="relative w-full bg-white border-b border-gray-100 sticky top-0 z-40">
@@ -85,7 +91,10 @@ const {
           <div className="hidden md:flex items-center gap-3">
             <button
               id="nav-messages-btn"
-              onClick={() => setActiveTab(role === "employer" ? "messages" : "chat")}
+              onClick={() => {
+                setActiveTab(role === "employer" ? "messages" : "chat");
+                navigate("/professional/dashboard", { state: { tab: "chat" } });
+              }}
               className="relative p-2 text-gray-500 hover:text-gray-900 hover:bg-gray-50 rounded-full transition-all cursor-pointer"
               title="Messages"
             >
@@ -95,16 +104,23 @@ const {
                 )}
             </button>
 
-           {/* Notifications Alert */}
-        <div
-          className="dashboard-notifications-action relative p-2 md:items-center md:justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-all cursor-pointer hidden md:flex"
-          title="Notifications"
-        >
-          <NotificationIcon size={20} />
-          {unreadNotificationsCount > 0 && (
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white animate-pulse" />
-          )}
-        </div>
+            {/* Notifications Alert */}
+            <Link
+              to="/notifications"
+              aria-label={notificationsAriaLabel}
+              title={notificationsAriaLabel}
+              className="dashboard-notifications-action relative inline-flex items-center justify-center p-2 text-gray-500 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-all cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#016EA6]"
+            >
+              <NotificationIcon size={20} />
+              {unreadNotificationsCount > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="dashboard-notifications-badge absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold leading-none rounded-full ring-2 ring-white inline-flex items-center justify-center"
+                >
+                  {unreadBadgeText}
+                </span>
+              )}
+            </Link>
 
             {/* Profile avatar */}
               <button
@@ -164,15 +180,35 @@ const {
             <div className="flex items-center gap-2 shrink-0">
               <button
                 id="mobile-messages-btn"
-                onClick={() => setActiveTab(role === "employer" ? "messages" : "chat")}
-                className="p-2 text-gray-600 hover:text-gray-900 transition-colors rounded-full hover:bg-gray-50"
+                onClick={() => {
+                  setActiveTab(role === "employer" ? "messages" : "chat");
+                  navigate("/professional/dashboard", { state: { tab: "chat" } });
+                }}
+                className="relative p-2 text-gray-600 hover:text-gray-900 transition-colors rounded-full hover:bg-gray-50"
                 title="Messages"
               >
                 <MessageIcon className="w-5 h-5" />
-                  {unreadMessagesCount > 0 && (
-                    <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#016EA6] rounded-full ring-2 ring-white animate-pulse" />
-                  )}           
+                {unreadMessagesCount > 0 && (
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#016EA6] rounded-full ring-2 ring-white animate-pulse" />
+                )}
               </button>
+
+              <Link
+                to="/notifications"
+                aria-label={notificationsAriaLabel}
+                title={notificationsAriaLabel}
+                className="relative inline-flex items-center justify-center p-2 text-gray-600 hover:text-gray-900 transition-colors rounded-full hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#016EA6]"
+              >
+                <NotificationIcon size={20} />
+                {unreadNotificationsCount > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold leading-none rounded-full ring-2 ring-white inline-flex items-center justify-center"
+                  >
+                    {unreadBadgeText}
+                  </span>
+                )}
+              </Link>
 
               <button
                 id="mobile-avatar-btn"

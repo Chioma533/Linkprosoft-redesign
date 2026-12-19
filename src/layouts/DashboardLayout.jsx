@@ -31,7 +31,11 @@ const DashboardLayout = ({ children }) => {
     return () => clearTimeout(timer);   // cancel if tab changes before 2.5 s
   }, [activeTab, role]);
 
-  const shouldShowSkeleton = isLoading || (role !== "professional" && showSkeleton);
+  const pageOwnsInitialLoading =
+    role === "employer" && activeTab === "browse-professionals";
+  const shouldShowSkeleton =
+    !pageOwnsInitialLoading &&
+    (isLoading || (role !== "professional" && showSkeleton));
 
   const handleTabChange = (tab) => {
     if (tab === "settings" && activeTab !== "settings") {

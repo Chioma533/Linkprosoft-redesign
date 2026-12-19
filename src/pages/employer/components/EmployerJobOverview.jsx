@@ -1,9 +1,9 @@
-import { FiAlertTriangle, FiArrowLeft, FiCheck } from "react-icons/fi";
+import { FiAlertTriangle, FiArrowLeft, FiCheck, FiCreditCard } from "react-icons/fi";
 import { formatCurrency } from "../../../utils/formatCurrency";
 
 const EmployerJobOverview = ({
-  job, jobId, displayStatus, isJobInProgress, assignmentId,
-  canOpenDispute, onBack, onMarkComplete, onOpenDispute,
+  job, jobId, displayStatus, isJobInProgress, isPendingPayment, assignmentId,
+  canOpenDispute, onBack, onMarkComplete, onOpenDispute, onPayEscrow,
 }) => {
   const title = job?.title || "Job Details";
   const category = job?.category?.name || job?.category || "Services";
@@ -17,7 +17,23 @@ const EmployerJobOverview = ({
         <div className="flex items-center gap-2"><h3 className="font-bold text-gray-900 text-sm">{title}</h3><span className={`px-2.5 py-0.5 rounded-md font-bold text-[9px] uppercase tracking-wider ${isJobInProgress ? "bg-emerald-50 text-emerald-600 border border-emerald-200" : "bg-orange-50 text-orange-500"}`}>{displayStatus}</span></div>
         <p className="text-[10px] text-gray-400 font-bold">Category: <span className="text-gray-600">{category}</span></p><p className="text-[11px] text-gray-500 font-semibold">📍 {location} • <span className="text-gray-900 font-extrabold">{budget > 0 ? formatCurrency(budget) : "Negotiable"}</span></p>{job?.description && <p className="text-xs text-gray-400 max-w-xl line-clamp-2 mt-1">{job.description}</p>}
       </div></div>
-      <div className="flex flex-wrap items-center gap-3 w-full md:w-auto border-t md:border-t-0 pt-4 md:pt-0"><button onClick={onMarkComplete} disabled={!assignmentId} className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-[#22C55E] hover:bg-[#16A34A] text-white px-5 py-2.5 rounded-full text-xs font-bold transition-all duration-300 shadow-sm cursor-pointer"><FiCheck className="w-4 h-4" /><span>Mark as completed</span></button><button onClick={onOpenDispute} disabled={!canOpenDispute} className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-600 px-5 py-2.5 rounded-full text-xs font-bold transition-all duration-300 shadow-sm cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"><FiAlertTriangle className="w-4 h-4" /><span>Open a dispute</span></button></div>
+      <div className="flex flex-wrap items-center gap-3 w-full md:w-auto border-t md:border-t-0 pt-4 md:pt-0">
+        {isPendingPayment ? (
+          <button
+            type="button"
+            onClick={onPayEscrow}
+            className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-600 px-5 py-2.5 rounded-full text-xs font-bold transition-all duration-300 shadow-sm cursor-pointer"
+          >
+            <FiCreditCard className="w-4 h-4" />
+            <span>Pay/Deposit in Escrow</span>
+          </button>
+        ) : (
+          <>
+            <button onClick={onMarkComplete} disabled={!assignmentId} className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-[#22C55E] hover:bg-[#16A34A] text-white px-5 py-2.5 rounded-full text-xs font-bold transition-all duration-300 shadow-sm cursor-pointer"><FiCheck className="w-4 h-4" /><span>Mark as completed</span></button>
+            <button onClick={onOpenDispute} disabled={!canOpenDispute} className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-600 px-5 py-2.5 rounded-full text-xs font-bold transition-all duration-300 shadow-sm cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"><FiAlertTriangle className="w-4 h-4" /><span>Open a dispute</span></button>
+          </>
+        )}
+      </div>
     </div>
     <div className="bg-gradient-to-r from-[#013554] via-[#01507B] to-[#016EA6] p-6 rounded-3xl text-white shadow-md relative overflow-hidden flex flex-col lg:flex-row lg:items-center justify-between gap-6">
       <div className="absolute inset-0 opacity-10 pointer-events-none bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-sky-200 via-transparent to-transparent" />

@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import axiosInstance from "../../utils/axiosInstance";
 import { API_PATHS } from "../../utils/apiPaths";
@@ -7,8 +8,47 @@ import MatchedProfessionals from "./components/MatchedProfessionals";
 import JobDiscussion from "./components/JobDiscussion";
 
 const EmployerJobDetailsSubpage = ({ jobId, onBack, onOpenDispute }) => {
+  const navigate = useNavigate();
   const details = useEmployerJobDetails(jobId);
   const assignmentId = details.job?.assignment?.id || details.job?.assignmentId || details.job?.assignment_id;
+  const normalizedJobStatus = String(details.job?.status || "").toLowerCase();
+  const normalizedAssignmentStatus = String(
+    details.job?.assignment?.status || details.job?.assignmentStatus || ""
+  ).toLowerCase();
+  const normalizedPaymentStatus = String(
+    details.job?.assignment?.paymentStatus || details.job?.assignment?.payment_status || details.job?.paymentStatus || ""
+  ).toLowerCase();
+  const isPendingPayment =
+    normalizedJobStatus === "pending_payment" ||
+    (normalizedAssignmentStatus === "accepted" &&
+      ["pending", "not_funded", ""].includes(normalizedPaymentStatus));
+
+  const handlePayEscrow = () => {
+    const agreedBudget = Number(
+      details.job?.assignment?.acceptedBudget ??
+        details.job?.assignment?.accepted_budget ??
+        details.job?.budget ??
+        0
+    );
+    const proName =
+      details.job?.professional?.fullName ||
+      details.job?.professionalName ||
+      "Assigned Professional";
+    navigate("/payment-screen", {
+      state: {
+        job: details.job,
+        assignmentId,
+        offer: {
+          applicationId:
+            details.job?.application?.id || details.job?.applicationId || null,
+          name: proName,
+          role: details.job?.professional?.profession || details.job?.category || "Professional",
+          price: agreedBudget,
+          summary: "Direct project invitation accepted by the professional.",
+        },
+      },
+    });
+  };
   const handleMarkAsCompleted = async () => {
     try {
       if (!assignmentId) {
@@ -28,7 +68,19 @@ const EmployerJobDetailsSubpage = ({ jobId, onBack, onOpenDispute }) => {
       {details.isLoading && <div className="rounded-3xl border border-gray-100 bg-white p-8 text-center text-sm text-gray-500">Loading project details...</div>}
       {!details.isLoading && details.loadError && <div className="rounded-3xl border border-rose-100 bg-rose-50 p-8 text-center"><p className="text-sm font-semibold text-rose-700">{details.loadError}</p><button type="button" onClick={onBack} className="mt-4 rounded-full bg-[#016EA6] px-6 py-2.5 text-xs font-bold text-white">Go to My Jobs</button></div>}
       {!details.isLoading && !details.loadError && <>
-        <EmployerJobOverview job={details.job} jobId={jobId} displayStatus={details.displayStatus} isJobInProgress={details.isJobInProgress} assignmentId={assignmentId} canOpenDispute={details.canOpenDispute} onBack={onBack} onMarkComplete={handleMarkAsCompleted} onOpenDispute={onOpenDispute} />
+        <EmployerJobOverview
+          job={details.job}
+          jobId={jobId}
+          displayStatus={details.displayStatus}
+          isJobInProgress={details.isJobInProgress}
+          isPendingPayment={isPendingPayment}
+          assignmentId={assignmentId}
+          canOpenDispute={details.canOpenDispute}
+          onBack={onBack}
+          onMarkComplete={handleMarkAsCompleted}
+          onOpenDispute={onOpenDispute}
+          onPayEscrow={handlePayEscrow}
+        />
         <MatchedProfessionals candidates={details.matchedPros} isLoading={details.isLoadingMatches} invitingId={details.invitingId} onInvite={details.handleInviteProfessional} />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8"><div className="lg:col-span-3"><JobDiscussion messages={details.messages} inputText={details.inputText} onInputChange={details.setInputText} onSend={details.handleSendMessage} /></div></div>
       </>}

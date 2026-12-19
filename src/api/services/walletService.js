@@ -21,6 +21,32 @@ export const walletService = {
     return response.data?.data || response.data;
   },
 
+  getWalletSummary: async () => {
+    const response = await axiosInstance.get(API_PATHS.FINANCE.WALLET_SUMMARY);
+    return response.data?.data ?? response.data;
+  },
+
+  getWalletEscrows: async (limit = 20) => {
+    const response = await axiosInstance.get(API_PATHS.FINANCE.WALLET_ESCROWS, {
+      params: { limit },
+    });
+    const payload = response.data?.data ?? response.data;
+    return Array.isArray(payload?.escrows) ? payload.escrows : unwrapList(response);
+  },
+
+  getWalletTransactions: async (page = 1, limit = 20) => {
+    const response = await axiosInstance.get(API_PATHS.FINANCE.WALLET_TRANSACTIONS, {
+      params: { page, limit },
+    });
+    const payload = response.data?.data ?? response.data;
+    return {
+      items: Array.isArray(payload?.items) ? payload.items : unwrapList(response),
+      total: Number(payload?.total ?? 0),
+      page: Number(payload?.page ?? page),
+      limit: Number(payload?.limit ?? limit),
+    };
+  },
+
   getPaymentHistory: async (userId, page = 1, limit = 20) => {
     const response = await axiosInstance.get(
       API_PATHS.PAYMENTS.GET_PAYMENT_HISTORY(userId),

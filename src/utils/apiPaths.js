@@ -128,6 +128,12 @@ export const API_PATHS = {
     GET_WALLET: "/api/wallet",
   },
 
+  FINANCE: {
+    WALLET_SUMMARY: "/api/finance/wallet",
+    WALLET_ESCROWS: "/api/finance/wallet/escrows",
+    WALLET_TRANSACTIONS: "/api/finance/wallet/transactions",
+  },
+
   ADMIN_PAYMENTS: {
     GET_PENDING_APPROVAL: "/api/admin/payments/pending-admin-approval",
     GET_PENDING_DISPUTES: "/api/admin/payments/pending-disputes",

@@ -4,6 +4,7 @@ import { FiMail, FiStar, FiBookmark } from "react-icons/fi";
 import VerificationBadge from "../../../components/common/VerificationBadge";
 import { useDashboardStore } from "../../../store/dashboardStore";
 import { useMessagingStore } from "../../../store/messagingStore";
+import InviteToProjectModal from "./InviteToProjectModal";
 import {
   formatProfessionalCurrency,
   getProfessionalInitials,
@@ -14,6 +15,7 @@ const ProfessionalBrowseCard = ({ professional, variant = "desktop" }) => {
   const { setActiveTab } = useDashboardStore();
   const { startConversation } = useMessagingStore();
   const [isStartingChat, setIsStartingChat] = useState(false);
+  const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
 
   const name = getProfessionalName(professional);
   const initials = getProfessionalInitials(name);
@@ -99,9 +101,21 @@ const ProfessionalBrowseCard = ({ professional, variant = "desktop" }) => {
               <FiMail className="w-3.5 h-3.5" />
               <span>{isStartingChat ? "Opening…" : "Message"}</span>
             </button>
-            <button onClick={() => toast.success(`Invitation request sent to ${name}!`)} className="px-5 py-2 bg-[#EBF3FA] hover:bg-[#016EA6]/10 text-[#016EA6] rounded-full text-xs font-bold transition-all cursor-pointer">Invite</button>
+            <button
+              type="button"
+              onClick={() => setIsInviteModalOpen(true)}
+              className="px-5 py-2 bg-[#EBF3FA] hover:bg-[#016EA6]/10 text-[#016EA6] rounded-full text-xs font-bold transition-all cursor-pointer"
+            >
+              Invite
+            </button>
           </div>
         </div>
+        <InviteToProjectModal
+          isOpen={isInviteModalOpen}
+          onClose={() => setIsInviteModalOpen(false)}
+          professional={professional}
+          professionalName={name}
+        />
       </div>
     );
   }
@@ -146,8 +160,20 @@ const ProfessionalBrowseCard = ({ professional, variant = "desktop" }) => {
           <FiMail className="w-3.5 h-3.5" />
           <span>{isStartingChat ? "Opening…" : "Message"}</span>
         </button>
-        <button onClick={() => toast.success(`Invitation request sent to ${name}!`)} className="flex-1 py-2.5 bg-[#016EA6] hover:bg-[#061EA6] text-white rounded-full text-xs font-bold transition-all cursor-pointer shadow-sm text-center">Invite to Project</button>
+        <button
+          type="button"
+          onClick={() => setIsInviteModalOpen(true)}
+          className="flex-1 py-2.5 bg-[#016EA6] hover:bg-[#061EA6] text-white rounded-full text-xs font-bold transition-all cursor-pointer shadow-sm text-center"
+        >
+          Invite to Project
+        </button>
       </div>
+      <InviteToProjectModal
+        isOpen={isInviteModalOpen}
+        onClose={() => setIsInviteModalOpen(false)}
+        professional={professional}
+        professionalName={name}
+      />
     </div>
   );
 };

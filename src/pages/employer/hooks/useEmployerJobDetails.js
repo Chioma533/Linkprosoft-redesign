@@ -86,12 +86,14 @@ export const useEmployerJobDetails = (jobId) => {
 
   const handleInviteProfessional = async (candidate) => {
     const professionalId = candidate.id || candidate.userId;
+    const rawBudget = Number(job?.budget ?? (candidate.hourlyRate ? candidate.hourlyRate * 8 : NaN));
+    const acceptedBudget = Number.isFinite(rawBudget) && rawBudget > 0 ? rawBudget : undefined;
     setInvitingId(professionalId);
     try {
       await axiosInstance.post(API_PATHS.ASSIGNMENTS.CREATE_ASSIGNMENT, {
         jobId: job?.id || jobId,
         professionalId,
-        acceptedBudget: job?.budget || candidate.hourlyRate * 8,
+        ...(acceptedBudget !== undefined ? { acceptedBudget } : {}),
       });
       toast.success(`Invitation sent to ${candidate.user?.firstName || candidate.name || "professional"}!`);
     } catch (error) {

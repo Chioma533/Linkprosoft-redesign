@@ -42,17 +42,22 @@ const PaymentScreen = () => {
   const [verificationError, setVerificationError] = useState("");
   const [verifiedPayment, setVerifiedPayment] = useState(null);
   const [checkoutContext, setCheckoutContext] = useState(() => (
-    location.state?.job && location.state?.offer
-      ? { job: location.state.job, offer: location.state.offer }
+    location.state?.job && (location.state?.offer || location.state?.assignmentId)
+      ? {
+          job: location.state.job,
+          offer: location.state.offer || null,
+          assignmentId: location.state.assignmentId || null,
+        }
       : readStoredCheckout()
   ));
   const searchParams = new URLSearchParams(location.search);
   const paymentReference = searchParams.get("reference") || searchParams.get("trxref");
   const activeJob = checkoutContext?.job || location.state?.job;
+  const activeAssignmentId = checkoutContext?.assignmentId || location.state?.assignmentId || null;
   const rawOffer = checkoutContext?.offer || location.state?.offer;
   const parsedPrice = typeof rawOffer?.price === "number"
     ? rawOffer.price
-    : Number(String(rawOffer?.price || "").replace(/,/g, ""));
+    : Number(String(rawOffer?.price ?? activeJob?.budget ?? "").replace(/,/g, ""));
   const activeOffer = { ...(rawOffer || {}), numericPrice: parsedPrice };
   const serviceCost = activeOffer.numericPrice;
   const platformFee = Math.round(serviceCost * 100 * BUYER_FEE_RATE) / 100;
@@ -83,10 +88,10 @@ const PaymentScreen = () => {
   const handlePayToEscrow = async () => {
     setIsProcessing(true);
     try {
-      if (!activeJob?.id || !activeOffer?.applicationId || !Number.isFinite(serviceCost) || serviceCost <= 0) {
-        throw new Error("This offer is missing valid job, application, or price details. Return to Manage Jobs and select the offer again.");
+      let assignmentId = activeAssignmentId;
+      if (!activeJob?.id || (!activeOffer?.applicationId && !assignmentId) || !Number.isFinite(serviceCost) || serviceCost <= 0) {
+        throw new Error("This offer is missing valid job, assignment, or price details. Return to Manage Jobs and try again.");
       }
-      let assignmentId = checkoutContext?.assignmentId;
       if (!assignmentId) {
         const response = await axiosInstance.post(API_PATHS.JOBS.ACCEPT_APPLICATION(activeJob.id, activeOffer.applicationId));
         const data = response.data?.data ?? response.data;
@@ -121,7 +126,7 @@ const PaymentScreen = () => {
   );
 
   if (paymentReference) return <PaymentStatusView paymentReference={paymentReference} isVerifying={isVerifying} verificationError={verificationError} verifiedPayment={verifiedPayment} canRetry={canRetry} isProcessing={isProcessing} onVerify={verifyPayment} onRetryPayment={handlePayToEscrow} onGoToDashboard={handleGoToDashboard} />;
-  if (!activeJob?.id || !rawOffer?.applicationId || !Number.isFinite(serviceCost) || serviceCost <= 0) {
+  if (!activeJob?.id || (!rawOffer?.applicationId && !activeAssignmentId) || !Number.isFinite(serviceCost) || serviceCost <= 0) {
     return <OfferUnavailableView onReturn={() => navigate("/manage-jobs")} />;
   }
 

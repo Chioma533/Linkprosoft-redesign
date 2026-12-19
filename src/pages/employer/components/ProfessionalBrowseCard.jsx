@@ -1,6 +1,9 @@
+import { useState } from "react";
 import { toast } from "react-hot-toast";
 import { FiMail, FiStar, FiBookmark } from "react-icons/fi";
 import VerificationBadge from "../../../components/common/VerificationBadge";
+import { useDashboardStore } from "../../../store/dashboardStore";
+import { useMessagingStore } from "../../../store/messagingStore";
 import {
   formatProfessionalCurrency,
   getProfessionalInitials,
@@ -8,8 +11,14 @@ import {
 } from "../../../utils/employerProfessionals";
 
 const ProfessionalBrowseCard = ({ professional, variant = "desktop" }) => {
+  const { setActiveTab } = useDashboardStore();
+  const { startConversation } = useMessagingStore();
+  const [isStartingChat, setIsStartingChat] = useState(false);
+
   const name = getProfessionalName(professional);
   const initials = getProfessionalInitials(name);
+  const recipientUserId =
+    professional.userId || professional.user_id || professional.user?.id || null;
   const verificationUser = {
     ...professional,
     verification_status:
@@ -17,6 +26,35 @@ const ProfessionalBrowseCard = ({ professional, variant = "desktop" }) => {
       professional.verification_status ||
       professional.verificationStatus,
     role: professional.role || "professional",
+  };
+
+  const handleMessage = async () => {
+    if (isStartingChat) return;
+    if (!recipientUserId) {
+      toast.error("Unable to start a conversation with this professional.");
+      return;
+    }
+
+    setIsStartingChat(true);
+    try {
+      await startConversation({
+        id: recipientUserId,
+        fullName: name,
+        role: professional.role || "professional",
+        professionalType:
+          professional.professionalType || professional.professional_type || null,
+        avatar: professional.avatarUrl || professional.avatar || null,
+      });
+      setActiveTab("messages");
+    } catch (error) {
+      toast.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Could not start conversation. Please try again."
+      );
+    } finally {
+      setIsStartingChat(false);
+    }
   };
 
   if (variant === "mobile") {
@@ -51,7 +89,18 @@ const ProfessionalBrowseCard = ({ professional, variant = "desktop" }) => {
             <span className="text-[10px] text-gray-400 block font-medium">Starting rate</span>
             <span className="text-sm font-extrabold text-gray-800">{formatProfessionalCurrency(professional.hourlyRate || professional.rate || 10000)}/hr</span>
           </div>
-          <button onClick={() => toast.success(`Invitation request sent to ${name}!`)} className="px-5 py-2 bg-[#EBF3FA] hover:bg-[#016EA6]/10 text-[#016EA6] rounded-full text-xs font-bold transition-all cursor-pointer">Invite</button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleMessage}
+              disabled={isStartingChat}
+              className="px-4 py-2 border border-gray-200 hover:bg-gray-50 text-gray-600 hover:text-gray-900 rounded-full text-xs font-bold transition-all inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              <FiMail className="w-3.5 h-3.5" />
+              <span>{isStartingChat ? "Opening…" : "Message"}</span>
+            </button>
+            <button onClick={() => toast.success(`Invitation request sent to ${name}!`)} className="px-5 py-2 bg-[#EBF3FA] hover:bg-[#016EA6]/10 text-[#016EA6] rounded-full text-xs font-bold transition-all cursor-pointer">Invite</button>
+          </div>
         </div>
       </div>
     );
@@ -88,7 +137,15 @@ const ProfessionalBrowseCard = ({ professional, variant = "desktop" }) => {
         </div>
       </div>
       <div className="flex items-center gap-3 mt-6 pt-4 border-t border-gray-50">
-        <button className="flex-1 py-2.5 border border-gray-100 hover:bg-gray-50 text-gray-500 hover:text-gray-900 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"><FiMail className="w-3.5 h-3.5" /><span>Message</span></button>
+        <button
+          type="button"
+          onClick={handleMessage}
+          disabled={isStartingChat}
+          className="flex-1 py-2.5 border border-gray-100 hover:bg-gray-50 text-gray-500 hover:text-gray-900 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+        >
+          <FiMail className="w-3.5 h-3.5" />
+          <span>{isStartingChat ? "Opening…" : "Message"}</span>
+        </button>
         <button onClick={() => toast.success(`Invitation request sent to ${name}!`)} className="flex-1 py-2.5 bg-[#016EA6] hover:bg-[#061EA6] text-white rounded-full text-xs font-bold transition-all cursor-pointer shadow-sm text-center">Invite to Project</button>
       </div>
     </div>

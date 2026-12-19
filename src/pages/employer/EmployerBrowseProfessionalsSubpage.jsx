@@ -1,6 +1,5 @@
 import React from "react";
 import { FiSearch } from "react-icons/fi";
-import LoadingScreen from "../../components/common/preloader/LoadingScreen";
 import StatsCard from "../../components/ui/StatsCard";
 import ToggleOffIcon from "../../components/icons/ToggleOffIcon";
 import InformationCircleIcon from "../../components/icons/InformationCircleIcon";
@@ -14,18 +13,20 @@ import ProfessionalBrowseCard from "./components/ProfessionalBrowseCard";
 import { formatProfessionalCurrency } from "../../utils/employerProfessionals";
 import VerificationBadge from "../../components/common/VerificationBadge";
 
-const EmployerBrowseProfessionalsSubpage = () => {
+const EmployerBrowseProfessionalsSubpage = ({ onLoadingChange }) => {
   const { user } = useAuthStore();
   const { globalSearchQuery } = useDashboardStore();
   const data = useEmployerProfessionals(globalSearchQuery);
+  React.useEffect(() => {
+    onLoadingChange(data.isInitialLoading || !data.minTimePassed);
+    return () => onLoadingChange(false);
+  }, [data.isInitialLoading, data.minTimePassed, onLoadingChange]);
 
   const userName =
     user?.fullName || user?.full_name || "Elvis Chimamanda";
   const hour = new Date().getHours();
   const greeting =
     hour < 12 ? "Good Morning" : hour < 17 ? "Good Afternoon" : "Good Evening";
-
-  if (data.isInitialLoading || !data.minTimePassed) return <LoadingScreen />;
 
   if (data.error) {
     return (
@@ -65,10 +66,10 @@ const EmployerBrowseProfessionalsSubpage = () => {
           <p className="text-xs text-gray-400 mt-1 font-light">Manage, jobs, appointments, finance and schedules</p>
         </div>
         <div className="grid grid-cols-2 gap-4">
-          <StatsCard title="Active jobs" value={formatProfessionalCurrency(500000)} icon={ToggleOffIcon} iconColor="text-blue-500" />
-          <StatsCard title="Upcoming jobs" value="172" icon={InformationCircleIcon} iconColor="text-orange-500" BgColor="bg-[#fff4ea]" />
-          <StatsCard title="Completed jobs" value="1292" icon={DatabaseLockedIcon} iconColor="text-green-500" />
-          <StatsCard title="Performance" value="80%" icon={BorderFullIcon} iconColor="text-emerald-500" />
+          <StatsCard flat title="Active jobs" value={formatProfessionalCurrency(500000)} icon={ToggleOffIcon} iconColor="text-blue-500" />
+          <StatsCard flat title="Upcoming jobs" value="172" icon={InformationCircleIcon} iconColor="text-orange-500" BgColor="bg-[#fff4ea]" />
+          <StatsCard flat title="Completed jobs" value="1292" icon={DatabaseLockedIcon} iconColor="text-green-500" />
+          <StatsCard flat title="Performance" value="80%" icon={BorderFullIcon} iconColor="text-emerald-500" />
         </div>
         <ProfessionalBrowseFilters variant="mobile" {...filterProps} />
         <div className="space-y-4 min-h-[200px]">

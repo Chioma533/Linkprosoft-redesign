@@ -499,19 +499,10 @@ const DashboardNavbar = ({ title, isOpen, onMenuClick }) => {
 
       {/* Right Side Options */}
       <div className="flex items-center gap-2 sm:gap-6">
-        {/* Mobile Search Trigger */}
-        <button
-          onClick={() => setMobileSearchOpen(true)}
-          className="p-2 bg-[#016EA6] text-white hover:bg-[#01507B] active:bg-[#013554] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#016EA6] disabled:opacity-50 disabled:cursor-not-allowed rounded-xl transition-all cursor-pointer md:hidden flex items-center justify-center"
-          title="Open Search"
-        >
-          <FiSearch className="w-5 h-5" />
-        </button>
-
         {/* Messages Alert */}
         <button
           onClick={() => setActiveTab(role === "employer" ? "messages" : "chat")}
-          className="relative p-2 md:inline-flex md:items-center md:justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-all cursor-pointer"
+          className="hidden md:inline-flex relative p-2 items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-all cursor-pointer"
           title="Messages"
         >
           <MessageIcon className="w-5 h-5" />

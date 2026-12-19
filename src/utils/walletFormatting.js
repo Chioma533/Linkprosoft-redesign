@@ -5,7 +5,7 @@ export const formatCurrency = (amount, showSign = false) => {
     style: "currency",
     currency: "NGN",
     minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
+    maximumFractionDigits: 2,
   })
     .format(absoluteValue)
     .replace("NGN", "₦");

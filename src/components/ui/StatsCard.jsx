@@ -8,6 +8,7 @@ const StatsCard = ({
   icon: Icon,
   iconColor = "text-[#016EA6]",
   BgColor = "bg-white",
+  flat = false,
   trend = {
     direction: "up",
     percentage: 20,
@@ -24,7 +25,7 @@ const StatsCard = ({
     : "";
 
   return (
-    <div className={`${BgColor} p-5 rounded-[18px] border border-gray-100 flex flex-col justify-between`}>
+    <div className={`${BgColor} p-5 rounded-[18px] ${flat ? "" : "border border-gray-100"} flex flex-col justify-between`}>
       <div className="flex items-start justify-between gap-2">
         <div>
           <span className="text-xs sm:text-sm font-medium text-gray-400">{title}</span>

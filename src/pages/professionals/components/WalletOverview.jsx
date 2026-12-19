@@ -1,13 +1,14 @@
 import {
   ArrowUpRight,
-  Clock,
-  DollarSign,
+  Briefcase,
   Eye,
   EyeOff,
   Wallet,
+  X,
 } from "lucide-react";
 import { useState } from "react";
 import StatsCard from "../../../components/ui/StatsCard";
+import MoneyBag02Icon from "../../../components/icons/MoneyBag02Icon";
 import { greeting } from "../../../utils/greeting";
 import { formatCurrency } from "../../../utils/walletFormatting";
 
@@ -18,23 +19,142 @@ const WalletOverview = ({
   pendingEarnings,
   totalEarnings,
   totalWithdrawn,
+  escrowHeld,
+  pendingWithdrawal,
+  currency,
   activeEscrows,
   recentTransactions,
-  upcomingPayments,
+  isLoading,
+  error,
+  onRetry,
+  userRole,
+  isDepositing,
+  onDeposit,
   onOpenWithdraw,
 }) => {
   const [showBalance, setShowBalance] = useState(true);
-  const formattedWalletBalance = financialDataAvailable ? formatCurrency(availableBalance) : "Unavailable";
-  const financialValue = (value) => financialDataAvailable ? formatCurrency(value) : "Unavailable";
+  const [isDepositInputOpen, setIsDepositInputOpen] = useState(false);
+  const [depositAmount, setDepositAmount] = useState("");
+  const [depositInputError, setDepositInputError] = useState("");
+  const financialValue = (value) => {
+    if (isLoading) return "Loading...";
+    return financialDataAvailable && value !== null && value !== undefined
+      ? formatCurrency(value)
+      : "Unavailable";
+  };
+  const depositControl = () => {
+    if (isDepositInputOpen) {
+      return (
+        <div className="w-full md:w-auto">
+          <form
+            onSubmit={async (event) => {
+              event.preventDefault();
+              const normalizedAmount = depositAmount.trim();
+              if (!/^\d+(?:\.\d{1,2})?$/.test(normalizedAmount)) {
+                setDepositInputError("Enter a valid amount, up to two decimal places.");
+                return;
+              }
+              const [whole, fraction = ""] = normalizedAmount.split(".");
+              const amountMinor =
+                Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
+              if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0) {
+                setDepositInputError("Enter an amount greater than zero.");
+                return;
+              }
+
+              setDepositInputError("");
+              const started = await onDeposit(amountMinor);
+              if (started) {
+                setIsDepositInputOpen(false);
+                setDepositAmount("");
+              }
+            }}
+            className="flex items-center rounded-full border border-white/30 bg-white px-1.5 py-1.5"
+          >
+            <input
+              type="text"
+              inputMode="decimal"
+              aria-label="Amount to deposit"
+              placeholder="Type in the amount to deposit"
+              value={depositAmount}
+              onChange={(event) => {
+                setDepositAmount(event.target.value);
+                setDepositInputError("");
+              }}
+              className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-gray-800 outline-none placeholder:text-gray-400"
+            />
+            <button
+              type="submit"
+              aria-label="Continue to Paystack checkout"
+              disabled={isDepositing}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#016EA6] text-white transition-colors hover:bg-[#015987] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <ArrowUpRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Cancel deposit"
+              onClick={() => {
+                setIsDepositInputOpen(false);
+                setDepositAmount("");
+                setDepositInputError("");
+              }}
+              className="ml-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </form>
+          {depositInputError && (
+            <p className="mt-1 px-2 text-xs text-rose-100">{depositInputError}</p>
+          )}
+        </div>
+      );
+    }
+
+    return (
+      <button
+        type="button"
+        onClick={() => setIsDepositInputOpen(true)}
+        className="bg-[#E8F3FF] text-[#104F84] hover:bg-[#D7E9FF] px-3.5 py-2 rounded-full text-[11px] font-semibold flex items-center gap-2.5 cursor-pointer"
+      >
+        <span>Deposit Funds</span>
+        <span className="flex h-8 w-8 items-center justify-center rounded-2xl bg-white border border-[#D7E9FF]">
+          <ArrowUpRight className="w-4 h-4 text-[#104F84]" />
+        </span>
+      </button>
+    );
+  };
+
+  const stats = userRole === "employer"
+    ? [
+        { title: "Available Balance", value: availableBalance, icon: MoneyBag02Icon, iconColor: "text-blue-500" },
+        { title: "Pending Withdrawal", value: pendingWithdrawal, icon: Briefcase, iconColor: "text-[#016EA6]" },
+        { title: "Escrow Held", value: escrowHeld, icon: Briefcase, iconColor: "text-[#016EA6]" },
+        { title: "Total Withdrawn", value: totalWithdrawn, icon: ArrowUpRight, iconColor: "text-[#016EA6]" },
+      ]
+    : [
+        { title: "Available Balance", value: availableBalance, icon: MoneyBag02Icon, iconColor: "text-blue-500" },
+        { title: "Pending Earnings", value: pendingEarnings, icon: Briefcase, iconColor: "text-[#016EA6]" },
+        { title: "Total Earnings", value: totalEarnings, icon: Briefcase, iconColor: "text-[#016EA6]" },
+        { title: "Total Withdrawn", value: totalWithdrawn, icon: ArrowUpRight, iconColor: "text-[#016EA6]" },
+      ];
 
   return (
     <div className="space-y-8 animate-fade-in">
+      {error && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <span>{error}</span>
+          <button type="button" onClick={onRetry} className="font-semibold underline">
+            Retry
+          </button>
+        </div>
+      )}
       <div>
         <h2 className="text-2xl font-bold text-gray-900">
-          {greeting(new Date())} {userName}
+          {greeting(new Date())} {userName || "there"}
         </h2>
         <p className="text-sm text-gray-400 mt-1">
-          Manage your earnings, withdrawals, and transaction history.
+          Manage your wallet balance and transaction history from here.
         </p>
       </div>
 
@@ -50,17 +170,21 @@ const WalletOverview = ({
             <div className="flex flex-col gap-4 w-full">
               <div className="flex items-center justify-between w-full md:w-auto">
                 <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-white/10 rounded-full text-xs font-semibold backdrop-blur-xs border border-white/10">
-                  <span>NGN</span>
+                  <span>{currency || "NGN"}</span>
                 </div>
-                <button
-                  onClick={onOpenWithdraw}
-                  className="md:hidden bg-[#E8F3FF] text-[#104F84] hover:bg-[#D7E9FF] px-3.5 py-2 rounded-full text-[11px] font-semibold flex items-center gap-2.5 cursor-pointer"
-                >
-                  <span>Withdraw Funds</span>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-2xl bg-white border border-[#D7E9FF]">
-                    <ArrowUpRight className="w-4 h-4 text-[#104F84]" />
-                  </span>
-                </button>
+                <div className="md:hidden">
+                  {userRole === "employer" ? depositControl() : (
+                    <button
+                      onClick={onOpenWithdraw}
+                      className="bg-[#E8F3FF] text-[#104F84] hover:bg-[#D7E9FF] px-3.5 py-2 rounded-full text-[11px] font-semibold flex items-center gap-2.5 cursor-pointer"
+                    >
+                      <span>Withdraw Funds</span>
+                      <span className="flex h-8 w-8 items-center justify-center rounded-2xl bg-white border border-[#D7E9FF]">
+                        <ArrowUpRight className="w-4 h-4 text-[#104F84]" />
+                      </span>
+                    </button>
+                  )}
+                </div>
               </div>
               <div>
                 <span className="text-xs text-sky-200 font-medium tracking-wide">
@@ -68,7 +192,7 @@ const WalletOverview = ({
                 </span>
                 <div className="flex items-center gap-3 mt-1">
                   <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight">
-                    {showBalance ? formattedWalletBalance : "₦ ••••••••"}
+                    {showBalance ? financialValue(availableBalance) : "₦ ••••••••"}
                   </h1>
                   <button
                     onClick={() => setShowBalance((visible) => !visible)}
@@ -83,24 +207,34 @@ const WalletOverview = ({
                 </div>
               </div>
             </div>
-            <button
-              onClick={onOpenWithdraw}
-              className="hidden whitespace-nowrap md:flex bg-[#E8F3FF] text-[#104F84] hover:bg-[#D7E9FF] px-5 py-3 rounded-full text-sm font-semibold transition-all duration-300 items-center justify-center gap-3 relative z-10 cursor-pointer active:scale-95"
-            >
-              <span>Withdraw Funds</span>
-              <span className="flex h-6 w-10 items-center justify-center rounded-2xl bg-white border border-[#D7E9FF]">
-                <ArrowUpRight className="w-4 h-4 text-[#104F84]" />
-              </span>
-            </button>
+            <div className="hidden whitespace-nowrap md:block">
+              {userRole === "employer" ? depositControl() : (
+                <button
+                  onClick={onOpenWithdraw}
+                  className="flex bg-[#E8F3FF] text-[#104F84] hover:bg-[#D7E9FF] px-5 py-3 rounded-full text-sm font-semibold transition-all duration-300 items-center justify-center gap-3 relative z-10 cursor-pointer active:scale-95"
+                >
+                  <span>Withdraw Funds</span>
+                  <span className="flex h-6 w-10 items-center justify-center rounded-2xl bg-white border border-[#D7E9FF]">
+                    <ArrowUpRight className="w-4 h-4 text-[#104F84]" />
+                  </span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-        <StatsCard title="Available Balance" value={financialValue(availableBalance)} icon={Wallet} iconColor="text-blue-500" />
-        <StatsCard title="Pending Earnings" value={financialValue(pendingEarnings)} icon={Clock} iconColor="text-orange-500" />
-        <StatsCard title="Total Earnings" value={financialValue(totalEarnings)} icon={DollarSign} iconColor="text-green-500" />
-        <StatsCard title="Total Withdrawn" value={financialValue(totalWithdrawn)} icon={ArrowUpRight} iconColor="text-[#016EA6]" />
+        {stats.map((stat) => (
+          <StatsCard
+            key={stat.title}
+            title={stat.title}
+            value={financialValue(stat.value)}
+            icon={stat.icon}
+            iconColor={stat.iconColor}
+            trend={null}
+          />
+        ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -109,7 +243,9 @@ const WalletOverview = ({
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-base font-bold text-gray-900">Active Escrow Payments</h3>
             </div>
-            {activeEscrows.length ? (
+            {isLoading ? (
+              <p className="py-6 text-sm text-gray-500">Loading escrow details…</p>
+            ) : activeEscrows.length ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm border-collapse">
                   <thead>
@@ -135,14 +271,16 @@ const WalletOverview = ({
                 </table>
               </div>
             ) : (
-              <p className="text-sm text-gray-500 py-6">Escrow details are unavailable until the ledger-backed financial API is enabled.</p>
+              <p className="text-sm text-gray-500 py-6">No active escrow payments.</p>
             )}
           </div>
         </div>
 
         <div className="bg-white p-6 rounded-3xl border border-gray-100/50">
           <h3 className="text-base font-bold text-gray-900 mb-6">Recent Transaction</h3>
-          {recentTransactions.length ? (
+          {isLoading ? (
+            <p className="text-sm text-gray-500">Loading transactions…</p>
+          ) : recentTransactions.length ? (
             <div className="space-y-4">
               {recentTransactions.map((transaction) => (
                 <div key={transaction.id} className="flex items-center justify-between gap-4 rounded-3xl border border-gray-100 bg-gray-50/80 p-4">
@@ -155,35 +293,15 @@ const WalletOverview = ({
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-bold text-[#016EA6]">{formatCurrency(transaction.amount, true)}</p>
-                    <p className="text-sm font-semibold text-emerald-600 mt-1">{transaction.status}</p>
+                    <p className={`text-sm font-semibold mt-1 ${transaction.status === "Credit" ? "text-emerald-600" : "text-orange-600"}`}>{transaction.status}</p>
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-sm text-gray-500">Transaction history is unavailable until the ledger-backed financial API is enabled.</p>
+            <p className="text-sm text-gray-500">No wallet transactions yet.</p>
           )}
         </div>
-      </div>
-
-      <div className="bg-white p-6 rounded-3xl border border-gray-100/50 max-w-xl">
-        <h3 className="text-base font-bold text-gray-900 mb-6">Upcoming payments</h3>
-        {upcomingPayments.length ? (
-          <div className="space-y-4">
-            {upcomingPayments.map((item) => (
-              <div key={item.id} className="flex items-center gap-4 bg-gray-50/50 p-4 rounded-2xl border border-gray-100/30 hover:bg-gray-50 transition-colors cursor-pointer">
-                <div className="text-[#016EA6] flex items-center justify-center shrink-0"><Wallet className="w-5 h-5" /></div>
-                <div className="flex-1">
-                  <h4 className="text-xs font-bold text-gray-800 leading-snug">{item.title}</h4>
-                  <p className="text-[10px] text-gray-400 mt-0.5">{item.body}</p>
-                </div>
-                <div className="text-xs font-bold text-gray-700">{formatCurrency(item.amount)}</div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm text-gray-500">Upcoming payout information is unavailable until the payout lifecycle API is enabled.</p>
-        )}
       </div>
     </div>
   );

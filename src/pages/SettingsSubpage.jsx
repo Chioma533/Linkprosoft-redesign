@@ -68,8 +68,8 @@ const SettingRow = ({ icon: Icon, label, description, statusBadge, onClick, icon
   );
 };
 
-const SettingSection = ({ title, children }) => (
-  <section>
+const SettingSection = ({ title, children, id }) => (
+  <section id={id}>
     <h2 className="mb-2 px-1 text-[12px] font-medium text-[#222]">{title}</h2>
     <div className="overflow-hidden rounded-xl border border-[#E8E8E8] bg-white divide-y divide-[#EAEAEA]">
       {children}
@@ -426,7 +426,7 @@ const SettingsSubpage = () => {
         />
       </SettingSection>
 
-      <SettingSection title="Help and support">
+      <SettingSection title="Help and support" id="help-support">
         <SettingRow
           icon={Headset}
           label="Contact support"

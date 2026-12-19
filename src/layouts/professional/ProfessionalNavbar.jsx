@@ -178,21 +178,6 @@ const { threads = [] } = useMessagingStore();
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <button
-                id="mobile-messages-btn"
-                onClick={() => {
-                  setActiveTab(role === "employer" ? "messages" : "chat");
-                  navigate("/professional/dashboard", { state: { tab: "chat" } });
-                }}
-                className="relative p-2 text-gray-600 hover:text-gray-900 transition-colors rounded-full hover:bg-gray-50"
-                title="Messages"
-              >
-                <MessageIcon className="w-5 h-5" />
-                {unreadMessagesCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#016EA6] rounded-full ring-2 ring-white animate-pulse" />
-                )}
-              </button>
-
               <Link
                 to="/notifications"
                 aria-label={notificationsAriaLabel}

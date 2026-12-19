@@ -6,7 +6,7 @@ import { useAuthStore } from "../store/authStore";
 import { Home, Search, Briefcase, FileText, Wallet } from "lucide-react";
 import { DashboardContentSkeleton } from "../components/common/preloader/DashboardLoadingScreen";
 
-const DashboardLayout = ({ children }) => {
+const DashboardLayout = ({ children, pageIsLoading = false }) => {
   const { activeTab, setActiveTab, setPreviousTab, fetchDashboardData, isLoading, error } = useDashboardStore();
   const { user } = useAuthStore();
   const role = user?.role || "professional";
@@ -32,10 +32,15 @@ const DashboardLayout = ({ children }) => {
   }, [activeTab, role]);
 
   const pageOwnsInitialLoading =
-    role === "employer" && activeTab === "browse-professionals";
+    activeTab === "wallet";
   const shouldShowSkeleton =
-    !pageOwnsInitialLoading &&
-    (isLoading || (role !== "professional" && showSkeleton));
+    (!pageOwnsInitialLoading &&
+      (isLoading || (role !== "professional" && showSkeleton))) ||
+    (role === "employer" &&
+      activeTab === "browse-professionals" &&
+      pageIsLoading);
+  const isEmployerBrowseProfessionals =
+    role === "employer" && activeTab === "browse-professionals";
 
   const handleTabChange = (tab) => {
     if (tab === "settings" && activeTab !== "settings") {
@@ -72,8 +77,19 @@ const DashboardLayout = ({ children }) => {
         />
 
         {/* Viewport Content - renders subpage skeleton or real content */}
-        <main className="flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto max-w-7xl w-full mx-auto pb-24 md:pb-8">
-          {shouldShowSkeleton ? (
+        <main className="relative flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto max-w-7xl w-full mx-auto pb-24 md:pb-8">
+          {isEmployerBrowseProfessionals ? (
+            <>
+              <div aria-hidden={shouldShowSkeleton} className={shouldShowSkeleton ? "invisible" : ""}>
+                {children}
+              </div>
+              {shouldShowSkeleton && (
+                <div className="absolute inset-0 z-10 bg-[#EBF3FA]/30">
+                  <DashboardContentSkeleton subpage={activeTab} />
+                </div>
+              )}
+            </>
+          ) : shouldShowSkeleton ? (
             <DashboardContentSkeleton subpage={activeTab} />
           ) : error && role === "professional" && !["profile", "settings"].includes(activeTab) ? (
             <div className="rounded-2xl border border-gray-200 bg-white p-6 text-center">

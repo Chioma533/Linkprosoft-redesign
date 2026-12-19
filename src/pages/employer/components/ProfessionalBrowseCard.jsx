@@ -61,7 +61,7 @@ const ProfessionalBrowseCard = ({ professional, variant = "desktop" }) => {
 
   if (variant === "mobile") {
     return (
-      <div className="bg-white p-5 rounded-3xl border border-gray-100/50 shadow-sm flex flex-col gap-4 relative">
+      <div className="bg-white p-5 rounded-3xl flex flex-col gap-4 relative">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-full bg-[#016EA6]/10 text-[#016EA6] flex items-center justify-center font-extrabold text-sm relative shrink-0">
@@ -121,7 +121,7 @@ const ProfessionalBrowseCard = ({ professional, variant = "desktop" }) => {
   }
 
   return (
-    <div className="bg-white p-6 rounded-3xl border border-gray-100/50 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow duration-300">
+    <div className="bg-white p-6 rounded-3xl flex flex-col justify-between">
       <div>
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-full bg-[#016EA6]/10 text-[#016EA6] flex items-center justify-center font-extrabold text-sm relative shrink-0">

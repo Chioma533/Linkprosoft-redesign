@@ -198,16 +198,7 @@ const BuyerNavbar = ({ activePage = "browse" }) => {
                 </h1>
               </div>
 
-              <div className="flex items-center gap-3">
-                <button
-                  id="mobile-messages-btn"
-                  onClick={() => navigate("/employer/dashboard", { state: { tab: "messages" } })}
-                  className="p-2 text-gray-600 hover:text-gray-900 transition-colors rounded-full hover:bg-gray-50"
-                  title="Messages"
-                >
-                  <FiMessageSquare className="w-5 h-5 text-gray-600" />
-                </button>
-
+              <div className="flex items-center gap-2">
                 <Link
                   to="/notifications"
                   aria-label={notificationsAriaLabel}

@@ -12,22 +12,26 @@ import { useDashboardStore } from "../../store/dashboardStore";
 import { useAuthStore } from "../../store/authStore";
 import EmployerProfileSubpage from "./EmployerProfileSubpage";
 import SettingsSubpage from "../SettingsSubpage";
+import PremiumSubpage from "../professionals/PremiumSubpage";
 
 const EmployerDashboardPage = () => {
   const location = useLocation();
   const { activeTab, setActiveTab } = useDashboardStore();
   const { user } = useAuthStore();
   const [selectedJobId, setSelectedJobId] = useState(null);
+  const [browseProfessionalsLoading, setBrowseProfessionalsLoading] = useState(false);
 
   // Handle incoming navigation state (e.g. redirected from PaymentScreen with job-details)
   useEffect(() => {
     if (location.state?.tab) {
       setActiveTab(location.state.tab);
+    } else if (new URLSearchParams(location.search).get("tab") === "wallet") {
+      setActiveTab("wallet");
     }
     if (location.state?.jobId) {
       setSelectedJobId(location.state.jobId);
     }
-  }, [location.state, setActiveTab]);
+  }, [location.search, location.state, setActiveTab]);
 
   const handleViewProject = (jobId) => {
     if (jobId) {
@@ -81,9 +85,15 @@ const EmployerDashboardPage = () => {
         return <EmployerProfileSubpage employerId={user?.id || user?.userId} />;
       case "settings":
         return <SettingsSubpage />;
+      case "premium":
+        return <PremiumSubpage />;
 
       case "browse-professionals":
-        return <EmployerBrowseProfessionalsSubpage />;
+        return (
+          <EmployerBrowseProfessionalsSubpage
+            onLoadingChange={setBrowseProfessionalsLoading}
+          />
+        );
       case "wallet":
         return <WalletSubpage />;
       default:
@@ -93,7 +103,7 @@ const EmployerDashboardPage = () => {
 
   return (
     <div className="employer-dashboard">
-      <DashboardLayout>
+      <DashboardLayout pageIsLoading={browseProfessionalsLoading}>
         {renderActiveSubpage()}
       </DashboardLayout>
     </div>

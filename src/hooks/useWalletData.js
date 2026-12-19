@@ -2,9 +2,15 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuthStore } from "../store/authStore";
 import { walletService } from "../api/services/walletService";
 
-const fromMinorUnits = (minor) => {
+const fromMinorUnits = (minor, fieldName) => {
+  if (minor === null || minor === undefined || minor === "") {
+    throw new Error(`Wallet response is missing ${fieldName}.`);
+  }
   const num = Number(minor);
-  return Number.isFinite(num) ? num / 100 : 0;
+  if (!Number.isSafeInteger(num) || num < 0) {
+    throw new Error(`Wallet response contains an invalid ${fieldName}.`);
+  }
+  return num / 100;
 };
 
 const formatEventTitle = (eventType, jobTitle) => {
@@ -35,13 +41,22 @@ export const useWalletData = () => {
     totalWithdrawn: null,
     escrowHeld: null,
     pendingWithdrawal: null,
+    currency: null,
     activeEscrows: [],
     recentTransactions: [],
     upcomingPayments: [],
   });
 
   const loadWallet = useCallback(async () => {
-    if (!userId) return;
+    if (!userId) {
+      setState((current) => ({
+        ...current,
+        financialDataAvailable: false,
+        isLoading: false,
+        error: "Your account could not be identified. Please refresh and try again.",
+      }));
+      return;
+    }
     setState((current) => ({ ...current, isLoading: true, error: null }));
     try {
       const [summary, escrows, txResult] = await Promise.all([
@@ -50,17 +65,17 @@ export const useWalletData = () => {
         walletService.getWalletTransactions(1, 20),
       ]);
 
-      const activeEscrows = (escrows || []).map((item) => ({
+      const activeEscrows = escrows.map((item) => ({
         id: item.id,
         assignmentId: item.assignmentId,
         jobTitle: item.jobTitle || "Escrow Assignment",
         professional: item.counterpartyName || (item.role === "employer" ? "Professional" : "Employer"),
-        amount: fromMinorUnits(item.heldMinor ?? item.principalMinor),
+        amount: fromMinorUnits(item.heldMinor ?? item.principalMinor, "escrow amount"),
         status: item.status === "disputed" ? "Disputed" : "Held in Escrow",
       }));
 
-      const recentTransactions = (txResult?.items || []).map((tx) => {
-        const signedMinor = tx.direction === "debit" ? -Math.abs(tx.amountMinor) : Math.abs(tx.amountMinor);
+      const recentTransactions = txResult.items.map((tx) => {
+        const transactionAmount = fromMinorUnits(tx.amountMinor, "transaction amount");
         const createdAt = tx.createdAt ? new Date(tx.createdAt) : null;
         return {
           id: tx.id,
@@ -69,33 +84,29 @@ export const useWalletData = () => {
             createdAt && !Number.isNaN(createdAt.getTime())
               ? createdAt.toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })
               : "—",
-          amount: fromMinorUnits(signedMinor),
+          amount: tx.direction === "debit" ? -transactionAmount : transactionAmount,
           status: tx.direction === "credit" ? "Credit" : "Debit",
         };
       });
 
-      const upcomingPayments = (escrows || [])
-        .filter((item) => item.role === "professional" && item.status === "held")
-        .map((item) => ({
-          id: item.id,
-          title: item.jobTitle || "Escrow Assignment",
-          body: `From ${item.counterpartyName || "Employer"} · Held in escrow`,
-          amount: fromMinorUnits(item.heldMinor ?? item.principalMinor),
-        }));
+      if (!summary?.currency) {
+        throw new Error("Wallet response is missing its currency.");
+      }
 
       setState({
         financialDataAvailable: true,
         isLoading: false,
         error: null,
-        availableBalance: fromMinorUnits(summary?.availableMinor),
-        totalEarnings: fromMinorUnits(summary?.totalEarningsMinor),
-        pendingEarnings: fromMinorUnits(summary?.pendingEarningsMinor),
-        totalWithdrawn: fromMinorUnits(summary?.totalWithdrawnMinor),
-        escrowHeld: fromMinorUnits(summary?.escrowHeldMinor),
-        pendingWithdrawal: fromMinorUnits(summary?.pendingWithdrawalMinor),
+        availableBalance: fromMinorUnits(summary.availableMinor, "available balance"),
+        totalEarnings: fromMinorUnits(summary.totalEarningsMinor, "total earnings"),
+        pendingEarnings: fromMinorUnits(summary.pendingEarningsMinor, "pending earnings"),
+        totalWithdrawn: fromMinorUnits(summary.totalWithdrawnMinor, "total withdrawn"),
+        escrowHeld: fromMinorUnits(summary.escrowHeldMinor, "escrow balance"),
+        pendingWithdrawal: fromMinorUnits(summary.pendingWithdrawalMinor, "pending withdrawal"),
+        currency: summary.currency,
         activeEscrows,
         recentTransactions,
-        upcomingPayments,
+        upcomingPayments: [],
       });
     } catch (error) {
       setState((current) => ({
@@ -103,6 +114,15 @@ export const useWalletData = () => {
         financialDataAvailable: false,
         isLoading: false,
         error: error?.response?.data?.message || error?.message || "Unable to load ledger-backed wallet data.",
+        availableBalance: null,
+        totalEarnings: null,
+        pendingEarnings: null,
+        totalWithdrawn: null,
+        escrowHeld: null,
+        pendingWithdrawal: null,
+        activeEscrows: [],
+        recentTransactions: [],
+        upcomingPayments: [],
       }));
     }
   }, [userId]);

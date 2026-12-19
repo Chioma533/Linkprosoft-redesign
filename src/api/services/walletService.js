@@ -31,7 +31,10 @@ export const walletService = {
       params: { limit },
     });
     const payload = response.data?.data ?? response.data;
-    return Array.isArray(payload?.escrows) ? payload.escrows : unwrapList(response);
+    if (!Array.isArray(payload?.escrows)) {
+      throw new Error("Wallet escrow response is invalid.");
+    }
+    return payload.escrows;
   },
 
   getWalletTransactions: async (page = 1, limit = 20) => {
@@ -39,12 +42,31 @@ export const walletService = {
       params: { page, limit },
     });
     const payload = response.data?.data ?? response.data;
+    if (!Array.isArray(payload?.items)) {
+      throw new Error("Wallet transaction response is invalid.");
+    }
     return {
-      items: Array.isArray(payload?.items) ? payload.items : unwrapList(response),
+      items: payload.items,
       total: Number(payload?.total ?? 0),
       page: Number(payload?.page ?? page),
       limit: Number(payload?.limit ?? limit),
     };
+  },
+
+  initiateEmployerDeposit: async (amountMinor) => {
+    const response = await axiosInstance.post(
+      API_PATHS.FINANCE.WALLET_DEPOSIT_INITIALIZE,
+      { amountMinor },
+    );
+    return response.data?.data ?? response.data;
+  },
+
+  verifyEmployerDeposit: async (reference) => {
+    const response = await axiosInstance.post(
+      API_PATHS.FINANCE.WALLET_DEPOSIT_VERIFY,
+      { reference },
+    );
+    return response.data?.data ?? response.data;
   },
 
   getPaymentHistory: async (userId, page = 1, limit = 20) => {

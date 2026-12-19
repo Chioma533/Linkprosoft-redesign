@@ -33,83 +33,52 @@ const DashboardPage = () => {
     const targetJobId = navState.jobId ? String(navState.jobId) : null;
 
     if (navState.tab === "project-details" && (targetAssignmentId || targetJobId)) {
-      const existingMatch = (myJobs || []).find(
-        (job) =>
-          (targetAssignmentId &&
-            String(job?.assignmentId || job?.assignment_id || job?.assignment?.id || "") ===
-              targetAssignmentId) ||
-          (targetJobId && String(job?.id || job?.jobId || "") === targetJobId)
-      );
+      const findMatch = (list) =>
+        (list || []).find(
+          (job) =>
+            (targetAssignmentId &&
+              String(job?.assignmentId || job?.assignment_id || job?.assignment?.id || "") ===
+                targetAssignmentId) ||
+            (targetJobId && String(job?.id || job?.jobId || "") === targetJobId)
+        );
 
-      if (existingMatch && (!navState.isInvitation || existingMatch.assignmentStatus)) {
+      const existingMatch = findMatch(myJobs);
+      if (existingMatch && (!navState.isInvitation || existingMatch.assignmentStatus || existingMatch.assignment?.status)) {
         setSelectedJob(existingMatch);
         return undefined;
       }
 
       let cancelled = false;
       const loadTargetProject = async () => {
-        const [assignmentRes, jobRes] = await Promise.allSettled([
-          targetAssignmentId ? projectService.getAssignmentById(targetAssignmentId) : Promise.resolve(null),
-          targetJobId ? jobService.getJobById(targetJobId) : Promise.resolve(null),
-        ]);
-
+        const fetchedMyJobs = await projectService.getMyJobs().catch(() => []);
         if (cancelled) return;
-
-        const assignment =
-          assignmentRes.status === "fulfilled"
-            ? assignmentRes.value?.assignment ?? assignmentRes.value
-            : null;
-        const rawJob =
-          jobRes.status === "fulfilled"
-            ? jobRes.value?.data?.job ?? jobRes.value?.data ?? jobRes.value?.job ?? jobRes.value
-            : null;
-
-        let resolvedJob = rawJob;
-        const derivedJobId =
-          targetJobId ||
-          (assignment?.jobId ? String(assignment.jobId) : null) ||
-          (assignment?.job_id ? String(assignment.job_id) : null);
-
-        if (!resolvedJob && derivedJobId && !targetJobId) {
-          try {
-            const fetched = await jobService.getJobById(derivedJobId);
-            resolvedJob = fetched?.data?.job ?? fetched?.data ?? fetched?.job ?? fetched;
-          } catch {
-            resolvedJob = null;
-          }
+        const refreshedMatch = findMatch(fetchedMyJobs);
+        if (refreshedMatch) {
+          setSelectedJob(refreshedMatch);
+          return;
         }
 
-        if (cancelled || (!assignment && !resolvedJob)) return;
+        const resolvedJob = targetJobId
+          ? await jobService
+              .getJobById(targetJobId)
+              .then((res) => res?.data?.job ?? res?.data ?? res?.job ?? res)
+              .catch(() => null)
+          : null;
 
-        const assignmentStatus = assignment?.status || (navState.isInvitation ? "invited" : null);
+        if (cancelled || (!resolvedJob && !targetAssignmentId)) return;
+
+        const assignmentStatus = navState.isInvitation ? "invited" : resolvedJob?.assignmentStatus || null;
         setSelectedJob({
           ...(existingMatch || {}),
           ...(resolvedJob || {}),
-          id: resolvedJob?.id || derivedJobId || assignment?.id || targetAssignmentId,
-          assignmentId: assignment?.id || targetAssignmentId || existingMatch?.assignmentId,
+          id: resolvedJob?.id || targetJobId || targetAssignmentId,
+          assignmentId: targetAssignmentId || resolvedJob?.assignmentId || existingMatch?.assignmentId,
           assignmentStatus,
           status: assignmentStatus || resolvedJob?.status || existingMatch?.status || "Active",
-          title:
-            resolvedJob?.title ||
-            assignment?.jobTitle ||
-            assignment?.job?.title ||
-            existingMatch?.title ||
-            "Project Assignment",
-          budget: Number(
-            assignment?.agreedAmount ??
-              assignment?.agreed_amount ??
-              assignment?.budget ??
-              resolvedJob?.budget ??
-              existingMatch?.budget ??
-              0
-          ),
-          location: resolvedJob?.location || assignment?.location || existingMatch?.location || "Remote",
-          client:
-            resolvedJob?.employer ||
-            resolvedJob?.client ||
-            assignment?.employer ||
-            existingMatch?.client ||
-            "Client",
+          title: resolvedJob?.title || existingMatch?.title || "Project Assignment",
+          budget: Number(resolvedJob?.budget ?? existingMatch?.budget ?? 0),
+          location: resolvedJob?.location || existingMatch?.location || "Remote",
+          client: resolvedJob?.employer || resolvedJob?.client || existingMatch?.client || "Client",
         });
       };
 

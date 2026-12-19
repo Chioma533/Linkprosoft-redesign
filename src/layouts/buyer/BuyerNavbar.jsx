@@ -133,7 +133,7 @@ const BuyerNavbar = ({ activePage = "browse" }) => {
                   <div className="w-9 h-9 rounded-full bg-[#016EA6]/10 flex items-center justify-center text-[#016EA6] overflow-hidden border-2 border-[#016EA6]/20 shadow-sm">
                     <Avatar
                       name={userName}
-                      avatar={user?.avatar}
+                      avatar={user?.avatar || user?.avatarUrl || user?.avatar_url}
                       imageClassName="w-full h-full object-cover"
                       fallback={<FiUser className="w-5 h-5" />}
                     />
@@ -232,7 +232,7 @@ const BuyerNavbar = ({ activePage = "browse" }) => {
                 >
                   <Avatar
                     name={userName}
-                    avatar={user?.avatar || "/professional_avatar.png"}
+                    avatar={user?.avatar || user?.avatarUrl || user?.avatar_url}
                     imageClassName="w-full h-full object-cover"
                     fallback={
                       <span className="flex h-full w-full items-center justify-center rounded-full bg-[#016EA6] text-xs font-bold text-white">

@@ -9,6 +9,22 @@ import mediaService from "../api/services/mediaService";
 import { dispatchSessionExpired, isProtectedRoute } from "../utils/sessionExpiry";
 
 
+const normalizeUserAvatarFields = (user) => {
+  if (!user) return null;
+  const resolvedAvatar =
+    user.avatar || user.avatarUrl || user.avatar_url || user.profileImage || user.profile_image || null;
+  if (!resolvedAvatar && user.avatarMediaId === undefined && user.avatar_media_id === undefined) {
+    return user;
+  }
+  return {
+    ...user,
+    avatar: resolvedAvatar,
+    avatarUrl: resolvedAvatar,
+    avatar_url: resolvedAvatar,
+    avatarMediaId: user.avatarMediaId ?? user.avatar_media_id ?? null,
+  };
+};
+
 const extractUser = (response) => {
   if (response?.user) return response.user;
   if (response?.data?.user) return response.data.user;
@@ -70,7 +86,7 @@ export const useAuthStore = create((set, get) => ({
     // User identity is derived from the cookie session, never persisted tokens.
     clearPersistedAuth();
     set({
-      user: user || null,
+      user: normalizeUserAvatarFields(user),
       token: null,
       isAuthenticated: !!user,
       error: null,
@@ -82,10 +98,10 @@ export const useAuthStore = create((set, get) => ({
     set((state) => {
       if (!state.user || !updates) return state;
       return {
-        user: {
+        user: normalizeUserAvatarFields({
           ...state.user,
           ...updates,
-        },
+        }),
       };
     }),
 

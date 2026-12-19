@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { notificationService } from "../api/services/notificationService";
+import mediaService from "../api/services/mediaService";
+import { profileService } from "../api/services/profileService";
 import {
   Bell,
   ChevronRight,
@@ -21,6 +23,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../store/authStore";
 import Avatar from "../components/common/Avatar";
+import MediaUploader from "../components/common/MediaUploader";
 import { useDashboardStore } from "../store/dashboardStore";
 import { useTheme } from "../context/useTheme";
 import ChangePasswordModal from "../components/settings/ChangePasswordModal";
@@ -256,6 +259,17 @@ const SettingsSubpage = () => {
     }
   };
 
+  const handleAvatarUploaded = async ({ mediaId }) => {
+    try {
+      const saved = await profileService.setAvatar(mediaId);
+      const avatarUrl = saved?.avatarUrl || (await mediaService.getUrl(mediaId));
+      useAuthStore.getState().setUserAvatar({ avatar: avatarUrl, avatarMediaId: mediaId });
+      toast.success("Profile photo updated");
+    } catch (uploadErr) {
+      toast.error(uploadErr?.response?.data?.message || uploadErr?.message || "Could not update profile photo");
+    }
+  };
+
   const handleLogout = async () => {
     await logout();
     navigate("/login", { replace: true });
@@ -276,6 +290,14 @@ const SettingsSubpage = () => {
           <div>
             <p className="text-[9px] text-[#8A8A8A]">Account mode</p>
             <p className="mt-0.5 text-xs font-medium text-[#292929]">{currentMode}</p>
+          </div>
+          <div className="ml-2">
+            <MediaUploader
+              compact
+              purpose="avatar"
+              label={avatar ? "Change photo" : "Add photo"}
+              onUploaded={handleAvatarUploaded}
+            />
           </div>
         </div>
         <div className="flex shrink-0 items-center rounded-full bg-[#F5F5F5] p-0.5">

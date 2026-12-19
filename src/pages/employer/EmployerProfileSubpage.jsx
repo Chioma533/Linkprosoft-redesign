@@ -3,6 +3,7 @@ import {
   Award,
   BriefcaseBusiness,
   CalendarDays,
+  Camera,
   Check,
   CircleUserRound,
   Edit2,
@@ -11,12 +12,15 @@ import {
   MapPin,
   RefreshCw,
   Save,
+  Trash2,
   X,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { authService } from "../../api/services/authService";
+import mediaService from "../../api/services/mediaService";
 import { profileService } from "../../api/services/profileService";
 import Avatar from "../../components/common/Avatar";
+import MediaUploader from "../../components/common/MediaUploader";
 import VerificationBadge from "../../components/common/VerificationBadge";
 import { useAuthStore } from "../../store/authStore";
 
@@ -68,12 +72,15 @@ const JobRow = ({ job }) => (
 );
 
 const EmployerProfileSubpage = ({ employerId }) => {
-  const { user, updateUser } = useAuthStore();
+  const { user, updateUser, setUserAvatar } = useAuthStore();
   const [profile, setProfile] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isAvatarMenuOpen, setIsAvatarMenuOpen] = useState(false);
+  const [isUpdatingAvatar, setIsUpdatingAvatar] = useState(false);
+  const [isUpdatingCover, setIsUpdatingCover] = useState(false);
   const [editForm, setEditForm] = useState({ profession: "", bio: "", location: "" });
 
   const loadProfile = useCallback(async () => {
@@ -163,6 +170,96 @@ const EmployerProfileSubpage = ({ employerId }) => {
     setIsEditing(false);
   };
 
+  const handleAvatarUploaded = async ({ mediaId }) => {
+    if (!isOwnProfile || isUpdatingAvatar) return;
+    setIsUpdatingAvatar(true);
+    try {
+      const saved = await profileService.setAvatar(mediaId);
+      const avatarUrl = saved?.avatarUrl || (await mediaService.getUrl(mediaId));
+      setUserAvatar({ avatar: avatarUrl, avatarMediaId: mediaId });
+      setProfile((current) =>
+        current
+          ? {
+              ...current,
+              employer: { ...current.employer, avatarUrl, avatarMediaId: mediaId },
+            }
+          : current
+      );
+      setIsAvatarMenuOpen(false);
+      toast.success("Profile photo updated");
+    } catch (uploadErr) {
+      toast.error(uploadErr?.response?.data?.message || uploadErr?.message || "Could not update profile photo");
+    } finally {
+      setIsUpdatingAvatar(false);
+    }
+  };
+
+  const handleClearAvatar = async () => {
+    if (!isOwnProfile || isUpdatingAvatar) return;
+    setIsUpdatingAvatar(true);
+    try {
+      await profileService.clearAvatar();
+      setUserAvatar({ avatar: null, avatarMediaId: null });
+      setProfile((current) =>
+        current
+          ? {
+              ...current,
+              employer: { ...current.employer, avatarUrl: null, avatarMediaId: null },
+            }
+          : current
+      );
+      setIsAvatarMenuOpen(false);
+      toast.success("Profile photo removed");
+    } catch (clearErr) {
+      toast.error(clearErr?.response?.data?.message || clearErr?.message || "Could not remove profile photo");
+    } finally {
+      setIsUpdatingAvatar(false);
+    }
+  };
+
+  const handleCoverUploaded = async ({ mediaId }) => {
+    if (!isOwnProfile || isUpdatingCover) return;
+    setIsUpdatingCover(true);
+    try {
+      const saved = await profileService.setCover(mediaId);
+      const coverImageUrl = saved?.coverImageUrl || (await mediaService.getUrl(mediaId));
+      setProfile((current) =>
+        current
+          ? {
+              ...current,
+              employer: { ...current.employer, coverImageUrl, coverMediaId: mediaId },
+            }
+          : current
+      );
+      toast.success("Cover image updated");
+    } catch (uploadErr) {
+      toast.error(uploadErr?.response?.data?.message || uploadErr?.message || "Could not update cover image");
+    } finally {
+      setIsUpdatingCover(false);
+    }
+  };
+
+  const handleClearCover = async () => {
+    if (!isOwnProfile || isUpdatingCover) return;
+    setIsUpdatingCover(true);
+    try {
+      await profileService.clearCover();
+      setProfile((current) =>
+        current
+          ? {
+              ...current,
+              employer: { ...current.employer, coverImageUrl: null, coverMediaId: null },
+            }
+          : current
+      );
+      toast.success("Cover image removed");
+    } catch (clearErr) {
+      toast.error(clearErr?.response?.data?.message || clearErr?.message || "Could not remove cover image");
+    } finally {
+      setIsUpdatingCover(false);
+    }
+  };
+
   const handleSave = async (event) => {
     event.preventDefault();
     if (!isOwnProfile || isSaving) return;
@@ -250,6 +347,27 @@ const EmployerProfileSubpage = ({ employerId }) => {
             </>
           )}
           {coverImage && <div className="absolute inset-0 bg-black/20" />}
+          {isOwnProfile && (
+            <div className="absolute right-4 top-4 z-10 flex items-center gap-2">
+              <MediaUploader
+                compact
+                purpose="cover"
+                label={coverImage ? "Change cover" : "Add cover"}
+                onUploaded={handleCoverUploaded}
+              />
+              {coverImage && (
+                <button
+                  type="button"
+                  onClick={handleClearCover}
+                  disabled={isUpdatingCover}
+                  aria-label="Remove cover image"
+                  className="inline-flex items-center gap-1 rounded-full bg-black/55 px-3 py-2 text-xs font-semibold text-white backdrop-blur-xs transition hover:bg-black/75 disabled:opacity-50"
+                >
+                  <Trash2 className="h-3.5 w-3.5" /> Remove
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="px-5 pb-8 sm:px-10 lg:px-[7%]">
@@ -261,6 +379,39 @@ const EmployerProfileSubpage = ({ employerId }) => {
                 imageClassName="h-full w-full rounded-full object-cover"
                 fallback={initials || <CircleUserRound className="h-9 w-9" />}
               />
+              {isOwnProfile && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Change profile photo"
+                    aria-expanded={isAvatarMenuOpen}
+                    onClick={() => setIsAvatarMenuOpen((open) => !open)}
+                    className="absolute -top-1 -right-1 z-20 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-[#0879A8] text-white shadow-sm transition hover:bg-[#05658F]"
+                  >
+                    <Camera className="h-3.5 w-3.5" />
+                  </button>
+                  {isAvatarMenuOpen && (
+                    <div className="absolute left-0 top-full z-30 mt-2 flex min-w-[168px] flex-col gap-2 rounded-xl border border-[#E5E7EB] bg-white p-2.5 shadow-lg">
+                      <MediaUploader
+                        compact
+                        purpose="avatar"
+                        label={employerAvatar ? "Change photo" : "Upload photo"}
+                        onUploaded={handleAvatarUploaded}
+                      />
+                      {employerAvatar && (
+                        <button
+                          type="button"
+                          onClick={handleClearAvatar}
+                          disabled={isUpdatingAvatar}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-100 disabled:opacity-50"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" /> Remove photo
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
               <VerificationBadge
                 user={verificationUser}
                 variant="avatar"

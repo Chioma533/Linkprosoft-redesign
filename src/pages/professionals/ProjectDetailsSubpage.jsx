@@ -12,11 +12,13 @@ import { API_PATHS } from "../../utils/apiPaths";
 import DisputeEvidenceUploader from "../../components/common/DisputeEvidenceUploader";
 import mediaService from "../../api/services/mediaService";
 import disputeService from "../../api/services/disputeService";
-import { projectService } from "../../api/services/projectService";
+
+import { getAssignmentId, isPendingInvitation } from "../../utils/invitationHelpers";
 
 const ProjectDetailsSubpage = () => {
-  const { selectedJob, previousTab, setActiveTab, setSelectedJob, fetchMyJobs } = useDashboardStore();
+  const { selectedJob, previousTab, setActiveTab, setSelectedJob, respondToInvitation } = useDashboardStore();
   const [respondingAction, setRespondingAction] = useState(null);
+  const [confirmingDecline, setConfirmingDecline] = useState(false);
   const [activeModal, setActiveModal] = useState(null); // null, 'confirm-submit', 'success-submit', 'confirm-cancel', 'success-cancel'
   const [isDisputeModalOpen, setIsDisputeModalOpen] = useState(false);
   const [disputeReason, setDisputeReason] = useState("");
@@ -53,31 +55,18 @@ const ProjectDetailsSubpage = () => {
     );
   }
 
-  const assignmentId = selectedJob.assignmentId || selectedJob.assignment_id || selectedJob.assignment?.id;
-  const assignmentStatus = String(
-    selectedJob.assignmentStatus || selectedJob.assignment?.status || selectedJob.status || ""
-  ).toLowerCase();
-  const isInvitedAssignment = assignmentStatus === "invited" && Boolean(assignmentId);
+  const assignmentId = getAssignmentId(selectedJob);
+  const isInvitedAssignment = isPendingInvitation(selectedJob);
 
   const handleInvitationResponse = async (decision) => {
     if (!assignmentId || respondingAction) return;
     setRespondingAction(decision);
     try {
-      const updated =
-        decision === "accept"
-          ? await projectService.acceptInvitation(assignmentId)
-          : await projectService.declineInvitation(assignmentId);
-      fetchMyJobs().catch(() => {});
+      await respondToInvitation(assignmentId, decision);
+      setConfirmingDecline(false);
       if (decision === "accept") {
-        const nextStatus = updated?.assignment?.status || updated?.status || "accepted";
-        setSelectedJob({
-          ...selectedJob,
-          assignmentStatus: nextStatus,
-          status: nextStatus,
-        });
         toast.success("Project invitation accepted.");
       } else {
-        setSelectedJob(null);
         setActiveTab("my-jobs");
         toast.success("Project invitation declined.");
       }
@@ -241,11 +230,36 @@ const ProjectDetailsSubpage = () => {
               <button
                 type="button"
                 disabled={Boolean(respondingAction)}
-                onClick={() => handleInvitationResponse("decline")}
+                onClick={() => setConfirmingDecline(true)}
                 className="w-full bg-red-50 hover:bg-red-100 text-red-600 py-2.5 px-4 rounded-full text-xs font-bold transition-all cursor-pointer text-center disabled:opacity-50"
               >
                 {respondingAction === "decline" ? "Declining..." : "Decline Invitation"}
               </button>
+              {confirmingDecline && (
+                <div className="rounded-2xl border border-red-100 bg-red-50/70 p-3 space-y-2 text-center">
+                  <p className="text-[11px] font-medium text-red-700">
+                    Decline this invitation?
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={Boolean(respondingAction)}
+                      onClick={() => handleInvitationResponse("decline")}
+                      className="flex-1 rounded-full bg-red-600 hover:bg-red-700 px-3 py-1.5 text-[11px] font-bold text-white cursor-pointer disabled:opacity-50"
+                    >
+                      Confirm
+                    </button>
+                    <button
+                      type="button"
+                      disabled={Boolean(respondingAction)}
+                      onClick={() => setConfirmingDecline(false)}
+                      className="flex-1 rounded-full border border-red-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-gray-700 cursor-pointer"
+                    >
+                      Keep
+                    </button>
+                  </div>
+                </div>
+              )}
             </>
           ) : (
             <>
@@ -299,7 +313,20 @@ const ProjectDetailsSubpage = () => {
         </div>
       </div>
 
-      {/* Progress Gallery & Message Box */}
+      {/* Progress Gallery & Message Box (hidden while awaiting invitation response) */}
+      {isInvitedAssignment ? (
+        <section className="rounded-3xl border border-indigo-100 bg-indigo-50/60 p-6 space-y-2">
+          <h3 className="text-sm font-bold text-gray-900">Awaiting your response</h3>
+          <p className="text-xs leading-relaxed text-gray-600">
+            Accept this invitation to confirm your availability. Once accepted, the employer will be prompted to fund escrow before work begins. Project submission, disputes, and milestone tracking unlock after acceptance.
+          </p>
+          {selectedJob.description && (
+            <p className="pt-2 text-xs leading-relaxed text-gray-700 whitespace-pre-line">
+              {selectedJob.description}
+            </p>
+          )}
+        </section>
+      ) : (
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 bg-white p-6 rounded-3xl border border-gray-100/50 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
@@ -363,6 +390,7 @@ const ProjectDetailsSubpage = () => {
           </form>
         </div>
       </div>
+      )}
 
       {/* Dispute Modal */}
       {isDisputeModalOpen && (

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   FiSearch,
   FiFilter,
@@ -7,7 +7,10 @@ import {
   FiCheckCircle,
   FiChevronDown,
   FiArrowRight,
+  FiMail,
+  FiMapPin,
 } from "react-icons/fi";
+import { toast } from "react-hot-toast";
 import MobileJobCard from "../../components/ui/MobileJobCard";
 import { useDashboardStore } from "../../store/dashboardStore";
 import WelcomeHeader from "../../components/common/WelcomeHeader";
@@ -21,9 +24,19 @@ import SearchInput from "../../components/filters/SearchInput";
 import FilterSelect from "../../components/filters/FilterSelect";
 import { categoryOptions, statusOptions } from "../../constants/filterOptions";
 import MoneyBag02Icon from "../../components/icons/MoneyBag02Icon";
+import { getAssignmentId, partitionProfessionalJobs } from "../../utils/invitationHelpers";
 
 const MyJobsSubpage = () => {
-  const { myJobs = [], metrics, setSelectedJob, setPreviousTab, setActiveTab, globalSearchQuery } = useDashboardStore();
+  const {
+    myJobs = [],
+    metrics,
+    setSelectedJob,
+    setPreviousTab,
+    setActiveTab,
+    globalSearchQuery,
+    respondToInvitation,
+  } = useDashboardStore();
+  const [respondingState, setRespondingState] = useState({ id: null, decision: null });
 
   const stats = [
     {
@@ -60,17 +73,47 @@ const MyJobsSubpage = () => {
     },
   ];
 
-  const normalizedJobs = (myJobs || []).map((job, idx) => ({
+  const { pendingInvitations, contractedJobs } = useMemo(
+    () => partitionProfessionalJobs(myJobs),
+    [myJobs]
+  );
+
+  const normalizeJobItem = (job, idx) => ({
     ...job,
     id: job.id || idx + 1,
+    assignmentId: getAssignmentId(job),
     orderId: job.orderId || job.order_id || (job.id ? `ORD-${String(job.id).slice(0, 6)}` : `ORD-${idx + 1}`),
     title: job.title || job.jobTitle || "Contracted Assignment",
     category: job.skill?.name || job.category?.name || job.category || job.skill?.category || "General Service",
     client: job.client?.fullName || job.client?.name || job.client || job.employerName || "Direct Client",
-    budget: Number(job.budget || job.totalAmount || job.agreedAmount || 0),
-    status: job.status || "Active",
+    budget: Number(job.assignment?.acceptedBudget ?? job.budget ?? job.totalAmount ?? job.agreedAmount ?? 0),
+    status: job.assignmentStatus || job.assignment?.status || job.status || "Active",
     schedule: job.schedule || job.datePosted || job.createdAt || "In Progress",
-  }));
+  });
+
+  const normalizedInvitations = pendingInvitations.map(normalizeJobItem);
+  const normalizedJobs = contractedJobs.map(normalizeJobItem);
+
+  const handleInvitationResponse = async (job, decision) => {
+    const assignmentId = getAssignmentId(job);
+    if (!assignmentId || respondingState.id) return;
+    setRespondingState({ id: assignmentId, decision });
+    try {
+      await respondToInvitation(assignmentId, decision);
+      toast.success(
+        decision === "accept"
+          ? "Project invitation accepted."
+          : "Project invitation declined."
+      );
+    } catch (err) {
+      toast.error(
+        err?.response?.data?.message ||
+          `Unable to ${decision} this invitation. Please try again.`
+      );
+    } finally {
+      setRespondingState({ id: null, decision: null });
+    }
+  };
 
   const {
     search,
@@ -90,15 +133,20 @@ const MyJobsSubpage = () => {
 
   const getStatusStyle = (status) => {
     switch ((status || "").toLowerCase()) {
+      case "invited":
+        return "bg-indigo-50 text-indigo-600";
       case "active":
       case "in progress":
+      case "in_progress":
         return "bg-sky-50 text-sky-500";
       case "pending":
+      case "accepted":
       case "under review":
         return "bg-orange-50 text-orange-500";
       case "completed":
         return "bg-emerald-50 text-emerald-600";
       case "cancelled":
+      case "rejected":
         return "bg-red-50 text-red-500";
       default:
         return "bg-gray-50 text-gray-500";
@@ -114,6 +162,97 @@ const MyJobsSubpage = () => {
     <div className="space-y-8 animate-fade-in">
       <WelcomeHeader />
       <DashboardStats stats={stats} />
+
+      {normalizedInvitations.length > 0 && (
+        <section
+          aria-label="Pending project invitations"
+          className="bg-white p-5 sm:p-6 rounded-3xl border border-indigo-100 shadow-sm space-y-4"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                <FiMail className="h-4 w-4" />
+              </span>
+              <div>
+                <h3 className="text-sm sm:text-base font-bold text-gray-900">
+                  Pending Invitations
+                </h3>
+                <p className="text-xs text-gray-500">
+                  Review and respond to direct job invitations from employers.
+                </p>
+              </div>
+            </div>
+            <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-600">
+              {normalizedInvitations.length}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {normalizedInvitations.map((invite) => {
+              const isBusy = respondingState.id === invite.assignmentId;
+              return (
+                <article
+                  key={invite.assignmentId || invite.id}
+                  className="rounded-2xl border border-gray-100 bg-slate-50/70 p-4 flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <h4 className="text-sm font-bold text-gray-900 line-clamp-1">
+                        {invite.title}
+                      </h4>
+                      <span className="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-600 uppercase tracking-wide">
+                        Invited
+                      </span>
+                    </div>
+                    <p className="text-xs text-gray-600">
+                      From <span className="font-semibold text-gray-800">{invite.client}</span>
+                    </p>
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 pt-1">
+                      <span className="inline-flex items-center gap-1">
+                        <FiMapPin className="h-3.5 w-3.5 text-[#016EA6]" />
+                        {invite.location || "Remote"}
+                      </span>
+                      <span className="font-bold text-gray-900">
+                        {formatCurrency(invite.budget)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={Boolean(respondingState.id)}
+                      onClick={() => handleInvitationResponse(invite, "accept")}
+                      className="flex-1 min-w-[96px] rounded-full bg-[#016EA6] hover:bg-[#01507B] px-3.5 py-2 text-xs font-bold text-white transition cursor-pointer disabled:opacity-50"
+                    >
+                      {isBusy && respondingState.decision === "accept" ? "Accepting…" : "Accept"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={Boolean(respondingState.id)}
+                      onClick={() => handleInvitationResponse(invite, "decline")}
+                      className="flex-1 min-w-[96px] rounded-full bg-red-50 hover:bg-red-100 px-3.5 py-2 text-xs font-bold text-red-600 transition cursor-pointer disabled:opacity-50"
+                    >
+                      {isBusy && respondingState.decision === "decline" ? "Declining…" : "Decline"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPreviousTab("my-jobs");
+                        setSelectedJob(invite);
+                        setActiveTab("project-details");
+                      }}
+                      className="rounded-full border border-gray-200 bg-white hover:bg-gray-50 px-3.5 py-2 text-xs font-semibold text-gray-700 transition cursor-pointer"
+                    >
+                      Details
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Main Table Wrapper */}
       <div className="bg-white p-6 rounded-3xl border border-gray-100/50 shadow-sm flex flex-col justify-between">

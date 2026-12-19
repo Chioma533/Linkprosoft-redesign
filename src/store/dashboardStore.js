@@ -195,6 +195,55 @@ export const useDashboardStore = create((set, get) => ({
     }
   },
 
+  fetchMetrics: async () => {
+    try {
+      const metrics = await notificationService.getPerformanceMetrics();
+      set({ metrics });
+      return metrics;
+    } catch (err) {
+      console.error("Failed to fetch metrics", err);
+      return null;
+    }
+  },
+
+  respondToInvitation: async (assignmentId, decision) => {
+    const safeDecision = decision === "decline" ? "decline" : "accept";
+    const updated =
+      safeDecision === "accept"
+        ? await projectService.acceptInvitation(assignmentId)
+        : await projectService.declineInvitation(assignmentId);
+
+    const nextStatus = updated?.assignment?.status || updated?.status || (safeDecision === "accept" ? "accepted" : "rejected");
+
+    set((state) => {
+      const currentSelected = state.selectedJob;
+      const matchesSelected =
+        currentSelected &&
+        String(currentSelected.assignmentId || currentSelected.assignment_id || currentSelected.assignment?.id || "") ===
+          String(assignmentId);
+
+      const updatedSelectedJob = matchesSelected
+        ? safeDecision === "accept"
+          ? {
+              ...currentSelected,
+              assignmentStatus: nextStatus,
+              status: nextStatus,
+              assignment: {
+                ...(currentSelected.assignment || {}),
+                id: assignmentId,
+                status: nextStatus,
+              },
+            }
+          : null
+        : currentSelected;
+
+      return { selectedJob: updatedSelectedJob };
+    });
+
+    await Promise.allSettled([get().fetchMyJobs(), get().fetchMetrics()]);
+    return updated;
+  },
+
   fetchApplications: async (params = {}) => {
     try {
       const applications = await projectService.getApplications(params);

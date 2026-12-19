@@ -48,6 +48,7 @@ export const categoryOptions = [
 
 export const statusOptions = [
   { label: " All Status", value: "" },
+  { label: "Invited", value: "Invited" },
   { label: "Active", value: "Active" },
   { label: "Pending", value: "Pending" },
   { label: "Completed", value: "Completed" },

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FiCheckCircle, FiClock, FiStar } from "react-icons/fi";
+import { FiCheckCircle, FiClock, FiMail, FiStar } from "react-icons/fi";
 import { useDashboardStore } from "../../store/dashboardStore";
 import { useMessagingStore } from "../../store/messagingStore";
 import { navigateToNotification } from "../../utils/notificationNavigation";
@@ -12,6 +12,7 @@ import { useAuthStore } from "../../store/authStore";
 import ProfileCompletionBanner from "../../components/professional/ProfileCompletionBanner";
 import { useExport } from "../../hooks/useExport";
 import OverviewWidgets from "./components/OverviewWidgets";
+import { partitionProfessionalJobs } from "../../utils/invitationHelpers";
 
 const OverviewSubpage = () => {
   const navigate = useNavigate();
@@ -38,7 +39,18 @@ const OverviewSubpage = () => {
     { id: "completed-jobs", title: "Completed jobs", value: String(metrics?.completedJobsCount ?? 0), icon: FiCheckCircle, iconColor: "text-green-500", iconBg: "bg-green-50" },
     { id: "performance", title: "Performance", value: `${metrics?.performancePercentage ?? 0}%`, icon: FiStar, iconColor: "text-amber-500", iconBg: "bg-amber-50" },
   ];
-  const allActiveJobs = (myJobs || []).filter((job) => (job.status || "Active").toLowerCase() === "active" || (job.status || "").toLowerCase() === "in progress");
+  const { pendingInvitations, contractedJobs } = useMemo(
+    () => partitionProfessionalJobs(myJobs),
+    [myJobs]
+  );
+  const pendingInvitationsCount = Math.max(
+    pendingInvitations.length,
+    Number(metrics?.pendingInvitationsCount ?? 0)
+  );
+  const allActiveJobs = contractedJobs.filter((job) => {
+    const status = (job.assignmentStatus || job.status || "Active").toLowerCase();
+    return status === "active" || status === "in progress" || status === "in_progress";
+  });
   const activeJobs = allActiveJobs.filter((job) => {
     if (!jobSearch) return true;
     const query = jobSearch.toLowerCase();
@@ -107,6 +119,50 @@ const OverviewSubpage = () => {
     <div className="space-y-8 animate-fade-in">
       <WelcomeHeader />
       <ProfileCompletionBanner user={user} onNavigateToProfile={() => setActiveTab("profile")} />
+      {pendingInvitationsCount > 0 && (
+        <div
+          role="region"
+          aria-label="Pending project invitations"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-3xl border border-indigo-100 bg-indigo-50/70 px-5 py-4"
+        >
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white text-indigo-600 shadow-xs">
+              <FiMail className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-sm font-bold text-gray-900">
+                You have {pendingInvitationsCount} pending project{" "}
+                {pendingInvitationsCount === 1 ? "invitation" : "invitations"}
+              </p>
+              <p className="text-xs text-gray-600">
+                Review the scope and budget, then accept or decline directly from My Jobs.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {pendingInvitations.length === 1 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPreviousTab("overview");
+                  setSelectedJob(pendingInvitations[0]);
+                  setActiveTab("project-details");
+                }}
+                className="rounded-full bg-[#016EA6] hover:bg-[#01507B] px-4 py-2 text-xs font-bold text-white transition cursor-pointer"
+              >
+                Review Invitation
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setActiveTab("my-jobs")}
+              className="rounded-full border border-indigo-200 bg-white hover:bg-indigo-50 px-4 py-2 text-xs font-bold text-indigo-700 transition cursor-pointer"
+            >
+              View in My Jobs
+            </button>
+          </div>
+        </div>
+      )}
       <DashboardStats stats={stats} />
       <OverviewWidgets
         activeJobs={activeJobs}

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Calendar,
@@ -19,6 +19,9 @@ import WalletIcon from "../icons/WalletIcon";
 import Logo from "../../../public/temp_figma_mockups/linkprosoft-logo.png";
 import { useAuthStore } from "../../store/authStore";
 import { useDashboardStore } from "../../store/dashboardStore";
+import { useMessagingStore } from "../../store/messagingStore";
+import { getDashboardNavigationItems } from "../../constants/dashboardNavigation";
+import { searchDashboard } from "../../utils/dashboardNavbarSearch";
 import {
   formatUnreadBadgeCount,
   getUnreadNotificationsCount,
@@ -26,10 +29,48 @@ import {
 
 const DashboardSidebar = ({ activeTab, onTabChange, isOpen, onClose }) => {
   const { user } = useAuthStore();
-  const { notifications = [], unreadCount } = useDashboardStore();
+  const {
+    messages = [],
+    notifications = [],
+    unreadCount,
+    jobs = [],
+    myJobs = [],
+    setSelectedJob,
+    setGlobalSearchQuery,
+  } = useDashboardStore();
+  const { threads = [], setActiveThread } = useMessagingStore();
+  const [searchQuery, setSearchQuery] = useState("");
   const role = user?.role || "professional";
   const unreadNotificationsCount = getUnreadNotificationsCount(notifications, unreadCount);
   const unreadBadgeText = formatUnreadBadgeCount(unreadNotificationsCount);
+  const navigationItems = getDashboardNavigationItems(role);
+  const searchableMessages = useMemo(
+    () =>
+      threads.length > 0
+        ? threads.map((thread) => ({
+            id: thread.id,
+            threadId: thread.id,
+            senderName: thread.participant?.fullName || "Conversation",
+            lastMessage: thread.lastMessage || "",
+          }))
+        : messages,
+    [threads, messages]
+  );
+  const searchResults = useMemo(
+    () =>
+      searchDashboard(
+        searchQuery,
+        navigationItems,
+        myJobs,
+        jobs,
+        searchableMessages,
+        notifications
+      ),
+    [searchQuery, navigationItems, myJobs, jobs, searchableMessages, notifications]
+  );
+  const hasSearchResults = Object.values(searchResults).some(
+    (results) => results.length > 0
+  );
 
   const menuItems = [
     { id: "notifications", name: "Notifications", icon: Bell, to: "/notifications" },
@@ -80,6 +121,43 @@ const DashboardSidebar = ({ activeTab, onTabChange, isOpen, onClose }) => {
       onTabChange(item.id);
     }
 
+    onClose?.();
+  };
+
+  const handleSearchSubmit = (event) => {
+    event.preventDefault();
+    const query = searchQuery.trim();
+    if (!query) return;
+
+    if (searchResults.navMatches.length > 0) {
+      handleSearchNavigation(searchResults.navMatches[0].id);
+      return;
+    }
+
+    if (searchResults.jobMatches.length > 0) {
+      handleSearchJob(searchResults.jobMatches[0]);
+      return;
+    }
+
+    setGlobalSearchQuery(query);
+    onTabChange(role === "employer" ? "browse-professionals" : "browse-jobs");
+    onClose?.();
+  };
+
+  const handleSearchNavigation = (tabId) => {
+    onTabChange(tabId);
+    onClose?.();
+  };
+
+  const handleSearchJob = (job) => {
+    setSelectedJob(job);
+    onTabChange(role === "employer" ? "manage-jobs" : "project-details");
+    onClose?.();
+  };
+
+  const handleSearchMessage = (message) => {
+    if (message.threadId) setActiveThread(message.threadId);
+    onTabChange(role === "employer" ? "messages" : "chat");
     onClose?.();
   };
 
@@ -184,6 +262,88 @@ const DashboardSidebar = ({ activeTab, onTabChange, isOpen, onClose }) => {
         }`}
         aria-label="Account navigation"
       >
+        <form onSubmit={handleSearchSubmit} className="mb-2">
+          <label htmlFor="mobile-sidebar-search" className="sr-only">
+            Search dashboard
+          </label>
+          <div className="relative">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+            <input
+              id="mobile-sidebar-search"
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Search anything..."
+              className="w-full rounded-full border border-gray-200 bg-white py-2.5 pl-10 pr-3 text-xs font-medium text-gray-800 outline-none transition focus:border-[#016EA6] focus:ring-2 focus:ring-[#016EA6]/10"
+            />
+          </div>
+          {searchQuery.trim() && (
+            <div className="mt-2 max-h-64 space-y-2 overflow-y-auto rounded-xl border border-gray-100 bg-white p-2 shadow-lg">
+              {!hasSearchResults ? (
+                <button
+                  type="submit"
+                  className="w-full rounded-lg px-2 py-2 text-left text-xs font-semibold text-[#016EA6] hover:bg-sky-50"
+                >
+                  Search marketplace for “{searchQuery.trim()}”
+                </button>
+              ) : (
+                <>
+                  {searchResults.navMatches.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={`page-${item.id}`}
+                        type="button"
+                        onClick={() => handleSearchNavigation(item.id)}
+                        className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-xs font-medium text-gray-700 hover:bg-sky-50"
+                      >
+                        <Icon className="h-4 w-4 shrink-0 text-[#016EA6]" />
+                        <span className="truncate">{item.label}</span>
+                      </button>
+                    );
+                  })}
+                  {searchResults.jobMatches.map((job, index) => (
+                    <button
+                      key={`job-${job.id || job.orderId || index}`}
+                      type="button"
+                      onClick={() => handleSearchJob(job)}
+                      className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-xs text-gray-700 hover:bg-sky-50"
+                    >
+                      <CaseIcon className="h-4 w-4 shrink-0 text-[#016EA6]" />
+                      <span className="truncate">{job.title || job.jobTitle || "Job"}</span>
+                    </button>
+                  ))}
+                  {searchResults.messageMatches.map((message, index) => (
+                    <button
+                      key={`message-${message.id || index}`}
+                      type="button"
+                      onClick={() => handleSearchMessage(message)}
+                      className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-xs text-gray-700 hover:bg-sky-50"
+                    >
+                      <Message02Icon className="h-4 w-4 shrink-0 text-[#016EA6]" />
+                      <span className="truncate">
+                        {message.senderName || message.sender || "Message"}
+                      </span>
+                    </button>
+                  ))}
+                  {searchResults.notifMatches.length > 0 && (
+                    <Link
+                      to="/notifications"
+                      onClick={onClose}
+                      className="flex items-center gap-2 rounded-lg px-2 py-2 text-xs font-medium text-gray-700 hover:bg-sky-50"
+                    >
+                      <Bell className="h-4 w-4 shrink-0 text-[#016EA6]" />
+                      <span>
+                        {searchResults.notifMatches.length} matching notification
+                        {searchResults.notifMatches.length === 1 ? "" : "s"}
+                      </span>
+                    </Link>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+        </form>
         {menuItems.map((item) => {
           const Icon = item.icon;
           const isActive = !item.to && activeTab === item.id;

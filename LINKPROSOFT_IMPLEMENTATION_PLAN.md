@@ -1,4 +1,4 @@
-# LinkProSoft Implementation Plan
+# Linkprosoft Implementation Plan
 
 **Plan date:** 2026-11-24  
 **Completion target:** 2026-11-30  

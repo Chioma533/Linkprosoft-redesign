@@ -1,4 +1,4 @@
-# LinkProSoft Frontend Audit Report
+# Linkprosoft Frontend Audit Report
 
 **Audit date:** 2026-11-24  
 **Scope:** Entire `Linkprosoft-redesign` frontend workspace plus contract comparison against the adjacent `linkprosoft-backend` workspace where source was accessible during the audit.  
@@ -6,7 +6,7 @@
 
 ## 1. Executive Summary
 
-LinkProSoft is a substantial React 19/Vite frontend with separate public, professional, employer, and admin experiences. It has meaningful implementation across authentication, cookie-session restoration, role-protected routing, profile management, public professional search, job browsing, application submission, messaging, wallet views, verification, disputes, and extensive admin screens.
+Linkprosoft is a substantial React 19/Vite frontend with separate public, professional, employer, and admin experiences. It has meaningful implementation across authentication, cookie-session restoration, role-protected routing, profile management, public professional search, job browsing, application submission, messaging, wallet views, verification, disputes, and extensive admin screens.
 
 The project is **not release-ready**. The most important blockers found are:
 

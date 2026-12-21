@@ -100,7 +100,7 @@ const RatingPathwayModal = ({
               <p className="text-[11px] mt-0.5 opacity-90">
                 {isEligible
                   ? "You can now submit your profile for platform compliance review."
-                  : "LinkProSoft uses fraud-detection filters to prevent duplicate or self-generated ratings."}
+                  : "Linkprosoft uses fraud-detection filters to prevent duplicate or self-generated ratings."}
               </p>
             </div>
           </div>
@@ -145,7 +145,7 @@ const RatingPathwayModal = ({
                   #
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-gray-800">Completed Jobs on LinkProSoft</p>
+                  <p className="text-xs font-bold text-gray-800">Completed Jobs on Linkprosoft</p>
                   <p className="text-[11px] text-gray-500">
                     Threshold: At least {config.minCompletedJobs} successfully fulfilled contracts
                   </p>

@@ -28,7 +28,7 @@ const BadgeVerificationPage = () => {
       <section className="verification-shell mx-auto max-w-[960px] space-y-8 rounded-[28px] bg-white px-4 py-7 sm:px-12 sm:py-12">
         <div>
           <h1 className="text-[clamp(1.75rem,4vw,2.35rem)] font-extrabold leading-tight text-gray-900">
-            LinkProSoft Verification &amp; Trust Badges
+            Linkprosoft Verification &amp; Trust Badges
           </h1>
           <p className="mt-2 max-w-[570px] text-sm leading-relaxed text-[#777b7d]">
             Distinguish your professional credibility, corporate identity, or government recognition with our three-tier verification system.
@@ -69,7 +69,7 @@ const BadgeVerificationPage = () => {
         <div className="space-y-4">
           <div>
             <h2 className="text-base font-extrabold text-gray-900">Available Verification Pathways &amp; Categories</h2>
-            <p className="mt-0.5 text-xs text-gray-500">LinkProSoft enforces three separate verification tiers with strict administrative review.</p>
+            <p className="mt-0.5 text-xs text-gray-500">Linkprosoft enforces three separate verification tiers with strict administrative review.</p>
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">

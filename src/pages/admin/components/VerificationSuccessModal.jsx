@@ -53,7 +53,7 @@ const VerificationSuccessModal = ({ userName, onClose, onViewDetails }) => {
             </h2>
             <p className="text-sm text-gray-600 leading-relaxed">
               <span className="font-bold text-gray-800">{userName}</span> has
-              been added to the cream verification list on LinkProSoft.
+              been added to the cream verification list on Linkprosoft.
             </p>
           </div>
 

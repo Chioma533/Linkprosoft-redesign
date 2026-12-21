@@ -3,7 +3,7 @@ import VerifiedBadge from "../ui/verified-badge";
 import { getVerificationBadge } from "../../utils/verificationBadge";
 
 /**
- * Three-tier VerificationBadge component for LinkProSoft.
+ * Three-tier VerificationBadge component for Linkprosoft.
  *
  * Tiers:
  * 1. Professional: Blue (#016EA6)

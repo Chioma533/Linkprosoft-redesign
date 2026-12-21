@@ -1,7 +1,8 @@
-import { FiArrowLeft, FiBell, FiLoader, FiMessageSquare } from "react-icons/fi";
+import { FiLoader } from "react-icons/fi";
 import { ProgressSteps, EscrowBanner, JobSummaryCard, AcceptedOfferCard } from "./PaymentCheckoutCards";
 import { formatPaymentCurrency } from "../paymentFormatting";
 import { formatStatusLabel } from "../../../utils/status";
+import DashboardNavbar from "../../../components/layout/DashboardNavbar";
 
 const statusMessages = {
   pending_payment: "The provider has not confirmed this payment yet. Check again in a moment before starting another payment.",
@@ -38,21 +39,24 @@ export const OfferUnavailableView = ({ onReturn }) => (
 );
 
 export const PaymentCheckoutView = ({
-  userName, job, offer, serviceCost, platformFee, totalFee, isProcessing,
-  onBack, onGoToManageJobs, onPay,
+  job, offer, serviceCost, walletBalance, walletHasEnough,
+  isWalletLoading, walletError, isProcessing, onBack,
+  onGoToWallet, onRefreshWallet, onPay,
 }) => (
   <div className="min-h-screen bg-[#f5f6f7] font-sans text-[#202020]">
-    <header className="border-b border-[#e8e8e8] bg-white"><div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between px-6">
-      <div className="flex items-center gap-5"><button type="button" onClick={onBack} aria-label="Go back" className="flex h-8 w-8 items-center justify-center rounded-md bg-[#eaf2f6] text-[#2a4c5a] transition hover:bg-[#dae8f0] cursor-pointer"><FiArrowLeft className="h-4 w-4" /></button><h1 className="text-[1.1rem] font-semibold text-[#1a1a1a]">Manage Jobs</h1><nav className="flex items-center gap-5 text-[0.82rem]" aria-label="Job tabs"><button type="button" onClick={onGoToManageJobs} className="font-medium text-[#016EA6] cursor-pointer">Job offers</button><button type="button" onClick={onGoToManageJobs} className="text-[#666] transition hover:text-[#1a1a1a] cursor-pointer">Jobs posted</button></nav></div>
-      <div className="flex items-center gap-4"><button type="button" aria-label="Messages" className="text-[#555] transition hover:text-[#1a1a1a] cursor-pointer"><FiMessageSquare className="h-[22px] w-[22px]" /></button><button type="button" aria-label="Notifications" className="text-[#555] transition hover:text-[#1a1a1a] cursor-pointer"><FiBell className="h-[22px] w-[22px]" /></button><button type="button" onClick={onGoToManageJobs} className="rounded-full bg-[#016EA6] px-5 py-2 text-[0.8rem] font-medium text-white transition hover:bg-[#015a8a] cursor-pointer">Post a Job</button><div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#b9e4ed] text-[0.65rem] font-bold text-[#016EA6]">{(userName || "Em").slice(0, 2).toUpperCase()}</div></div>
-    </div></header>
+    <DashboardNavbar title="payment" onBack={onBack} />
     <main className="mx-auto grid max-w-[1200px] grid-cols-1 gap-5 px-6 py-6 lg:grid-cols-[1fr_320px]">
       <section className="space-y-4"><ProgressSteps /><EscrowBanner /><div className="grid grid-cols-1 gap-4 sm:grid-cols-2"><JobSummaryCard job={job} /><AcceptedOfferCard offer={offer} /></div></section>
       <aside className="h-fit rounded-2xl bg-white p-6 shadow-xs"><h2 className="text-[1rem] font-semibold text-[#1a1a1a]">Payment Summary</h2><div className="mt-5 space-y-4">
-        <div className="flex items-center justify-between"><span className="text-[0.8rem] text-[#888]">Service Cost</span><span className="text-[0.88rem] font-medium text-[#1a1a1a]">{formatPaymentCurrency(serviceCost)}</span></div>
-        <div className="flex items-center justify-between"><span className="text-[0.8rem] text-[#888]">Platform Fee (1%)</span><span className="text-[0.88rem] font-medium text-[#1a1a1a]">{formatPaymentCurrency(platformFee)}</span></div>
-        <div className="border-t border-[#ebebeb]" /><div className="flex items-center justify-between"><span className="text-[0.8rem] text-[#888]">Total Fee</span><span className="text-[1.5rem] font-bold leading-none text-[#111]">₦ {totalFee.toLocaleString()}</span></div>
-      </div><button id="pay-to-escrow-btn" type="button" disabled={isProcessing} onClick={onPay} className="mt-6 w-full rounded-full bg-[#016EA6] py-3 text-[0.82rem] font-medium text-white transition hover:bg-[#015a8a] active:scale-[0.98] cursor-pointer disabled:opacity-60 flex items-center justify-center gap-2">{isProcessing ? <><FiLoader className="w-4 h-4 animate-spin" /><span>Opening secure checkout...</span></> : <span>Pay to escrow</span>}</button><p className="mt-3 text-center text-[0.68rem] text-[#888]">Secure payment protected by Linkprosoft Escrow</p></aside>
+        <div className="flex items-center justify-between"><span className="text-[0.8rem] text-[#888]">Escrow amount</span><span className="text-[0.88rem] font-medium text-[#1a1a1a]">{formatPaymentCurrency(serviceCost)}</span></div>
+        <div className="flex items-center justify-between"><span className="text-[0.8rem] text-[#888]">Available wallet balance</span><span className="text-[0.88rem] font-medium text-[#1a1a1a]">{isWalletLoading ? "Checking…" : walletBalance === null ? "Unavailable" : formatPaymentCurrency(walletBalance)}</span></div>
+        <div className="border-t border-[#ebebeb]" />
+        <div className="flex items-center justify-between"><span className="text-[0.8rem] text-[#888]">Deducted from wallet</span><span className="text-[1.25rem] font-bold leading-none text-[#111]">{formatPaymentCurrency(serviceCost)}</span></div>
+      </div>
+      {walletError && <div role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-xs text-rose-700"><p>{walletError}</p><button type="button" onClick={onRefreshWallet} className="mt-2 font-semibold underline">Check wallet again</button></div>}
+      {!walletError && !isWalletLoading && walletBalance !== null && !walletHasEnough && <div className="mt-4 rounded-xl bg-amber-50 p-3 text-xs text-amber-800"><p>Your wallet balance is too low. Deposit funds in your wallet, then return to fund this escrow.</p><button type="button" onClick={onGoToWallet} className="mt-2 font-semibold underline">Go to wallet</button></div>}
+      <button id="pay-to-escrow-btn" type="button" disabled={isProcessing || isWalletLoading || Boolean(walletError) || !walletHasEnough} onClick={onPay} className="mt-6 w-full rounded-full bg-[#016EA6] py-3 text-[0.82rem] font-medium text-white transition hover:bg-[#015a8a] active:scale-[0.98] cursor-pointer disabled:opacity-60 flex items-center justify-center gap-2">{isProcessing ? <><FiLoader className="w-4 h-4 animate-spin" /><span>Funding escrow…</span></> : isWalletLoading ? <span>Checking wallet…</span> : walletError ? <span>Wallet unavailable</span> : !walletHasEnough ? <span>Insufficient balance</span> : <span>Fund escrow from wallet</span>}</button>
+      <p className="mt-3 text-center text-[0.68rem] text-[#888]">The agreed project amount is moved from your wallet into this assignment’s escrow. No additional employer fee is charged.</p></aside>
     </main>
   </div>
 );

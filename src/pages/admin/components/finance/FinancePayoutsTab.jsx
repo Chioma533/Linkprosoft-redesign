@@ -3,12 +3,18 @@ import { Users, Search, ChevronDown, Eye, ArrowUpRight, Loader2 } from "lucide-r
 import { toast } from "react-hot-toast";
 import { adminService } from "../../../../api/services/adminService";
 import ApprovePayoutModal from "./ApprovePayoutModal";
+import PayoutSuccessModal from "./PayoutSuccessModal";
 import { formatStatusLabel } from "../../../../utils/status";
+
+const isApprovablePayout = (status) => ["pending", "pending_admin_approval"].includes(
+  String(status || "").toLowerCase(),
+);
 
 const FinancePayoutsTab = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedPayout, setSelectedPayout] = useState(null);
+  const [approvedPayout, setApprovedPayout] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isApproving, setIsApproving] = useState(false);
   const [metrics, setMetrics] = useState(null);
@@ -29,32 +35,47 @@ const FinancePayoutsTab = () => {
 
       if (listRes.status === "fulfilled" && listRes.value?.data) {
         const items = listRes.value.data.items || listRes.value.data.payouts || listRes.value.data;
-        if (Array.isArray(items) && items.length > 0) {
+        if (Array.isArray(items)) {
           const normalized = items.map((p) => {
-            const rawAmount = p.amount || 0;
+            const rawId = p.id ?? p._id ?? p.payoutId;
+            const status = p.status || "Unavailable";
+            const rawAmount = p.amount ?? 0;
             const formattedAmount = typeof rawAmount === "number" ? `₦${rawAmount.toLocaleString()}` : rawAmount;
             return {
-              id: p.id ? (p.id.startsWith("#") ? p.id : `#${p.id}`) : `#PAY-${Math.floor(Math.random() * 10000)}`,
-              rawId: p.id || p._id,
+              id: rawId ? (String(rawId).startsWith("#") ? String(rawId) : `#${rawId}`) : "Unavailable",
+              rawId,
               job: p.job?.title || (typeof p.job === "string" ? p.job : "Job Project"),
-              professional: p.professional?.name || (typeof p.professional === "string" ? p.professional : "Professional"),
+              professional: p.professional?.name
+                || (typeof p.professional === "string" ? p.professional : null)
+                || p.recipient?.name
+                || p.assignedUser?.name
+                || p.user?.name
+                || "Professional",
               amount: formattedAmount,
-              bank: p.bank || p.bankName || "GT Bank",
+              bank: p.bank?.name || p.bank?.bankName || p.bankName || (typeof p.bank === "string" ? p.bank : "Unavailable"),
               // Preserve the backend lifecycle state. Approval does not prove transfer settlement.
-              status: p.status || "Unavailable",
+              status,
+              canApprove: Boolean(rawId) && isApprovablePayout(status),
               date: p.createdAt ? new Date(p.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }).toLowerCase() : "",
             };
           });
           setPayouts(normalized);
         } else {
           setPayouts([]);
+          console.warn("[FinancePayoutsTab] Invalid payout list response:", listRes.value);
+          toast.error("Payout requests could not be loaded because the server returned an invalid response.");
         }
       } else {
         setPayouts([]);
+        if (listRes.status === "rejected") {
+          console.warn("[FinancePayoutsTab] Error fetching payout requests:", listRes.reason);
+          toast.error(listRes.reason?.response?.data?.message || "Failed to load payout requests");
+        }
       }
     } catch (err) {
       console.warn("[FinancePayoutsTab] Error fetching payouts:", err);
       setPayouts([]);
+      toast.error(err?.response?.data?.message || "Failed to load payout requests");
     } finally {
       setIsLoading(false);
     }
@@ -86,19 +107,26 @@ const FinancePayoutsTab = () => {
   ];
 
   const handleOpenApproval = (payoutItem) => {
+    if (!payoutItem.rawId) {
+      toast.error("This payout is missing its backend reference and cannot be approved.");
+      return;
+    }
     setSelectedPayout(payoutItem);
   };
 
   const handleConfirmPayout = async () => {
     if (!selectedPayout) return;
+    if (!selectedPayout.canApprove) {
+      toast.error("Only pending payouts can be approved.");
+      return;
+    }
     setIsApproving(true);
-    const payoutId = selectedPayout.rawId || selectedPayout.id?.replace(/^#/, "");
 
     try {
-      await adminService.approvePayout(payoutId);
+      await adminService.approvePayout(selectedPayout.rawId);
+      setApprovedPayout(selectedPayout);
       setSelectedPayout(null);
       await fetchPayoutsData();
-      toast.success("Payout approval was recorded. Transfer settlement remains pending provider confirmation.");
     } catch (err) {
       console.warn("[FinancePayoutsTab] Backend approve payout:", err);
       toast.error(err?.response?.data?.message || "Failed to approve payout");
@@ -351,6 +379,12 @@ const FinancePayoutsTab = () => {
           isApproving={isApproving}
           onClose={() => setSelectedPayout(null)}
           onConfirm={handleConfirmPayout}
+        />
+      )}
+      {approvedPayout && (
+        <PayoutSuccessModal
+          payout={approvedPayout}
+          onClose={() => setApprovedPayout(null)}
         />
       )}
 

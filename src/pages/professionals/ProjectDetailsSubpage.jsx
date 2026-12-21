@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { FiMapPin, FiBriefcase, FiArrowLeft, FiAlertTriangle, FiSend, FiX } from "react-icons/fi";
 import { useDashboardStore } from "../../store/dashboardStore";
 import { formatCurrency } from "../../utils/formatCurrency";
@@ -12,13 +12,19 @@ import { API_PATHS } from "../../utils/apiPaths";
 import DisputeEvidenceUploader from "../../components/common/DisputeEvidenceUploader";
 import mediaService from "../../api/services/mediaService";
 import disputeService from "../../api/services/disputeService";
+import { walletService } from "../../api/services/walletService";
 
 import { getAssignmentId, isPendingInvitation } from "../../utils/invitationHelpers";
 import { formatStatusLabel } from "../../utils/status";
 
 const ProjectDetailsSubpage = () => {
   const { selectedJob, previousTab, setActiveTab, setSelectedJob, respondToInvitation } = useDashboardStore();
+  const assignmentId = selectedJob ? getAssignmentId(selectedJob) : null;
+  const isInvitedAssignment = selectedJob ? isPendingInvitation(selectedJob) : false;
   const [respondingAction, setRespondingAction] = useState(null);
+  const [assignmentEscrow, setAssignmentEscrow] = useState(null);
+  const [isEscrowLoading, setIsEscrowLoading] = useState(false);
+  const [escrowError, setEscrowError] = useState("");
   const [confirmingDecline, setConfirmingDecline] = useState(false);
   const [activeModal, setActiveModal] = useState(null); // null, 'confirm-submit', 'success-submit', 'confirm-cancel', 'success-cancel'
   const [isDisputeModalOpen, setIsDisputeModalOpen] = useState(false);
@@ -35,6 +41,33 @@ const ProjectDetailsSubpage = () => {
       time: "9:12 AM"
     }
   ]);
+
+  const loadAssignmentEscrow = useCallback(async () => {
+    if (!assignmentId) {
+      setAssignmentEscrow(null);
+      setIsEscrowLoading(false);
+      setEscrowError("");
+      return;
+    }
+
+    setIsEscrowLoading(true);
+    setEscrowError("");
+    try {
+      const escrows = await walletService.getWalletEscrows(100, assignmentId);
+      setAssignmentEscrow(
+        escrows.find((escrow) => String(escrow.assignmentId) === String(assignmentId)) || null,
+      );
+    } catch (error) {
+      setAssignmentEscrow(null);
+      setEscrowError(error?.response?.data?.message || error?.message || "Unable to load assignment escrow.");
+    } finally {
+      setIsEscrowLoading(false);
+    }
+  }, [assignmentId]);
+
+  useEffect(() => {
+    loadAssignmentEscrow();
+  }, [loadAssignmentEscrow]);
 
   if (!selectedJob) {
     return (
@@ -55,9 +88,6 @@ const ProjectDetailsSubpage = () => {
       </div>
     );
   }
-
-  const assignmentId = getAssignmentId(selectedJob);
-  const isInvitedAssignment = isPendingInvitation(selectedJob);
 
   const handleInvitationResponse = async (decision) => {
     if (!assignmentId || respondingAction) return;
@@ -91,6 +121,21 @@ const ProjectDetailsSubpage = () => {
     client: selectedJob.client?.fullName || selectedJob.client?.name || selectedJob.client || selectedJob.employerName || "Direct Client",
     status: selectedJob.status || "In Progress"
   };
+  const escrowAmountMinor = Number(assignmentEscrow?.heldMinor);
+  const escrowAmountLabel = assignmentEscrow && Number.isSafeInteger(escrowAmountMinor)
+    ? formatCurrency(escrowAmountMinor / 100)
+    : isEscrowLoading
+      ? "Loading..."
+      : escrowError
+        ? "Unavailable"
+        : "No active escrow";
+  const escrowStatusLabel = isEscrowLoading
+    ? "Checking..."
+    : escrowError
+      ? "Unavailable"
+      : assignmentEscrow
+        ? assignmentEscrow.status === "held" ? "Held in Escrow" : formatStatusLabel(assignmentEscrow.status)
+        : isInvitedAssignment ? "Awaiting response" : "Awaiting funding";
 
   const handleSendChatMessage = (e) => {
     e.preventDefault();
@@ -305,11 +350,12 @@ const ProjectDetailsSubpage = () => {
         <div className="flex items-center gap-3 relative z-10 w-full md:w-auto">
           <div className="bg-white/10 border border-white/10 p-3 rounded-2xl text-left flex-1 md:flex-initial md:min-w-[120px]">
             <span className="text-[9px] text-sky-200 font-bold block">Escrow amount</span>
-            <span className="text-xs font-extrabold block mt-0.5">Unavailable</span>
+            <span className="text-xs font-extrabold block mt-0.5">{escrowAmountLabel}</span>
+            {escrowError && <button type="button" onClick={loadAssignmentEscrow} className="mt-1 text-[9px] font-semibold underline">Retry</button>}
           </div>
           <div className="bg-white/10 border border-white/10 p-3 rounded-2xl text-left flex-1 md:flex-initial md:min-w-[120px]">
             <span className="text-[9px] text-sky-200 font-bold block">Status</span>
-            <span className="text-xs font-extrabold text-sky-100 block mt-0.5">Check assignment details</span>
+            <span className="text-xs font-extrabold text-sky-100 block mt-0.5">{escrowStatusLabel}</span>
           </div>
         </div>
       </div>

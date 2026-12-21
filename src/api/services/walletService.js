@@ -26,9 +26,18 @@ export const walletService = {
     return response.data?.data ?? response.data;
   },
 
-  getWalletEscrows: async (limit = 20) => {
+  confirmEngagement: async (assignmentId) => {
+    const response = await axiosInstance.post(
+      API_PATHS.FINANCE.CONFIRM_ENGAGEMENT(assignmentId),
+      {},
+      { headers: { "Idempotency-Key": `engagement-confirmation:${assignmentId}` } },
+    );
+    return response.data?.data ?? response.data;
+  },
+
+  getWalletEscrows: async (limit = 20, assignmentId) => {
     const response = await axiosInstance.get(API_PATHS.FINANCE.WALLET_ESCROWS, {
-      params: { limit },
+      params: { limit, ...(assignmentId ? { assignmentId } : {}) },
     });
     const payload = response.data?.data ?? response.data;
     if (!Array.isArray(payload?.escrows)) {

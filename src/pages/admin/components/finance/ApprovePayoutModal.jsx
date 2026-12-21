@@ -3,6 +3,7 @@ import { X, Wallet, AlertTriangle, Loader2 } from "lucide-react";
 
 const ApprovePayoutModal = ({ payout, onClose, onConfirm, isApproving = false }) => {
   if (!payout) return null;
+  const canApprove = payout.canApprove !== false;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs transition-opacity duration-300">
@@ -20,6 +21,7 @@ const ApprovePayoutModal = ({ payout, onClose, onConfirm, isApproving = false })
 
           <button
             onClick={onClose}
+            disabled={isApproving}
             className="p-1.5 text-gray-400 hover:text-gray-700 rounded-full hover:bg-gray-100 transition-colors cursor-pointer border-none"
             title="Close modal"
           >
@@ -64,9 +66,13 @@ const ApprovePayoutModal = ({ payout, onClose, onConfirm, isApproving = false })
         <div className="bg-[#FFF5ED] rounded-2xl p-4 flex items-start gap-3 border-none mb-6">
           <AlertTriangle className="w-5 h-5 text-[#FF7A00] shrink-0 mt-0.5" />
           <div className="text-left space-y-0.5">
-            <h5 className="text-xs font-bold text-[#FF7A00]">Confirm payout approval</h5>
+            <h5 className="text-xs font-bold text-[#FF7A00]">
+              {canApprove ? "Confirm payout approval" : "Payout is not pending"}
+            </h5>
             <p className="text-[11px] font-medium text-[#FF7A00]/90 leading-relaxed">
-              This records an approval request. It does not confirm that a provider transfer has been initiated or settled.
+              {canApprove
+                ? "This records an approval request. It does not confirm that a provider transfer has been initiated or settled."
+                : `Payouts with status "${payout.status}" cannot be approved.`}
             </p>
           </div>
         </div>
@@ -75,11 +81,11 @@ const ApprovePayoutModal = ({ payout, onClose, onConfirm, isApproving = false })
         <div className="space-y-2.5">
           <button
             onClick={onConfirm}
-            disabled={isApproving}
-            className="w-full py-3.5 bg-[#016EA6] hover:bg-[#015582] text-white font-bold text-sm rounded-full shadow-md transition-all cursor-pointer border-none flex items-center justify-center gap-2 disabled:opacity-60"
+            disabled={isApproving || !canApprove}
+            className="w-full py-3.5 bg-[#016EA6] hover:bg-[#015582] text-white font-bold text-sm rounded-full shadow-md transition-all cursor-pointer border-none flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {isApproving && <Loader2 className="w-4 h-4 animate-spin text-white" />}
-            <span>{isApproving ? "Processing Approval..." : "Confirm Approval"}</span>
+            <span>{isApproving ? "Processing Approval..." : canApprove ? "Confirm Approval" : "Unavailable"}</span>
           </button>
           <button
             onClick={onClose}

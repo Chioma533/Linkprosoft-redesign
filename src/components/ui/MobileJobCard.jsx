@@ -55,7 +55,11 @@ const MobileJobCard = ({ job, onViewDetails, onDelete }) => {
 
         {/* Status Badge */}
         <div className="shrink-0">
-          <StatusBadge status={job.status || "Active"} type="job" />
+          <StatusBadge
+            status={job.status || "Active"}
+            type="job"
+            className="whitespace-nowrap"
+          />
         </div>
       </div>
 

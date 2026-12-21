@@ -132,6 +132,7 @@ export const API_PATHS = {
     WALLET_SUMMARY: "/api/finance/wallet",
     WALLET_ESCROWS: "/api/finance/wallet/escrows",
     WALLET_TRANSACTIONS: "/api/finance/wallet/transactions",
+    CONFIRM_ENGAGEMENT: (assignmentId) => `/api/finance/assignments/${encodeURIComponent(assignmentId)}/confirm-engagement`,
     WALLET_DEPOSIT_INITIALIZE: "/api/finance/wallet/deposits/initialize",
     WALLET_DEPOSIT_VERIFY: "/api/finance/wallet/deposits/verify",
   },

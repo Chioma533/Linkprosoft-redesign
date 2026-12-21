@@ -1,12 +1,7 @@
 import React from "react";
 import { Check } from "lucide-react";
-import { toast } from "react-hot-toast";
 
 const PayoutSuccessModal = ({ payout, onClose }) => {
-  const handleDownloadReceipt = () => {
-    toast.success("Downloading payout receipt PDF...");
-  };
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs transition-opacity duration-300">
       <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl relative border-none text-center overflow-hidden transform transition-all animate-in fade-in zoom-in-95 duration-200">
@@ -26,25 +21,18 @@ const PayoutSuccessModal = ({ payout, onClose }) => {
 
         {/* Modal Text */}
         <h3 className="text-xl font-extrabold text-gray-900 tracking-tight mt-2">
-          Payout Successful
+          Approval Submitted
         </h3>
         <p className="text-xs font-semibold text-gray-500 max-w-xs mx-auto leading-relaxed mt-2">
-          {payout?.amount || "₦690,000"} has been sent into the bank provided by {payout?.professional || "Samuel"}
+          Approval for {payout?.amount || "this payout"} to {payout?.professional || "the assigned professional"} was recorded. Transfer settlement is pending provider confirmation.
         </p>
 
-        {/* Action Buttons */}
-        <div className="space-y-2.5 mt-7">
+        <div className="mt-7">
           <button
             onClick={onClose}
             className="w-full py-3.5 bg-[#016EA6] hover:bg-[#015582] text-white font-bold text-sm rounded-full shadow-md transition-all cursor-pointer border-none"
           >
             Okay
-          </button>
-          <button
-            onClick={handleDownloadReceipt}
-            className="w-full py-3.5 bg-gray-50 hover:bg-gray-100 text-gray-700 font-bold text-sm rounded-full transition-all cursor-pointer border-none"
-          >
-            Download Receipt
           </button>
         </div>
       </div>

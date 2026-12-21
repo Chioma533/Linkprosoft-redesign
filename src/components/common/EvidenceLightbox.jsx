@@ -101,7 +101,7 @@ const EvidenceLightbox = ({
         status,
         notes: moderationNotes.trim() || undefined,
       });
-      toast.success(`Evidence marked as ${status}`);
+      toast.success(`Evidence marked as ${formatStatusLabel(status)}`);
       setShowModNotes(false);
       setModerationNotes("");
       onEvidenceUpdated?.();

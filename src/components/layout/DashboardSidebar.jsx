@@ -103,11 +103,6 @@ const DashboardSidebar = ({ activeTab, onTabChange, isOpen, onClose }) => {
           { id: "wallet", name: "Wallet", icon: WalletIcon },
           { id: "settings", name: "Settings", icon: Settings },
         ];
-  const activeDesktopIndex = desktopMenuItems.findIndex(
-    (item) => item.id === activeTab
-  );
-  const desktopIndicatorOffset = 24 + Math.max(activeDesktopIndex, 0) * 54;
-
   const handleItemClick = (item) => {
     if (item.id === "help-support") {
       onTabChange("settings");
@@ -163,7 +158,7 @@ const DashboardSidebar = ({ activeTab, onTabChange, isOpen, onClose }) => {
 
   return (
     <div
-      className={`dashboard-sidebar bg-[#f9f9f9] border-r border-[#E6F1F6] flex flex-col h-screen transition-all duration-300 ease-in-out z-50
+      className={`dashboard-sidebar overflow-x-hidden bg-[#f9f9f9] border-r border-[#E6F1F6] md:bg-[#F8FAFC] md:border-none flex flex-col h-screen transition-all duration-300 ease-in-out z-50
         fixed inset-y-0 left-0 w-64
         md:sticky md:top-0 md:translate-x-0
         ${
@@ -174,18 +169,18 @@ const DashboardSidebar = ({ activeTab, onTabChange, isOpen, onClose }) => {
       `}
     >
       <div
-        className={`py-6 flex items-center transition-all duration-300 ${
-          isOpen ? "px-6 justify-between" : "px-3 justify-center"
+        className={`py-6 md:py-7 flex items-center transition-all duration-300 ${
+          isOpen ? "px-6 justify-between md:justify-start" : "px-3 justify-center"
         }`}
       >
         <Link
           to={role === "employer" ? "/home" : "/professional/home"}
-          className="flex items-center gap-3"
+          className={`flex items-center ${isOpen ? "gap-3" : "gap-0"}`}
           aria-label="Go to home"
         >
           <img
             src={Logo}
-            className="w-10 h-10 rounded-full object-contain shrink-0"
+            className="w-10 h-10 rounded-full md:rounded-none object-contain shrink-0"
             alt="Linkprosoft"
           />
           <span
@@ -210,22 +205,13 @@ const DashboardSidebar = ({ activeTab, onTabChange, isOpen, onClose }) => {
       </div>
 
       <nav
-        className={`relative hidden md:flex md:flex-col flex-1 py-6 space-y-1.5 overflow-y-auto transition-all duration-300 ${
+        className={`relative hidden md:flex md:flex-col flex-1 py-4 px-5 space-y-2 overflow-x-hidden overflow-y-auto transition-all duration-300 ${
           role === "professional" && activeTab === "project-details"
             ? "professional-project-sidebar-nav"
             : ""
-        } ${isOpen ? "px-4" : "px-2"}`}
+        } ${isOpen ? "px-5" : "px-2"}`}
         aria-label="Main navigation"
       >
-        {activeDesktopIndex >= 0 && (
-          <div
-            className="absolute left-1 right-1 rounded-xl bg-[#016EA6] shadow-md shadow-[#016EA6]/10 transition-all duration-500 ease-out z-0"
-            style={{
-              top: `${desktopIndicatorOffset}px`,
-              height: "48px",
-            }}
-          />
-        )}
         {desktopMenuItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
@@ -234,30 +220,39 @@ const DashboardSidebar = ({ activeTab, onTabChange, isOpen, onClose }) => {
               key={item.id}
               type="button"
               onClick={() => onTabChange(item.id)}
-              className={`relative z-10 w-full flex items-center justify-start rounded-xl text-sm font-medium transition-all duration-300 group cursor-pointer
-            py-3.5 gap-3 ${isOpen ? "px-4" : "px-3.5"}
-            ${isActive ? "text-white" : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"}`}
+              className={`relative z-10 flex items-center rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer select-none group ${
+                isOpen
+                  ? "w-full gap-3 px-4 py-3"
+                  : "mx-auto h-10 w-10 justify-center p-0"
+              } ${
+                isActive
+                  ? "bg-[#016EA6] text-white shadow-xs"
+                  : "text-gray-500 hover:bg-gray-100/70 hover:text-gray-900"
+              }`}
               title={!isOpen ? item.name : undefined}
             >
               <Icon
-                className={`w-5 h-5 shrink-0 transition-transform duration-200 ${
+                className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
                   isActive ? "scale-110" : "group-hover:scale-110"
                 }`}
               />
               <span
-                className={`transition-all duration-300 whitespace-nowrap overflow-hidden ${
-                  isOpen ? "opacity-100 max-w-50" : "opacity-0 max-w-0 pointer-events-none"
+                className={`whitespace-nowrap overflow-hidden transition-all duration-200 ${
+                  isOpen ? "max-w-50 opacity-100" : "max-w-0 opacity-0"
                 }`}
               >
                 {item.name}
               </span>
+              {isOpen && isActive && (
+                <span className="ml-auto h-5 w-1 shrink-0 rounded-full bg-white" />
+              )}
             </button>
           );
         })}
       </nav>
 
       <nav
-        className={`relative flex flex-col md:hidden flex-1 py-6 space-y-1.5 overflow-y-auto transition-all duration-300 ${
+        className={`relative flex flex-col md:hidden flex-1 py-6 space-y-1.5 overflow-x-hidden overflow-y-auto transition-all duration-300 ${
           isOpen ? "px-4" : "px-2"
         }`}
         aria-label="Account navigation"
@@ -412,7 +407,11 @@ const DashboardSidebar = ({ activeTab, onTabChange, isOpen, onClose }) => {
             onTabChange("premium");
             onClose?.();
           }}
-          className="bg-[#016EA6] hover:bg-[#061EA6] text-white rounded-xl text-xs font-semibold uppercase tracking-wider flex items-center justify-start gap-2 shadow-sm transition-all duration-300 hover:shadow-md active:scale-[0.98] cursor-pointer w-full px-4 py-3"
+          className={`bg-[#016EA6] hover:bg-[#061EA6] text-white rounded-xl text-xs font-semibold uppercase tracking-wider flex items-center shadow-sm transition-all duration-300 hover:shadow-md active:scale-[0.98] cursor-pointer ${
+            isOpen
+              ? "w-full justify-start gap-2 px-4 py-3"
+              : "mx-auto h-10 w-10 justify-center p-0"
+          }`}
           title={!isOpen ? "Linkprosoft Premium" : undefined}
         >
           <CheckSquare className="w-4 h-4 shrink-0" />

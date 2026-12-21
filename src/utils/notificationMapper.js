@@ -721,17 +721,19 @@ export const upsertNotificationList = (
   };
 };
 
+const toOptInBoolean = (value) => value === true || value === 1;
+
 export const normalizeNotificationPreferences = (raw) => {
   const source = raw && typeof raw === "object" ? raw : {};
   const channels = source.channels && typeof source.channels === "object" ? source.channels : {};
   return {
     pushEnabled: Boolean(source.pushEnabled ?? source.push_enabled ?? false),
-    emailEnabled: Boolean(source.emailEnabled ?? source.email_enabled ?? false),
+    emailEnabled: toOptInBoolean(source.emailEnabled ?? source.email_enabled),
     inAppEnabled: Boolean(source.inAppEnabled ?? source.in_app_enabled ?? true),
     channels: {
       inApp: Boolean(channels.inApp ?? channels.in_app ?? true),
       push: Boolean(channels.push ?? false),
-      email: Boolean(channels.email ?? false),
+      email: toOptInBoolean(channels.email),
     },
   };
 };

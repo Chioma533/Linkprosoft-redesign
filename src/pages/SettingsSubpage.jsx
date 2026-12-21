@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "react-hot-toast";
 import { notificationService } from "../api/services/notificationService";
 import mediaService from "../api/services/mediaService";
@@ -178,12 +178,9 @@ const SettingsSubpage = () => {
   const { setActiveTab } = useDashboardStore();
   const navigate = useNavigate();
   const userId = user?.id || user?.userId;
-  const [pushEnabled, setPushEnabled] = useState(
-    Boolean(user?.pushNotifications ?? user?.push_notifications ?? false)
-  );
-  const [emailEnabled, setEmailEnabled] = useState(
-    Boolean(user?.emailNotifications ?? user?.email_notifications ?? false)
-  );
+  const activeUserIdRef = useRef(userId);
+  const [pushEnabled, setPushEnabled] = useState(false);
+  const [emailEnabled, setEmailEnabled] = useState(false);
   const [channels, setChannels] = useState({
     inApp: true,
     push: false,
@@ -199,11 +196,17 @@ const SettingsSubpage = () => {
   const name = user?.fullName || user?.full_name || user?.name || "Your account";
   const avatar = user?.avatar || user?.avatarUrl || user?.avatar_url;
 
+  useEffect(() => {
+    activeUserIdRef.current = userId;
+  }, [userId]);
+
   const loadPreferences = useCallback(async () => {
+    const requestedUserId = activeUserIdRef.current;
     setPrefsLoading(true);
     setPrefsError(null);
     try {
       const remote = await notificationService.getPreferences();
+      if (activeUserIdRef.current !== requestedUserId) return;
       setPushEnabled(Boolean(remote.pushEnabled));
       setEmailEnabled(Boolean(remote.emailEnabled));
       setChannels({
@@ -212,20 +215,28 @@ const SettingsSubpage = () => {
         email: Boolean(remote.channels?.email ?? false),
       });
     } catch (err) {
+      if (activeUserIdRef.current !== requestedUserId) return;
       setPrefsError(
         err?.response?.data?.message ||
           "Could not load notification preferences from the server."
       );
     } finally {
-      setPrefsLoading(false);
+      if (activeUserIdRef.current === requestedUserId) {
+        setPrefsLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
+    setPushEnabled(false);
+    setEmailEnabled(false);
+    setChannels({ inApp: true, push: false, email: false });
+    setPrefsError(null);
     loadPreferences();
   }, [loadPreferences, userId]);
 
   const handleToggleNotification = async (channel, nextValue) => {
+    const requestedUserId = activeUserIdRef.current;
     const prevPrefs = { pushEnabled, emailEnabled };
     const nextPrefs = {
       pushEnabled: channel === "push" ? nextValue : pushEnabled,
@@ -238,6 +249,7 @@ const SettingsSubpage = () => {
 
     try {
       const saved = await notificationService.updatePreferences(nextPrefs);
+      if (activeUserIdRef.current !== requestedUserId) return;
       setPushEnabled(Boolean(saved.pushEnabled));
       setEmailEnabled(Boolean(saved.emailEnabled));
       setChannels({
@@ -248,6 +260,7 @@ const SettingsSubpage = () => {
       setPrefsError(null);
       toast.success("Notification preference saved to your account.");
     } catch (err) {
+      if (activeUserIdRef.current !== requestedUserId) return;
       setPushEnabled(prevPrefs.pushEnabled);
       setEmailEnabled(prevPrefs.emailEnabled);
       toast.error(
@@ -255,7 +268,9 @@ const SettingsSubpage = () => {
           "Failed to save notification preferences to the server."
       );
     } finally {
-      setIsSavingPrefs(false);
+      if (activeUserIdRef.current === requestedUserId) {
+        setIsSavingPrefs(false);
+      }
     }
   };
 
@@ -382,11 +397,11 @@ const SettingsSubpage = () => {
         />
         <NotificationSwitch
           icon={Mail}
-          label="Email notification preference"
+          label="Email notifications"
           description={
             channels.email
-              ? "Receive email alerts for important account activity."
-              : "Only in-app notifications are currently delivered. Your choice is saved on your account for future email delivery."
+              ? "Opt in to receive emails for selected events (proposals received, application accepted, project invitations). Past notifications are not sent, and turning this off stops pending emails."
+              : "Email delivery is not currently active on this server. Your opt-in preference is saved on your account for when it is enabled."
           }
           channelActive={channels.email}
           iconClass="bg-[#EAF5FF] text-[#2980C8]"

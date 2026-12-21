@@ -1,7 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import {
-  Briefcase,
   Calendar,
   Bell,
   CheckSquare,
@@ -180,7 +179,7 @@ const DashboardSidebar = ({ activeTab, onTabChange, isOpen, onClose }) => {
       </nav>
 
       <nav
-        className={`relative flex md:hidden flex-1 py-6 space-y-1.5 overflow-y-auto transition-all duration-300 ${
+        className={`relative flex flex-col md:hidden flex-1 py-6 space-y-1.5 overflow-y-auto transition-all duration-300 ${
           isOpen ? "px-4" : "px-2"
         }`}
         aria-label="Account navigation"

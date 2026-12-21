@@ -1,5 +1,6 @@
 import { Download, FileText, Loader2 } from "lucide-react";
 import DocumentPreview from "../../../../components/common/DocumentPreview";
+import { formatStatusLabel } from "../../../../utils/status";
 
 const evidenceTypeLabel = (type) =>
   type === "assignment_ref"
@@ -67,7 +68,7 @@ const DisputeEvidenceGallery = ({
               </span>
               {item.moderation_status && item.moderation_status !== "pending" && (
                 <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-full shadow-xs bg-emerald-600 text-white">
-                  {item.moderation_status}
+                  {formatStatusLabel(item.moderation_status)}
                 </span>
               )}
             </div>

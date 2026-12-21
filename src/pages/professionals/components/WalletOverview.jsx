@@ -11,6 +11,7 @@ import StatsCard from "../../../components/ui/StatsCard";
 import MoneyBag02Icon from "../../../components/icons/MoneyBag02Icon";
 import { greeting } from "../../../utils/greeting";
 import { formatCurrency } from "../../../utils/walletFormatting";
+import { formatStatusLabel } from "../../../utils/status";
 
 const WalletOverview = ({
   userName,
@@ -263,7 +264,7 @@ const WalletOverview = ({
                         <td className="px-4 py-4 text-sm text-gray-500">{item.professional}</td>
                         <td className="px-4 py-4 text-sm font-bold text-gray-800">{formatCurrency(item.amount)}</td>
                         <td className="px-4 py-4">
-                          <span className="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold bg-orange-50 text-orange-600">{item.status}</span>
+                          <span className="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold bg-orange-50 text-orange-600">{formatStatusLabel(item.status)}</span>
                         </td>
                       </tr>
                     ))}
@@ -293,7 +294,7 @@ const WalletOverview = ({
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-bold text-[#016EA6]">{formatCurrency(transaction.amount, true)}</p>
-                    <p className={`text-sm font-semibold mt-1 ${transaction.status === "Credit" ? "text-emerald-600" : "text-orange-600"}`}>{transaction.status}</p>
+                    <p className={`text-sm font-semibold mt-1 ${transaction.status === "Credit" ? "text-emerald-600" : "text-orange-600"}`}>{formatStatusLabel(transaction.status)}</p>
                   </div>
                 </div>
               ))}

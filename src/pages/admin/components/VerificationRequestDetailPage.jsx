@@ -17,6 +17,7 @@ import {
 import { toast } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import VerificationSuccessModal from "./VerificationSuccessModal";
+import { formatStatusLabel } from "../../../utils/status";
 
 const VerificationRequestDetailPage = ({ request, onApprove, onReject }) => {
   const navigate = useNavigate();
@@ -105,7 +106,7 @@ const VerificationRequestDetailPage = ({ request, onApprove, onReject }) => {
                   : "bg-amber-50 text-amber-600"
             }`}
           >
-            {request.status}
+            {formatStatusLabel(request.status)}
           </span>
         </div>
       </div>

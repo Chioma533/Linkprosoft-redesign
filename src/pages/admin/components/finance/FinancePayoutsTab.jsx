@@ -3,6 +3,7 @@ import { Users, Search, ChevronDown, Eye, ArrowUpRight, Loader2 } from "lucide-r
 import { toast } from "react-hot-toast";
 import { adminService } from "../../../../api/services/adminService";
 import ApprovePayoutModal from "./ApprovePayoutModal";
+import { formatStatusLabel } from "../../../../utils/status";
 
 const FinancePayoutsTab = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -256,7 +257,7 @@ const FinancePayoutsTab = () => {
                     </td>
                     <td className="py-3.5 px-3">
                       <span className="inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700">
-                        {item.status}
+                        {formatStatusLabel(item.status)}
                       </span>
                     </td>
                     <td className="py-3.5 px-3 text-xs font-semibold text-gray-600">
@@ -311,7 +312,7 @@ const FinancePayoutsTab = () => {
                 <div className="flex items-center justify-between pt-1">
                   <span className="font-extrabold text-gray-900 text-sm">{item.amount}</span>
                   <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                    {item.status}
+                    {formatStatusLabel(item.status)}
                   </span>
                 </div>
               </div>

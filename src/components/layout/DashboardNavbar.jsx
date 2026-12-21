@@ -30,8 +30,9 @@ import {
 } from "../../utils/dashboardNavbar.js";
 import { searchDashboard } from "../../utils/dashboardNavbarSearch.js";
 import { navigateToNotification } from "../../utils/notificationNavigation.js";
+import { formatStatusLabel } from "../../utils/status.js";
 
-const DashboardNavbar = ({ title, isOpen, onMenuClick }) => {
+const DashboardNavbar = ({ title, isOpen, onMenuClick, onBack }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuthStore();
@@ -203,7 +204,17 @@ const DashboardNavbar = ({ title, isOpen, onMenuClick }) => {
     <header className="dashboard-navbar h-20 bg-[#f9f9f9] border-b-2 border-[#E6F1F6] md:border-b md:border-gray-100 flex items-center justify-between px-4 sm:px-8 sticky top-0 z-40">
       {/* Title / Left controls */}
       <div className="flex items-center gap-2 sm:gap-4">
-        {title === "settings" ? (
+        {onBack ? (
+          <button
+            type="button"
+            onClick={onBack}
+            className="p-2 text-gray-500 hover:text-gray-900 bg-sky-50 hover:bg-sky-100 rounded-xl transition-all cursor-pointer flex items-center justify-center shrink-0"
+            title="Back"
+            aria-label="Back"
+          >
+            <FiChevronLeft className="w-5 h-5 text-gray-600" />
+          </button>
+        ) : title === "settings" ? (
           <button
             type="button"
             onClick={() => setActiveTab(previousTab && previousTab !== "settings" ? previousTab : "overview")}
@@ -358,7 +369,7 @@ const DashboardNavbar = ({ title, isOpen, onMenuClick }) => {
                           </div>
                           <div className="text-right shrink-0">
                             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600">
-                              {job.status || "Active"}
+                              {formatStatusLabel(job.status || "Active")}
                             </span>
                           </div>
                         </button>
@@ -650,7 +661,7 @@ const DashboardNavbar = ({ title, isOpen, onMenuClick }) => {
                               <p className="text-[10px] text-gray-400">{job.category?.name || job.category || "General"}</p>
                             </div>
                             <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">
-                              {job.status || "Active"}
+                              {formatStatusLabel(job.status || "Active")}
                             </span>
                           </button>
                         ))}

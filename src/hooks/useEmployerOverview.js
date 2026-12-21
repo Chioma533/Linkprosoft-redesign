@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { jobService } from "../api/services/jobService";
+import { formatStatusLabel } from "../utils/status";
 
 const formatJob = (item) => ({
   id: String(item.id || item._id || "ORD-000"),
@@ -56,7 +57,7 @@ export const useEmployerOverview = () => {
       return matchesSearch && matchesStatus;
     });
   }, [employerJobs, jobSearch, statusFilter]);
-  const jobFormatter = (jobs) => jobs.map((job) => ({ "Order ID": job.id, "Job Title": job.title, Professional: job.professional, Status: job.status, Action: job.actionText || "View Details", Budget: job.budget ? `\u20a6${job.budget.toLocaleString()}` : "\u2014" }));
+  const jobFormatter = (jobs) => jobs.map((job) => ({ "Order ID": job.id, "Job Title": job.title, Professional: job.professional, Status: formatStatusLabel(job.status), Action: job.actionText || "View Details", Budget: job.budget ? `\u20a6${job.budget.toLocaleString()}` : "\u2014" }));
 
   // Job budgets and textual job states are not an authoritative escrow balance.
   return { employerJobs, isLoadingJobs, activeJobs, awaitingAction, completedJobs, scheduleJobs, escrowTotal: null, filteredActiveJobs, jobSearch, setJobSearch, statusFilter, setStatusFilter, showFilterMenu, setShowFilterMenu, scheduleFilter, setScheduleFilter, fetchLiveJobs, jobFormatter };

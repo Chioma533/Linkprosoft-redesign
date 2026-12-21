@@ -10,6 +10,7 @@ import {
 import StatsCard from "../../../components/ui/StatsCard";
 import VerificationBadge from "../../../components/common/VerificationBadge";
 import { formatEmployerJobCurrency, getEmployerJobStatusStyle } from "../../../utils/employerJobFormatting";
+import { formatStatusLabel } from "../../../utils/status";
 
 const EmployerJobsDesktopPanel = ({
   greeting,
@@ -83,7 +84,7 @@ const EmployerJobsDesktopPanel = ({
             <div className="flex flex-col sm:flex-row gap-5 items-start sm:items-center w-full md:w-auto">
               <div className="w-20 h-20 bg-gradient-to-tr from-rose-500 to-rose-600 rounded-2xl shrink-0 flex items-center justify-center text-white text-xl font-bold shadow-inner">{job.title ? job.title.charAt(0).toUpperCase() : "J"}</div>
               <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2"><h3 className="font-bold text-gray-900 text-sm">{job.title}</h3><span className={`px-2.5 py-0.5 rounded-md font-bold text-[9px] uppercase tracking-wider ${getEmployerJobStatusStyle(job.status)}`}>{job.status}</span></div>
+                <div className="flex flex-wrap items-center gap-2"><h3 className="font-bold text-gray-900 text-sm">{job.title}</h3><span className={`px-2.5 py-0.5 rounded-md font-bold text-[9px] uppercase tracking-wider ${getEmployerJobStatusStyle(job.status)}`}>{formatStatusLabel(job.status)}</span></div>
                 <p className="text-[10px] text-gray-400 font-bold">ID: {job.id} • <span className="text-gray-500">{job.category}</span></p>
                 <p className="text-[11px] text-gray-500 font-semibold">📍 {job.location} • <span className="text-gray-900 font-extrabold">{formatEmployerJobCurrency(job.budget)}</span></p>
                 <div className="flex items-center gap-1.5 mt-2 bg-slate-50 px-2 py-1 rounded-lg w-max"><div className="w-4 h-4 bg-sky-100 rounded-full flex items-center justify-center text-[#016EA6] font-bold text-[8px]">{job.professional ? job.professional.substring(0, 2).toUpperCase() : "JD"}</div><span className="text-[10px] text-gray-500 font-bold">{job.professional}</span></div>

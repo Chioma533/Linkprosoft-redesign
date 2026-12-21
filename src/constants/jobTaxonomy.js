@@ -92,7 +92,13 @@ export const getSkillsForCategory = (category, catalog = []) => {
     });
 
     if (matched.length > 0) {
-      return matched;
+      const matchedNames = new Set(
+        matched.map((skill) => (skill.name || skill.title || "").toLowerCase()),
+      );
+      const missingDefaults = (DEFAULT_SKILLS_BY_CATEGORY[category] || []).filter(
+        (skill) => !matchedNames.has(skill.name.toLowerCase()),
+      );
+      return [...matched, ...missingDefaults];
     }
   }
 

@@ -1,5 +1,6 @@
 import React from "react";
 import { X, User, Activity, Clock } from "lucide-react";
+import { formatStatusLabel } from "../../../../utils/status";
 
 const AllActivitiesModal = ({ isOpen, onClose, onNavigate }) => {
   if (!isOpen) return null;
@@ -68,7 +69,7 @@ const AllActivitiesModal = ({ isOpen, onClose, onNavigate }) => {
               </div>
 
               <span className="shrink-0 text-[10px] font-bold px-2.5 py-1 rounded-full bg-gray-100 text-gray-700">
-                {item.status}
+                {formatStatusLabel(item.status)}
               </span>
             </div>
           ))}

@@ -1,4 +1,5 @@
 import React from "react";
+import { formatStatusLabel } from "../../../utils/status";
 import { 
   X, 
   Mail, 
@@ -60,7 +61,7 @@ const UserDetailModal = ({ user, onClose, onToggleStatus }) => {
               <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                 user.status === "active" ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"
               }`}>
-                {user.status}
+                {formatStatusLabel(user.status)}
               </span>
             </div>
           </div>

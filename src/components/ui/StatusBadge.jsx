@@ -1,5 +1,5 @@
 import React from 'react'
-import {getStatusStyle} from '../../utils/status';
+import { formatStatusLabel, getStatusStyle } from "../../utils/status";
 
 const StatusBadge = ({
     status,
@@ -14,7 +14,7 @@ const StatusBadge = ({
         status,
       )} ${className}`}
     >
-      {status}
+      {formatStatusLabel(status)}
     </span>
   );
 }

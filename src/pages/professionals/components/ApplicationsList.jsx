@@ -6,6 +6,7 @@ import { categoryOptions, statusOptions } from "../../../constants/filterOptions
 import Pagination from "../../../components/common/Pagination";
 import EmptyState from "../../../components/ui/EmptyState";
 import { formatCurrency } from "../../../utils/formatCurrency";
+import { formatStatusLabel } from "../../../utils/status";
 
 const ApplicationsList = ({
   applications,
@@ -41,7 +42,7 @@ const ApplicationsList = ({
             <table className="w-full text-left text-xs border-collapse">
               <thead><tr className="border-b border-gray-50 text-gray-400 font-semibold"><th className="pb-3 font-semibold">Job Title</th><th className="pb-3 font-semibold">Client</th><th className="pb-3 font-semibold">Category</th><th className="pb-3 font-semibold">Proposed Bid</th><th className="pb-3 font-semibold">Applied On</th><th className="pb-3 font-semibold">Status</th><th className="pb-3 font-semibold text-right">Actions</th></tr></thead>
               <tbody className="divide-y divide-gray-50">{currentItems.map((app) => <tr key={app.id} className="hover:bg-gray-50/30 transition-colors">
-                <td className="py-4 font-bold text-gray-800">{app.title}</td><td className="py-4 font-semibold text-gray-800">{app.client}</td><td className="py-4 font-medium text-gray-400">{app.category}</td><td className="py-4 font-bold text-gray-800">{app.budget ? formatCurrency(app.budget) : "—"}</td><td className="py-4 font-semibold text-gray-500">{app.appliedOn}</td><td className="py-4"><span className={`px-2.5 py-1 rounded-lg font-bold text-[10px] ${getStatusStyle(app.status)}`}>{app.status}</span></td>
+                <td className="py-4 font-bold text-gray-800">{app.title}</td><td className="py-4 font-semibold text-gray-800">{app.client}</td><td className="py-4 font-medium text-gray-400">{app.category}</td><td className="py-4 font-bold text-gray-800">{app.budget ? formatCurrency(app.budget) : "—"}</td><td className="py-4 font-semibold text-gray-500">{app.appliedOn}</td><td className="py-4"><span className={`px-2.5 py-1 rounded-lg font-bold text-[10px] ${getStatusStyle(app.status)}`}>{formatStatusLabel(app.status)}</span></td>
                 <td className="py-4 text-right"><button onClick={() => onView(app)} className="text-[#016EA6] hover:text-[#061EA6] font-bold transition-colors inline-flex items-center gap-1 cursor-pointer"><span>View</span><FiChevronRight className="w-3.5 h-3.5" /></button></td>
               </tr>)}</tbody>
             </table>

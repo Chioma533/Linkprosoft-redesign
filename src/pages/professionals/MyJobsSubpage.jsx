@@ -25,6 +25,7 @@ import FilterSelect from "../../components/filters/FilterSelect";
 import { categoryOptions, statusOptions } from "../../constants/filterOptions";
 import MoneyBag02Icon from "../../components/icons/MoneyBag02Icon";
 import { getAssignmentId, partitionProfessionalJobs } from "../../utils/invitationHelpers";
+import { formatStatusLabel } from "../../utils/status";
 
 const MyJobsSubpage = () => {
   const {
@@ -351,7 +352,7 @@ const MyJobsSubpage = () => {
                           <span
                             className={`px-2.5 py-1 rounded-lg font-bold text-[10px] ${getStatusStyle(job.status)}`}
                           >
-                            {job.status}
+                            {formatStatusLabel(job.status)}
                           </span>
                         </td>
                         <td className="py-4 text-right">

@@ -4,6 +4,7 @@ import { FiCheckCircle, FiClock, FiMail, FiStar } from "react-icons/fi";
 import { useDashboardStore } from "../../store/dashboardStore";
 import { useMessagingStore } from "../../store/messagingStore";
 import { navigateToNotification } from "../../utils/notificationNavigation";
+import { formatStatusLabel } from "../../utils/status";
 import WelcomeHeader from "../../components/common/WelcomeHeader";
 import DashboardStats from "../../components/common/DashboardStats";
 import MoneyBag02Icon from "../../components/icons/MoneyBag02Icon";
@@ -107,8 +108,8 @@ const OverviewSubpage = () => {
     "Job Title": job.title || job.jobTitle || "Untitled Job",
     Category: job.skill?.name || job.category?.name || job.category || job.skill?.category || "General",
     Client: job.client?.fullName || job.client?.name || job.client || job.employerName || "Direct Client",
-    Status: job.status || "Active",
-    Payment: job.paymentStatus || job.payment_status || "Pending",
+    Status: formatStatusLabel(job.status || "Active"),
+    Payment: formatStatusLabel(job.paymentStatus || job.payment_status || "Pending"),
   }));
   const handleExport = (type) => exportData({
     type, data: activeJobs, formatter: formatJobsForExport, filename: "active-jobs",

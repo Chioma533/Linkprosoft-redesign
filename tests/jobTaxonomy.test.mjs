@@ -27,6 +27,16 @@ test("returns category-specific skills for standard categories", () => {
   assert.equal(techNames.includes("Plumbing"), false);
 });
 
+test("adds default category skills missing from a partial backend catalog", () => {
+  const skills = getSkillsForCategory("Home Services", [
+    { id: "backend-electrical", name: "Electrical & Wiring", category: "Home Services" },
+  ]);
+  const skillNames = skills.map((skill) => skill.name);
+
+  assert.equal(skillNames.includes("Plumbing"), true);
+  assert.equal(skillNames.filter((name) => name === "Electrical & Wiring").length, 1);
+});
+
 test("returns fallback options for 'Other' category", () => {
   const otherSkills = getSkillsForCategory("Other");
   assert.equal(otherSkills.length > 0, true);

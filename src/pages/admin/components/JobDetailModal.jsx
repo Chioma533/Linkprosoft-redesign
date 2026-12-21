@@ -10,6 +10,7 @@ import {
   FileText,
   AlertCircle
 } from "lucide-react";
+import { formatStatusLabel } from "../../../utils/status";
 
 const JobDetailModal = ({ job, onClose }) => {
   return (
@@ -53,7 +54,7 @@ const JobDetailModal = ({ job, onClose }) => {
                 job.status === "disputed" ? "bg-rose-50 text-rose-600" :
                 job.status === "in_progress" ? "bg-blue-50 text-blue-600" : "bg-gray-100 text-gray-500"
               }`}>
-                {job.status.replace("_", " ")}
+                {formatStatusLabel(job.status)}
               </span>
             </div>
           </div>
@@ -126,7 +127,7 @@ const JobDetailModal = ({ job, onClose }) => {
                     {milestone.status === "completed" && <CheckCircle className="w-3.5 h-3.5" />}
                     {milestone.status === "disputed" && <AlertCircle className="w-3.5 h-3.5" />}
                     {milestone.status === "pending" && <Clock className="w-3.5 h-3.5" />}
-                    {milestone.status}
+                    {formatStatusLabel(milestone.status)}
                   </span>
                 </div>
               ))}

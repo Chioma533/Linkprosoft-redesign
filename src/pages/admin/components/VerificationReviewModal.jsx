@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import VerificationSuccessModal from "./VerificationSuccessModal";
+import { formatStatusLabel } from "../../../utils/status";
 
 const VerificationReviewModal = ({ request, onClose, onApprove, onReject }) => {
   const [rejectionText, setRejectionText] = useState("");
@@ -98,7 +99,7 @@ const VerificationReviewModal = ({ request, onClose, onApprove, onReject }) => {
                       : "bg-amber-50 text-amber-600"
                 }`}
               >
-                {request.status}
+                {formatStatusLabel(request.status)}
               </span>
             </div>
 

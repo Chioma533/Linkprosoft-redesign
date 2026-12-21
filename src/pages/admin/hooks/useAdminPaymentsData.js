@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "react-hot-toast";
 import { adminService } from "../../../api/services/adminService";
+import { formatStatusLabel } from "../../../utils/status";
 
 const getItems = (response, keys) => {
   const data = response?.data;
@@ -102,7 +103,7 @@ export const useAdminPaymentsData = (activeTab) => {
         item.job?.title || (typeof item.job === "string" ? item.job : ""),
         item.type || "",
         item.amount ?? "",
-        item.status || "",
+        formatStatusLabel(item.status || ""),
         item.createdAt ? new Date(item.createdAt).toISOString() : "",
       ].map((value) => `"${String(value).replace(/"/g, '""')}"`).join(","));
       const blob = new Blob([[headers.join(","), ...csvRows].join("\n")], { type: "text/csv;charset=utf-8;" });

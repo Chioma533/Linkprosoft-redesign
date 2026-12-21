@@ -14,6 +14,7 @@ import mediaService from "../../api/services/mediaService";
 import disputeService from "../../api/services/disputeService";
 
 import { getAssignmentId, isPendingInvitation } from "../../utils/invitationHelpers";
+import { formatStatusLabel } from "../../utils/status";
 
 const ProjectDetailsSubpage = () => {
   const { selectedJob, previousTab, setActiveTab, setSelectedJob, respondToInvitation } = useDashboardStore();
@@ -193,7 +194,7 @@ const ProjectDetailsSubpage = () => {
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-xl font-bold text-gray-900 leading-tight">{job.title}</h2>
               <span className="px-2.5 py-0.5 bg-orange-50 text-orange-500 rounded-full font-bold text-[10px] uppercase">
-                {job.status === "Active" ? "In Progress" : job.status}
+                {formatStatusLabel(job.status === "Active" ? "In Progress" : job.status)}
               </span>
             </div>
             <div className="text-xs text-gray-400 font-semibold">

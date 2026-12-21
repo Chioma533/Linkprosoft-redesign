@@ -4,6 +4,7 @@ import useDisputeDetails from "../../../hooks/useDisputeDetails";
 import DisputeEvidenceGallery from "./disputes/DisputeEvidenceGallery";
 import DisputeSidePanel from "./disputes/DisputeSidePanel";
 import DisputeResolutionModal from "./disputes/DisputeResolutionModal";
+import { formatStatusLabel } from "../../../utils/status";
 
 const AdminDisputeDetails = ({ dispute, onBack, onResolve }) => {
   const [activeModal, setActiveModal] = useState(null);
@@ -34,7 +35,7 @@ const AdminDisputeDetails = ({ dispute, onBack, onResolve }) => {
             {dispute.id || "Dispute"}
           </h1>
           <span className="bg-gray-100 text-gray-700 font-bold text-xs px-3 py-1 rounded-full">
-            {dispute.statusText || dispute.status || "Unknown"}
+            {formatStatusLabel(dispute.statusText || dispute.status || "Unknown")}
           </span>
         </div>
       </div>
@@ -47,7 +48,7 @@ const AdminDisputeDetails = ({ dispute, onBack, onResolve }) => {
                 {dispute.jobTitle || "Untitled job"}
               </h3>
               <span className="bg-[#FFF4E5] text-[#FF9800] font-bold text-xs px-3 py-1 rounded-full">
-                {dispute.statusText || "Unknown"}
+                {formatStatusLabel(dispute.statusText || "Unknown")}
               </span>
             </div>
             <div className="space-y-3 pt-1 text-xs font-semibold">

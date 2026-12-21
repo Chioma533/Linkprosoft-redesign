@@ -1,5 +1,6 @@
 import React from "react";
 import { User, Loader2 } from "lucide-react";
+import { formatStatusLabel } from "../../../../utils/status";
 
 const RecentActivityFeed = ({ onNavigate, onViewAllActivities, activitiesData, isLoading = false }) => {
   const activities = (activitiesData && activitiesData.length > 0) ? activitiesData : [];
@@ -48,7 +49,7 @@ const RecentActivityFeed = ({ onNavigate, onViewAllActivities, activitiesData, i
               {/* Right Status Badge & View Details link */}
               <div className="shrink-0 text-right">
                 <span className="text-[10px] sm:text-[11px] font-semibold text-amber-500 block">
-                  {item.statusText}
+                  {formatStatusLabel(item.statusText)}
                 </span>
                 <button
                   onClick={() => onNavigate && onNavigate("verifications")}

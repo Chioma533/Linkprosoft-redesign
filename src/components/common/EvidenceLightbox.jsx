@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { adminService } from "../../api/services/adminService";
+import { formatStatusLabel } from "../../utils/status";
 
 const EvidenceLightbox = ({
   evidenceList = [],
@@ -223,7 +224,7 @@ const EvidenceLightbox = ({
                       : "bg-gray-700 text-gray-300"
                   }`}
                 >
-                  {current.moderation_status || "pending"}
+                  {formatStatusLabel(current.moderation_status || "pending")}
                 </span>
               </div>
 

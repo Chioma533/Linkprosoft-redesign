@@ -5,10 +5,8 @@ import {
   Bell,
   Briefcase,
   CheckCheck,
-  ChevronLeft,
   CreditCard,
   MessageSquare,
-  MessageSquareText,
   RefreshCw,
   Scale,
   Search,
@@ -18,12 +16,11 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
-import NotificationIcon from "../components/icons/NotificationIcon";
+import DashboardNavbar from "../components/layout/DashboardNavbar";
 import { useAuthStore } from "../store/authStore";
 import { useDashboardStore } from "../store/dashboardStore";
 import { useMessagingStore } from "../store/messagingStore";
 import { projectService } from "../api/services/projectService";
-import Avatar from "../components/common/Avatar";
 import EmptyState from "../components/ui/EmptyState";
 import {
   NOTIFICATION_CATEGORIES,
@@ -34,7 +31,6 @@ import {
 import { navigateToNotification } from "../utils/notificationNavigation";
 import {
   formatUnreadBadgeCount,
-  getNotificationBellAriaLabel,
   getUnreadNotificationsCount,
 } from "../utils/dashboardNavbar";
 
@@ -265,7 +261,6 @@ const NotificationsPage = () => {
 
   const effectiveUnreadCount = getUnreadNotificationsCount(notifications, unreadCount);
   const unreadBadgeText = formatUnreadBadgeCount(effectiveUnreadCount);
-  const bellAriaLabel = getNotificationBellAriaLabel(effectiveUnreadCount);
 
   const filteredNotifications = useMemo(() => {
     const query = notificationSearch.trim().toLowerCase();
@@ -436,118 +431,35 @@ const NotificationsPage = () => {
     }
   };
 
-  const userName = user?.fullName || user?.full_name || user?.name || "User";
-  const userAvatar = user?.avatar || user?.profileImage || user?.profile_image;
   const hasActiveFilters = activeTab !== "all" || Boolean(notificationSearch.trim());
 
   return (
     <div className="notifications-page min-h-screen bg-[#f3f4f7] text-[#1e232b]">
-      <header className="border-b border-[#e8ebee] bg-[#f8f8f9] px-3 py-3 sm:px-5 sm:py-4 md:px-8">
-        <div className="mx-auto flex min-w-0 max-w-[1360px] items-center gap-2 sm:gap-4">
-          <button
-            type="button"
-            aria-label="Back"
-            onClick={handleBack}
-            className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full border border-[#dfe4ea] bg-white text-[#303843] transition hover:bg-[#f3f8ff] cursor-pointer"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
+      <DashboardNavbar title="notifications" isOpen={false} onBack={handleBack} />
 
-          <h1 className="min-w-0 flex-1 truncate text-[18px] sm:text-[22px] font-semibold tracking-[-0.02em] text-[#1d252d]">
-            Notifications
-          </h1>
-
-          <div className="hidden min-w-[320px] lg:min-w-[420px] items-center rounded-full border border-[#e4e7eb] bg-white px-4 py-2.5 md:flex">
-            <Search className="h-4 w-4 text-[#7a818b] shrink-0" />
-            <input
-              type="text"
-              value={notificationSearch}
-              onChange={(event) => setNotificationSearch(event.target.value)}
-              placeholder="Search notifications..."
-              aria-label="Search notifications"
-              className="ml-3 w-full border-0 bg-transparent text-[14px] text-[#495260] placeholder:text-[#8b919b] focus:outline-none"
-            />
-            {notificationSearch && (
-              <button
-                type="button"
-                aria-label="Clear notification search"
-                onClick={() => setNotificationSearch("")}
-                className="ml-2 text-[#7a818b] hover:text-[#303843] cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
-          </div>
-
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-            {role !== "admin" && (
-              <button
-                type="button"
-                aria-label="Open messages"
-                onClick={() => handleOpenMessagesPage()}
-                className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-[#e4e7eb] bg-white text-[#3b4450] transition hover:bg-[#f4f9ff] cursor-pointer"
-              >
-                <MessageSquareText className="h-4 w-4" />
-              </button>
-            )}
-
-            <div
-              aria-label={bellAriaLabel}
-              title={bellAriaLabel}
-              className="relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-[#e4e7eb] bg-white text-[#3b4450]"
-            >
-              <NotificationIcon size={18} />
-              {effectiveUnreadCount > 0 && (
-                <span
-                  aria-hidden="true"
-                  className="absolute -top-1 -right-1 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white"
-                >
-                  {unreadBadgeText}
-                </span>
-              )}
-            </div>
-
-            <div className="flex min-w-0 items-center gap-2 sm:gap-3 rounded-full border border-[#e4e7eb] bg-white px-1.5 sm:px-2 py-1">
-              <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#f2d4ce] via-[#d7b7a0] to-[#7d8dae] text-[10px] font-bold text-white">
-                <Avatar
-                  name={userName}
-                  avatar={userAvatar}
-                  imageClassName="h-full w-full object-cover"
-                  fallback={getInitials(userName)}
-                />
-              </div>
-              <span className="mr-1 hidden max-w-36 truncate text-[15px] font-medium text-[#2c3138] sm:block">
-                {userName}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile Search Bar */}
-        <div className="mt-3 flex items-center rounded-full border border-[#e4e7eb] bg-white px-3.5 py-2 md:hidden">
-          <Search className="h-4 w-4 text-[#7a818b] shrink-0" />
+      <main className="mx-auto w-full max-w-[1360px] px-3 py-5 sm:px-5 sm:py-8 md:px-8">
+        <div className="mb-4 flex max-w-xl items-center rounded-full border border-[#e3e6eb] bg-white px-4 py-2.5 text-[#6d7681]">
+          <Search className="h-4 w-4 shrink-0 text-[#7a818b]" />
           <input
             type="text"
             value={notificationSearch}
             onChange={(event) => setNotificationSearch(event.target.value)}
             placeholder="Search notifications..."
             aria-label="Search notifications"
-            className="ml-2.5 w-full border-0 bg-transparent text-[13px] text-[#495260] placeholder:text-[#8b919b] focus:outline-none"
+            className="ml-3 w-full border-0 bg-transparent text-[14px] text-[#495260] placeholder:text-[#8b919b] focus:outline-none"
           />
           {notificationSearch && (
             <button
               type="button"
               aria-label="Clear notification search"
               onClick={() => setNotificationSearch("")}
-              className="ml-2 text-[#7a818b] hover:text-[#303843]"
+              className="ml-2 text-[#7a818b] hover:text-[#303843] cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
           )}
         </div>
-      </header>
 
-      <main className="mx-auto w-full max-w-[1360px] px-3 py-5 sm:px-5 sm:py-8 md:px-8">
         <div className="mb-4 sm:mb-6 flex flex-wrap items-center justify-between gap-3">
           <div className="flex max-w-full items-center gap-2 overflow-x-auto pb-1">
             {tabDefinitions.map((tab) => {

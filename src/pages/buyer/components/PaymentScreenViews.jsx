@@ -1,6 +1,7 @@
 import { FiArrowLeft, FiBell, FiLoader, FiMessageSquare } from "react-icons/fi";
 import { ProgressSteps, EscrowBanner, JobSummaryCard, AcceptedOfferCard } from "./PaymentCheckoutCards";
 import { formatPaymentCurrency } from "../paymentFormatting";
+import { formatStatusLabel } from "../../../utils/status";
 
 const statusMessages = {
   pending_payment: "The provider has not confirmed this payment yet. Check again in a moment before starting another payment.",
@@ -19,7 +20,7 @@ export const PaymentStatusView = ({
       <h1 className="text-xl font-semibold text-gray-900">Payment status</h1>
       {isVerifying && <p className="mt-4 flex items-center justify-center gap-2 text-sm text-gray-600"><FiLoader className="h-4 w-4 animate-spin" />Verifying payment with the provider…</p>}
       {verificationError && <p role="alert" className="mt-4 text-sm text-rose-700">{verificationError}</p>}
-      {verifiedPayment && <p role="status" className="mt-4 text-sm leading-6 text-gray-600">{statusMessages[verifiedPayment.status] || "Payment status returned by the provider: " + verifiedPayment.status}</p>}
+      {verifiedPayment && <p role="status" className="mt-4 text-sm leading-6 text-gray-600">{statusMessages[verifiedPayment.status] || "Payment status returned by the provider: " + formatStatusLabel(verifiedPayment.status)}</p>}
       {!isVerifying && !verifiedPayment && !verificationError && <p className="mt-4 text-sm text-gray-600">Checking the payment provider…</p>}
       <div className="mt-6 flex flex-col gap-3">
         {(verifiedPayment?.status === "pending_payment" || verificationError) && <button type="button" disabled={isVerifying} onClick={() => onVerify(paymentReference)} className="rounded-full border border-[#016EA6] px-5 py-2.5 text-sm font-medium text-[#016EA6] disabled:opacity-60">Check payment again</button>}

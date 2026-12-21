@@ -1,5 +1,6 @@
 import { FiBriefcase, FiX } from "react-icons/fi";
 import { formatCurrency } from "../../../utils/formatCurrency";
+import { formatStatusLabel } from "../../../utils/status";
 
 const ApplicationDetailsModal = ({ application, onClose, getStatusStyle }) => {
   if (!application) return null;
@@ -15,7 +16,7 @@ const ApplicationDetailsModal = ({ application, onClose, getStatusStyle }) => {
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3 p-4 bg-gray-50/60 rounded-2xl border border-gray-100">
             <div><span className="text-[10px] text-gray-400 font-bold block uppercase">Your Proposed Bid</span><span className="text-sm font-extrabold text-[#016EA6] block mt-0.5">{formatCurrency(application.budget)}</span></div>
-            <div><span className="text-[10px] text-gray-400 font-bold block uppercase">Current Status</span><span className={`inline-block px-2.5 py-0.5 rounded-md font-bold text-[10px] mt-1 ${getStatusStyle(application.status)}`}>{application.status}</span></div>
+            <div><span className="text-[10px] text-gray-400 font-bold block uppercase">Current Status</span><span className={`inline-block px-2.5 py-0.5 rounded-md font-bold text-[10px] mt-1 ${getStatusStyle(application.status)}`}>{formatStatusLabel(application.status)}</span></div>
             <div><span className="text-[10px] text-gray-400 font-bold block uppercase">Date Submitted</span><span className="text-xs font-semibold text-gray-700 block mt-0.5">{application.appliedOn}</span></div>
             <div><span className="text-[10px] text-gray-400 font-bold block uppercase">Last Activity</span><span className="text-xs font-semibold text-gray-700 block mt-0.5">{application.lastUpdate}</span></div>
           </div>

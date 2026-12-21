@@ -15,6 +15,8 @@ const PAYMENT_STATUS_STYLES = {
 
 const DEFAULT_STYLE = "bg-gray-50 text-gray-500";
 
+export const formatStatusLabel = (status) => String(status ?? "").replaceAll("_", " ");
+
 export const getStatusStyle = (type, status) => {
   const styles = {
     job: JOB_STATUS_STYLES,

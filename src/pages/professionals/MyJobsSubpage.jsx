@@ -1,9 +1,9 @@
+import CaseIcon from "../../components/icons/CaseIcon.jsx";
 import React, { useState, useEffect, useMemo } from "react";
 import {
   FiSearch,
   FiFilter,
   FiChevronRight,
-  FiBriefcase,
   FiCheckCircle,
   FiChevronDown,
   FiArrowRight,
@@ -44,7 +44,7 @@ const MyJobsSubpage = () => {
       id: "active-jobs",
       title: "Active Jobs",
       value: String(metrics?.activeJobsCount ?? 0),
-      icon: FiBriefcase,
+      icon: CaseIcon,
       iconColor: "text-blue-500",
       iconBg: "bg-blue-50",
     },
@@ -52,7 +52,7 @@ const MyJobsSubpage = () => {
       id: "upcoming-jobs",
       title: "Upcoming Jobs",
       value: String(metrics?.upcomingJobsCount ?? 0),
-      icon: FiBriefcase,
+      icon: CaseIcon,
       iconColor: "text-orange-500",
       iconBg: "bg-orange-50",
     },
@@ -393,7 +393,7 @@ const MyJobsSubpage = () => {
             /* Modern Empty State */
             <div className="professional-dashboard-empty-state py-14 px-4 rounded-2xl bg-gradient-to-b from-gray-50/60 to-white border border-dashed border-gray-200 flex flex-col items-center justify-center text-center">
               <div className="text-[#016EA6] mb-3 flex items-center justify-center">
-                <FiBriefcase className="w-8 h-8 stroke-[2]" />
+                <CaseIcon className="w-8 h-8 stroke-[2]" />
               </div>
               <h4 className="text-sm font-bold text-gray-900 mb-1">No Contracted Jobs Found</h4>
               <p className="text-xs text-gray-400 font-medium max-w-sm mb-5 leading-relaxed">

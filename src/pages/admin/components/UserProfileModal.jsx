@@ -1,5 +1,6 @@
+import CaseIcon from "../../../components/icons/CaseIcon.jsx";
 import React from "react";
-import { X, User, Star, Briefcase, Mail, CheckCircle, Info, Calendar } from "lucide-react";
+import { X, User, Star, Mail, CheckCircle, Info, Calendar } from "lucide-react";
 
 const UserProfileModal = ({ user, onClose }) => {
   if (!user) return null;
@@ -63,7 +64,7 @@ const UserProfileModal = ({ user, onClose }) => {
                 {user.role === "employer" ? "Active Job Postings" : "Completed Jobs"}
               </span>
               <div className="flex items-center gap-1.5 mt-1 text-gray-800 text-sm font-extrabold">
-                <Briefcase className="w-4 h-4 text-gray-400 shrink-0" />
+                <CaseIcon className="w-4 h-4 text-gray-400 shrink-0" />
                 {user.jobsCount || "28"}
               </div>
             </div>

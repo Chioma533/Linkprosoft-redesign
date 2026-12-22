@@ -1,5 +1,6 @@
+import CaseIcon from "../../components/icons/CaseIcon.jsx";
 import React, { useState, useEffect, useCallback } from "react";
-import { Users, Briefcase, UserPlus, PauseCircle, Loader2 } from "lucide-react";
+import { Users, UserPlus, PauseCircle, Loader2 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { adminService } from "../../api/services/adminService";
 import UserStatCard from "./components/users/UserStatCard";
@@ -138,7 +139,7 @@ const AdminUsersSubpage = ({ onNavigate }) => {
       title: "Clients",
       value: formatNumber(metrics?.clients?.value ?? metrics?.clients ?? metrics?.employers) || (isLoading ? "..." : /* "24,300" */ "0"),
       trend: formatTrend(metrics?.clients?.growthPercentage ?? metrics?.clientsTrend),
-      icon: Briefcase,
+      icon: CaseIcon,
       iconColor: "text-[#016EA6]",
     },
     {

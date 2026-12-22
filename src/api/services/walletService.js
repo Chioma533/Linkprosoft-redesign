@@ -35,6 +35,15 @@ export const walletService = {
     return response.data?.data ?? response.data;
   },
 
+  releaseEscrow: async (assignmentId) => {
+    const response = await axiosInstance.post(
+      API_PATHS.FINANCE.RELEASE_ESCROW(assignmentId),
+      {},
+      { headers: { "Idempotency-Key": `escrow-release:${assignmentId}` } },
+    );
+    return response.data?.data ?? response.data;
+  },
+
   getWalletEscrows: async (limit = 20, assignmentId) => {
     const response = await axiosInstance.get(API_PATHS.FINANCE.WALLET_ESCROWS, {
       params: { limit, ...(assignmentId ? { assignmentId } : {}) },

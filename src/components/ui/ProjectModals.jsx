@@ -3,6 +3,7 @@ import { FiAlertTriangle, FiCheck, FiXCircle } from "react-icons/fi";
 
 const ProjectModals = ({
   activeModal,
+  isSubmitting = false,
   onClose,
   onConfirmSubmit,
   onConfirmCancel,
@@ -30,10 +31,10 @@ const ProjectModals = ({
               </p>
             </div>
             <div className="flex flex-col gap-2 pt-2">
-              <button onClick={onConfirmSubmit} className="w-full bg-[#016EA6] hover:bg-[#061EA6] text-white py-3 rounded-full text-xs font-bold transition-all cursor-pointer">
-                Submit
+              <button onClick={onConfirmSubmit} disabled={isSubmitting} className="w-full bg-[#016EA6] hover:bg-[#061EA6] text-white py-3 rounded-full text-xs font-bold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-wait">
+                {isSubmitting ? "Submitting..." : "Submit"}
               </button>
-              <button onClick={onClose} className="w-full border border-gray-100 hover:bg-gray-50 text-gray-500 py-3 rounded-full text-xs font-bold transition-all cursor-pointer">
+              <button onClick={onClose} disabled={isSubmitting} className="w-full border border-gray-100 hover:bg-gray-50 text-gray-500 py-3 rounded-full text-xs font-bold transition-all cursor-pointer disabled:opacity-50">
                 Cancel
               </button>
             </div>
@@ -47,9 +48,9 @@ const ProjectModals = ({
               <FiCheck className="w-8 h-8 stroke-[3px]" />
             </div>
             <div className="space-y-2">
-              <h3 className="text-base font-bold text-gray-900">Congratulations, you have completed a job!</h3>
+              <h3 className="text-base font-bold text-gray-900">Project submitted for review</h3>
               <p className="text-xs text-gray-400 font-medium leading-relaxed">
-                You have done well, now your money will be <br /> released from our escrow wallet. Get more done!!
+                The employer has been notified to review your work and approve completion. Escrow settlement follows employer approval.
               </p>
             </div>
             <div className="flex flex-col gap-2 pt-2">
@@ -76,10 +77,10 @@ const ProjectModals = ({
               </p>
             </div>
             <div className="flex flex-col gap-2 pt-2">
-              <button onClick={onConfirmCancel} className="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-full text-xs font-bold transition-all cursor-pointer">
-                Yes, Cancel Project
+              <button onClick={onConfirmCancel} disabled={isSubmitting} className="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-full text-xs font-bold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-wait">
+                {isSubmitting ? "Cancelling..." : "Yes, Cancel Project"}
               </button>
-              <button onClick={onClose} className="w-full border border-gray-100 hover:bg-gray-50 text-gray-500 py-3 rounded-full text-xs font-bold transition-all cursor-pointer">
+              <button onClick={onClose} disabled={isSubmitting} className="w-full border border-gray-100 hover:bg-gray-50 text-gray-500 py-3 rounded-full text-xs font-bold transition-all cursor-pointer disabled:opacity-50">
                 No, Go back
               </button>
             </div>

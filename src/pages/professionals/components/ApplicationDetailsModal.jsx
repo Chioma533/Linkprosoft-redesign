@@ -1,4 +1,5 @@
-import { FiBriefcase, FiX } from "react-icons/fi";
+import CaseIcon from "../../../components/icons/CaseIcon.jsx";
+import { FiX } from "react-icons/fi";
 import { formatCurrency } from "../../../utils/formatCurrency";
 import { formatStatusLabel } from "../../../utils/status";
 
@@ -10,7 +11,7 @@ const ApplicationDetailsModal = ({ application, onClose, getStatusStyle }) => {
       <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative animate-scale-up max-h-[90vh] overflow-y-auto">
         <button onClick={onClose} className="absolute right-6 top-6 p-2 text-gray-400 hover:text-gray-900 rounded-full hover:bg-gray-100 transition-colors cursor-pointer" aria-label="Close application details"><FiX className="w-5 h-5" /></button>
         <div className="flex items-center gap-3 mb-6">
-          <div className="text-[#016EA6] flex items-center justify-center shrink-0"><FiBriefcase className="w-7 h-7" /></div>
+          <div className="text-[#016EA6] flex items-center justify-center shrink-0"><CaseIcon className="w-7 h-7" /></div>
           <div><span className="text-[10px] uppercase font-bold tracking-wider text-[#016EA6]">Proposal Details</span><h3 className="text-base font-bold text-gray-900 leading-snug">{application.title}</h3><p className="text-xs text-gray-400 font-semibold">Client: {application.client} • Category: {application.category}</p></div>
         </div>
         <div className="space-y-4">

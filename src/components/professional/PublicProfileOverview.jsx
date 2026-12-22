@@ -1,4 +1,5 @@
-import { Award, BriefcaseBusiness, ChevronDown, Star } from "lucide-react";
+import CaseIcon from "../icons/CaseIcon.jsx";
+import { Award, ChevronDown, Star } from "lucide-react";
 
 const getSkillName = (skill) => skill?.name || skill?.skill?.name;
 const getImageUrl = (item) => item?.imageUrl || item?.image_url;
@@ -27,7 +28,7 @@ const PublicProfileOverview = ({ profile, showDetails, onToggleDetails }) => {
               <h2 id="profile-performance" className="text-lg font-medium text-[#171717]">Performance</h2>
               <div className="mt-6 grid grid-cols-2 gap-5">
                 {Number.isFinite(rating) && <div className="text-center"><Star className="mx-auto h-8 w-8 fill-[#f4ad30] text-[#f4ad30]" /><p className="mt-2 text-lg font-medium">{rating.toFixed(1)}</p><p className="text-sm text-[#85817e]">Average rating</p></div>}
-                {profile.totalReviews > 0 && <div className="text-center"><BriefcaseBusiness className="mx-auto h-8 w-8 text-[#087eb7]" /><p className="mt-2 text-lg font-medium">{profile.totalReviews}</p><p className="text-sm text-[#85817e]">Client reviews</p></div>}
+                {profile.totalReviews > 0 && <div className="text-center"><CaseIcon className="mx-auto h-8 w-8 text-[#087eb7]" /><p className="mt-2 text-lg font-medium">{profile.totalReviews}</p><p className="text-sm text-[#85817e]">Client reviews</p></div>}
               </div>
             </section>
           )}

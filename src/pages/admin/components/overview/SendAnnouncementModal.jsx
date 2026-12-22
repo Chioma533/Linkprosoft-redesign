@@ -1,13 +1,13 @@
+import CaseIcon from "../../../../components/icons/CaseIcon.jsx";
 import React, { useState } from "react";
-import { 
-  X, 
-  Megaphone, 
-  Globe, 
-  Briefcase, 
-  User, 
-  UserPlus, 
+import {
+  X,
+  Megaphone,
+  Globe,
+  User,
+  UserPlus,
   Check,
-  Loader2 
+  Loader2,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { adminService } from "../../../../api/services/adminService";
@@ -202,7 +202,7 @@ const SendAnnouncementModal = ({ isOpen, onClose }) => {
                       : "bg-white border border-gray-150 hover:bg-gray-50"
                   }`}
                 >
-                  <Briefcase className="w-5 h-5 text-[#016EA6] mb-2" />
+                  <CaseIcon className="w-5 h-5 text-[#016EA6] mb-2" />
                   <span className="text-xs font-bold text-gray-800 block">Professionals only</span>
                 </div>
 

@@ -1,5 +1,6 @@
+import CaseIcon from "../../icons/CaseIcon.jsx";
 import React, { useEffect, useState } from "react";
-import { Briefcase, X } from "lucide-react";
+import { X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import MediaUploader from "../../common/MediaUploader";
 
@@ -56,7 +57,7 @@ const ProfilePortfolioModal = ({ isOpen, onClose, onCreate }) => {
             <div className="p-4 sm:p-6 md:px-8 md:py-6 border-b border-gray-100 flex items-center justify-between gap-3 sm:gap-4 bg-white shrink-0">
               <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
                 <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-[#EEF4FF] flex items-center justify-center shrink-0">
-                  <Briefcase className="w-5 h-5 sm:w-6 sm:h-6 text-[#016EA6]" />
+                  <CaseIcon className="w-5 h-5 sm:w-6 sm:h-6 text-[#016EA6]" />
                 </div>
                 <div className="min-w-0">
                   <h3

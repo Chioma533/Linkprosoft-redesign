@@ -1,6 +1,7 @@
+import CaseIcon from "../../../components/icons/CaseIcon.jsx";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { FiBriefcase, FiChevronLeft, FiChevronRight, FiCreditCard, FiFileText, FiHome, FiMenu, FiSearch, FiX } from "react-icons/fi";
+import { FiChevronLeft, FiChevronRight, FiCreditCard, FiFileText, FiHome, FiMenu, FiSearch, FiX } from "react-icons/fi";
 import ThemeSwitcher from "../../../components/common/ThemeSwitcher";
 import Logo from "/temp_figma_mockups/linkprosoft-logo.png";
 
@@ -51,7 +52,7 @@ export const PublicProfessionalBottomNav = () => {
   const items = [
     { id: "overview", label: "Overview", icon: FiHome, path: "/login" },
     { id: "browse-jobs", label: "Browse jobs", icon: FiSearch, path: "/professionals" },
-    { id: "my-jobs", label: "My Jobs", icon: FiBriefcase, path: "/login" },
+    { id: "my-jobs", label: "My Jobs", icon: CaseIcon, path: "/login" },
     { id: "applications", label: "Applications", icon: FiFileText, path: "/login" },
     { id: "wallet", label: "Wallet", icon: FiCreditCard, path: "/login" },
   ];

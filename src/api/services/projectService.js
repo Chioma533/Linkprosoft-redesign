@@ -102,4 +102,20 @@ export const projectService = {
     );
     return response.data?.data ?? response.data;
   },
+
+  submitAssignment: async (assignmentId) => {
+    const response = await axiosInstance.patch(
+      API_PATHS.ASSIGNMENTS.SUBMIT_ASSIGNMENT(assignmentId),
+      {}
+    );
+    return response.data?.data ?? response.data;
+  },
+
+  cancelAssignment: async (assignmentId) => {
+    const response = await axiosInstance.patch(
+      API_PATHS.ASSIGNMENTS.CANCEL_ASSIGNMENT(assignmentId),
+      {}
+    );
+    return response.data?.data ?? response.data;
+  },
 };

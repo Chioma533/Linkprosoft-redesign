@@ -1,14 +1,14 @@
+import CaseIcon from "../../components/icons/CaseIcon.jsx";
 import React, { useState, useEffect } from "react";
-import { 
-  Users, 
-  BadgeCheck, 
-  Briefcase, 
-  Wallet, 
-  Receipt, 
-  Scale, 
-  Info, 
+import {
+  Users,
+  BadgeCheck,
+  Wallet,
+  Receipt,
+  Scale,
+  Info,
   CreditCard,
-  Loader2
+  Loader2,
 } from "lucide-react";
 import { adminService } from "../../api/services/adminService";
 
@@ -117,7 +117,7 @@ const AdminOverviewSubpage = ({ onNavigate }) => {
       title: "Active Jobs",
       value: formatNumber(metrics?.activeJobs?.value ?? metrics?.activeJobs) || (isLoading ? "..." : /* "1,086" */ "0"),
       subtitle: metrics?.activeJobsSubtitle || /* "Across 4 jobs" */ "",
-      icon: Briefcase,
+      icon: CaseIcon,
       iconColor: "text-[#016EA6]",
       onClick: () => onNavigate && onNavigate("jobs"),
     },

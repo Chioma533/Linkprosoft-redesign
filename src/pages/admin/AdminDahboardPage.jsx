@@ -1,3 +1,4 @@
+import CaseIcon from "../../components/icons/CaseIcon.jsx";
 import React, { useEffect, useState } from "react";
 import {
   LayoutDashboard,
@@ -11,7 +12,6 @@ import {
   ChevronLeft,
   ChevronDown,
   MessageSquare,
-  BriefcaseBusiness
 } from "lucide-react";
 import Logo from "../../../public/temp_figma_mockups/linkprosoft-logo.png";
 import { useAuthStore } from "../../store/authStore";
@@ -69,7 +69,7 @@ const AdminDahboardPage = () => {
   const navItems = [
     { id: "overview", label: "Overview", icon: LayoutDashboard },
     { id: "users", label: "User Management", icon: Users },
-    { id: "jobs", label: "Jobs Management", icon: BriefcaseBusiness },
+    { id: "jobs", label: "Jobs Management", icon: CaseIcon },
     { id: "disputes", label: "Dispute", icon: Scale },
     { id: "finance", label: "Finance", icon: Wallet },
   ];

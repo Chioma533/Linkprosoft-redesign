@@ -3,8 +3,9 @@ import { formatCurrency } from "../../../utils/formatCurrency";
 import { formatStatusLabel } from "../../../utils/status";
 
 const EmployerJobOverview = ({
-  job, jobId, displayStatus, isJobInProgress, isPendingPayment, assignmentId,
-  canOpenDispute, onBack, onMarkComplete, onOpenDispute, onPayEscrow,
+  job, jobId, displayStatus, isJobInProgress, isPendingPayment, isJobCompleted,
+  areFundsReleased, isReleasingFunds, assignmentId, canOpenDispute, onBack,
+  onMarkComplete, onReleaseFunds, onOpenDispute, onPayEscrow,
 }) => {
   const title = job?.title || "Job Details";
   const category = job?.category?.name || job?.category || "Services";
@@ -28,6 +29,21 @@ const EmployerJobOverview = ({
           >
             <FiCreditCard className="w-4 h-4" />
             <span>Pay/Deposit in Escrow</span>
+          </button>
+        ) : areFundsReleased ? (
+          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-5 py-2.5 text-xs font-bold text-emerald-700">
+            <FiCheck className="w-4 h-4" />
+            <span>Funds released</span>
+          </span>
+        ) : isJobCompleted ? (
+          <button
+            type="button"
+            onClick={onReleaseFunds}
+            disabled={!assignmentId || isReleasingFunds}
+            className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-[#22C55E] hover:bg-[#16A34A] text-white px-5 py-2.5 rounded-full text-xs font-bold transition-all duration-300 shadow-sm cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <FiCreditCard className="w-4 h-4" />
+            <span>{isReleasingFunds ? "Releasing funds..." : "Release funds"}</span>
           </button>
         ) : (
           <>

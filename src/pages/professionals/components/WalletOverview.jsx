@@ -1,6 +1,6 @@
+import CaseIcon from "../../../components/icons/CaseIcon.jsx";
 import {
   ArrowUpRight,
-  Briefcase,
   Eye,
   EyeOff,
   Wallet,
@@ -129,14 +129,14 @@ const WalletOverview = ({
   const stats = userRole === "employer"
     ? [
         { title: "Available Balance", value: availableBalance, icon: MoneyBag02Icon, iconColor: "text-blue-500" },
-        { title: "Pending Withdrawal", value: pendingWithdrawal, icon: Briefcase, iconColor: "text-[#016EA6]" },
-        { title: "Escrow Held", value: escrowHeld, icon: Briefcase, iconColor: "text-[#016EA6]" },
+        { title: "Pending Withdrawal", value: pendingWithdrawal, icon: CaseIcon, iconColor: "text-[#016EA6]" },
+        { title: "Escrow Held", value: escrowHeld, icon: CaseIcon, iconColor: "text-[#016EA6]" },
         { title: "Total Withdrawn", value: totalWithdrawn, icon: ArrowUpRight, iconColor: "text-[#016EA6]" },
       ]
     : [
         { title: "Available Balance", value: availableBalance, icon: MoneyBag02Icon, iconColor: "text-blue-500" },
-        { title: "Pending Earnings", value: pendingEarnings, icon: Briefcase, iconColor: "text-[#016EA6]" },
-        { title: "Total Earnings", value: totalEarnings, icon: Briefcase, iconColor: "text-[#016EA6]" },
+        { title: "Pending Earnings", value: pendingEarnings, icon: CaseIcon, iconColor: "text-[#016EA6]" },
+        { title: "Total Earnings", value: totalEarnings, icon: CaseIcon, iconColor: "text-[#016EA6]" },
         { title: "Total Withdrawn", value: totalWithdrawn, icon: ArrowUpRight, iconColor: "text-[#016EA6]" },
       ];
 

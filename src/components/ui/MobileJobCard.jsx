@@ -1,5 +1,6 @@
+import CaseIcon from "../icons/CaseIcon.jsx";
 import React from "react";
-import { FiBriefcase, FiTool, FiDroplet, FiZap, FiActivity, FiArrowRight } from "react-icons/fi";
+import { FiTool, FiDroplet, FiZap, FiActivity, FiArrowRight } from "react-icons/fi";
 import StatusBadge from "./StatusBadge";
 import { formatCurrency } from "../../utils/formatCurrency";
 
@@ -22,7 +23,7 @@ const MobileJobCard = ({ job, onViewDetails, onDelete }) => {
     if (cat.includes("elect")) return <FiZap className="w-5 h-5" />;
     if (cat.includes("paint")) return <FiActivity className="w-5 h-5" />;
     if (cat.includes("clean")) return <FiTool className="w-5 h-5" />;
-    return <FiBriefcase className="w-5 h-5" />;
+    return <CaseIcon className="w-5 h-5" />;
   };
 
   return (

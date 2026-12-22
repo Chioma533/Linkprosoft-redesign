@@ -1,6 +1,6 @@
+import CaseIcon from "../components/icons/CaseIcon.jsx";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  FiBriefcase,
   FiCheckCircle,
   FiStar,
 } from "react-icons/fi";
@@ -108,7 +108,7 @@ export default function useBrowseJobs() {
       id: "active-jobs",
       title: "Active Jobs",
       value: String(metrics?.activeJobsCount ?? 0),
-      icon: FiBriefcase,
+      icon: CaseIcon,
       iconColor: "text-blue-500",
       iconBg: "bg-blue-50",
     },
@@ -116,7 +116,7 @@ export default function useBrowseJobs() {
       id: "upcoming-jobs",
       title: "Upcoming Jobs",
       value: String(metrics?.upcomingJobsCount ?? 0),
-      icon: FiBriefcase,
+      icon: CaseIcon,
       iconColor: "text-orange-500",
       iconBg: "bg-orange-50",
     },

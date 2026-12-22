@@ -1,5 +1,6 @@
+import CaseIcon from "../../components/icons/CaseIcon.jsx";
 import { useState } from "react";
-import { ArrowUpRight, Briefcase, CheckCircle2, PauseCircle, Users } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, PauseCircle, Users } from "lucide-react";
 import JobDetailModal from "./components/JobDetailModal";
 import AdminJobsTable from "./components/AdminJobsTable";
 import { useAdminJobsData } from "./hooks/useAdminJobsData";
@@ -20,7 +21,7 @@ const AdminJobsSubpage = () => {
   const [selectedJob, setSelectedJob] = useState(null);
   const cards = [
     { id: "total-jobs", title: "Total Jobs", value: metrics?.totalJobs?.value ?? metrics?.totalJobs, trend: metrics?.totalJobs?.growthPercentage ?? metrics?.totalJobsTrend, icon: Users, iconColor: "text-[#016EA6]" },
-    { id: "active-jobs", title: "Active Jobs", value: metrics?.activeJobs?.value ?? metrics?.activeJobs ?? metrics?.inProgress, trend: metrics?.activeJobs?.growthPercentage ?? metrics?.activeJobsTrend, icon: Briefcase, iconColor: "text-[#016EA6]" },
+    { id: "active-jobs", title: "Active Jobs", value: metrics?.activeJobs?.value ?? metrics?.activeJobs ?? metrics?.inProgress, trend: metrics?.activeJobs?.growthPercentage ?? metrics?.activeJobsTrend, icon: CaseIcon, iconColor: "text-[#016EA6]" },
     { id: "completed-jobs", title: "Completed Jobs", value: metrics?.completedJobs?.value ?? metrics?.completedJobs ?? metrics?.completed, trend: metrics?.completedJobs?.growthPercentage ?? metrics?.completedJobsTrend, icon: CheckCircle2, iconColor: "text-[#016EA6]" },
     { id: "disputed-jobs", title: "Disputed", value: metrics?.disputedJobs?.value ?? metrics?.disputedJobs ?? metrics?.disputed, trend: metrics?.disputedJobs?.growthPercentage ?? metrics?.disputedJobsTrend, icon: PauseCircle, iconColor: "text-rose-500", iconBg: "bg-rose-50" },
   ];

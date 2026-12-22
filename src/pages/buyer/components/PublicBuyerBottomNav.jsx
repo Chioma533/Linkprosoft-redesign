@@ -1,10 +1,11 @@
+import CaseIcon from "../../../components/icons/CaseIcon.jsx";
 import { Link } from "react-router-dom";
-import { FiBriefcase, FiHome, FiMessageSquare, FiSearch, FiUser } from "react-icons/fi";
+import { FiHome, FiMessageSquare, FiSearch, FiUser } from "react-icons/fi";
 
 const navItems = [
   { id: "overview", label: "Overview", icon: FiHome, path: "/login" },
   { id: "browse", label: "Browse", icon: FiSearch, path: "/browse-professionals" },
-  { id: "my-jobs", label: "My Jobs", icon: FiBriefcase, path: "/login" },
+  { id: "my-jobs", label: "My Jobs", icon: CaseIcon, path: "/login" },
   { id: "community", label: "Community", icon: FiMessageSquare, path: "/community" },
   { id: "profile", label: "Profile", icon: FiUser, path: "/login" },
 ];

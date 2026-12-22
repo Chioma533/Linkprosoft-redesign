@@ -1,19 +1,19 @@
+import CaseIcon from "../../components/icons/CaseIcon.jsx";
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { 
-  Users, 
-  Briefcase, 
-  PauseCircle, 
-  Search, 
-  ChevronDown, 
-  Eye, 
-  ArrowUpRight, 
-  Check, 
-  CheckCircle2, 
-  Mail, 
-  Phone, 
-  MapPin, 
+import {
+  Users,
+  PauseCircle,
+  Search,
+  ChevronDown,
+  Eye,
+  ArrowUpRight,
+  Check,
+  CheckCircle2,
+  Mail,
+  Phone,
+  MapPin,
   FileText,
-  Loader2 
+  Loader2,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { adminService } from "../../api/services/adminService";
@@ -304,7 +304,7 @@ const AdminVerificationSubpage = ({ initialUser = null, onNavigate }) => {
       title: "Approved Today",
       value: isLoading ? "..." : /* "12" */ "0",
       trend: /* "+20% this week" */ "",
-      icon: Briefcase,
+      icon: CaseIcon,
       iconColor: "text-[#016EA6]",
     },
     {
@@ -462,7 +462,7 @@ const AdminVerificationSubpage = ({ initialUser = null, onNavigate }) => {
                   {selectedRequest.details?.name || "User"}
                 </h4>
                 <div className="flex items-center gap-1.5 text-gray-500">
-                  <Briefcase className="w-3.5 h-3.5 text-gray-400" />
+                  <CaseIcon className="w-3.5 h-3.5 text-gray-400" />
                   <span>{selectedRequest.details?.profession || "—"}</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-gray-500">

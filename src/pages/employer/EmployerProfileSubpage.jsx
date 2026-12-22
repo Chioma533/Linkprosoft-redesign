@@ -1,7 +1,7 @@
+import CaseIcon from "../../components/icons/CaseIcon.jsx";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Award,
-  BriefcaseBusiness,
   CalendarDays,
   Camera,
   Check,
@@ -535,7 +535,7 @@ const EmployerProfileSubpage = ({ employerId }) => {
                   <span className="mt-2 text-[11px] text-[#7D8490]">Job success</span>
                 </div>
                 <div className="flex flex-col items-center text-center">
-                  <BriefcaseBusiness className="mt-1 h-10 w-10 text-[#A66F45]" />
+                  <CaseIcon className="mt-1 h-10 w-10 text-[#A66F45]" />
                   <span className="mt-2.5 text-[11px] text-[#7D8490]">{stats.jobCount || 0} jobs posted</span>
                 </div>
                 <div className="flex flex-col items-center text-center">

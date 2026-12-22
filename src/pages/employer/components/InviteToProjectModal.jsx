@@ -1,5 +1,6 @@
+import CaseIcon from "../../../components/icons/CaseIcon.jsx";
 import React, { useEffect, useState } from "react";
-import { X, Briefcase, Loader2 } from "lucide-react";
+import { X, Loader2 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import axiosInstance from "../../../utils/axiosInstance";
 import { API_PATHS } from "../../../utils/apiPaths";
@@ -131,7 +132,7 @@ const InviteToProjectModal = ({ isOpen, onClose, professional, professionalName 
 
         <div className="flex items-center gap-3 pr-8">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EBF3FA] text-[#016EA6]">
-            <Briefcase className="w-5 h-5" />
+            <CaseIcon className="w-5 h-5" />
           </div>
           <div>
             <h3 id="invite-modal-title" className="text-base font-bold text-gray-900 leading-snug">

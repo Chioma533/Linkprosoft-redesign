@@ -1,5 +1,6 @@
+import CaseIcon from "../../components/icons/CaseIcon.jsx";
 import { useState } from "react";
-import { FiBriefcase } from "react-icons/fi";
+
 import { toast } from "react-hot-toast";
 import JobCard from "../../components/ui/JobCard";
 import WelcomeHeader from "../../components/common/WelcomeHeader";
@@ -107,7 +108,7 @@ const BrowseJobsSubpage = () => {
         ) : (
           <div className="col-span-full py-14 px-4 rounded-3xl bg-white border border-gray-100/60 flex flex-col items-center justify-center text-center">
             <div className="text-[#016EA6] mb-3 flex items-center justify-center">
-              <FiBriefcase className="w-8 h-8" />
+              <CaseIcon className="w-8 h-8" />
             </div>
             <h4 className="text-sm font-bold text-gray-900 mb-1">
               No Related Jobs Found

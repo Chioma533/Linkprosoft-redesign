@@ -1,7 +1,6 @@
 import React from "react";
 import { 
   X, 
-  Briefcase, 
   User, 
   DollarSign, 
   Clock, 

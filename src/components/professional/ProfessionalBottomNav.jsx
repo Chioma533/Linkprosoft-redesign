@@ -1,9 +1,9 @@
+import CaseIcon from "../icons/CaseIcon.jsx";
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   FiHome,
   FiSearch,
-  FiBriefcase,
   FiFileText,
   FiCreditCard,
 } from "react-icons/fi";
@@ -37,7 +37,7 @@ const ProfessionalBottomNav = ({ activeTab = "browse-jobs" }) => {
     {
       id: "my-jobs",
       label: "My Jobs",
-      icon: FiBriefcase,
+      icon: CaseIcon,
       path: "/professional/dashboard",
     },
     {

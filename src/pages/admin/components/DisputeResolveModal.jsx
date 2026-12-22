@@ -3,7 +3,6 @@ import {
   X, 
   AlertTriangle, 
   User, 
-  Briefcase, 
   DollarSign, 
   Info,
   CheckCircle,

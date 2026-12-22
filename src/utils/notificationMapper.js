@@ -15,7 +15,9 @@ const CATEGORY_BY_TYPE = {
   project_invitation: NOTIFICATION_CATEGORIES.JOBS,
   invitation_accepted: NOTIFICATION_CATEGORIES.JOBS,
   invitation_declined: NOTIFICATION_CATEGORIES.JOBS,
+  work_submitted: NOTIFICATION_CATEGORIES.JOBS,
   work_approved: NOTIFICATION_CATEGORIES.JOBS,
+  assignment_cancelled: NOTIFICATION_CATEGORIES.JOBS,
   job: NOTIFICATION_CATEGORIES.JOBS,
 
   // Messaging
@@ -270,6 +272,63 @@ export const resolveNotificationDestination = (type, rawData = {}, role = null) 
         state: { tab: "manage-jobs", ...(assignmentId ? { assignmentId } : {}) },
         label: "View jobs",
       };
+    }
+
+    case "work_submitted": {
+      if (normalizedRole !== "employer") return null;
+      if (jobId) {
+        return {
+          path: "/employer/dashboard",
+          tab: "job-details",
+          jobId,
+          assignmentId,
+          state: {
+            tab: "job-details",
+            jobId,
+            ...(assignmentId ? { assignmentId } : {}),
+          },
+          label: "Review submitted work",
+        };
+      }
+      return {
+        path: "/employer/dashboard",
+        tab: "manage-jobs",
+        assignmentId,
+        state: { tab: "manage-jobs", ...(assignmentId ? { assignmentId } : {}) },
+        label: "View jobs",
+      };
+    }
+
+    case "assignment_cancelled": {
+      if (normalizedRole === "employer") {
+        if (jobId) {
+          return {
+            path: "/employer/dashboard",
+            tab: "job-details",
+            jobId,
+            assignmentId,
+            state: { tab: "job-details", jobId, ...(assignmentId ? { assignmentId } : {}) },
+            label: "View project",
+          };
+        }
+        return {
+          path: "/employer/dashboard",
+          tab: "manage-jobs",
+          assignmentId,
+          state: { tab: "manage-jobs", ...(assignmentId ? { assignmentId } : {}) },
+          label: "View jobs",
+        };
+      }
+      if (normalizedRole === "professional") {
+        return {
+          path: "/professional/dashboard",
+          tab: "my-jobs",
+          assignmentId,
+          state: { tab: "my-jobs", ...(assignmentId ? { assignmentId } : {}) },
+          label: "View contracted jobs",
+        };
+      }
+      return null;
     }
 
     case "work_approved": {

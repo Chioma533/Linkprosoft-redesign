@@ -1,9 +1,9 @@
+import CaseIcon from "../components/icons/CaseIcon.jsx";
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
   ArrowRight,
   Bell,
-  Briefcase,
   CheckCheck,
   CreditCard,
   MessageSquare,
@@ -60,7 +60,7 @@ const avatarPalette = [
 
 const categoryIconConfig = {
   [NOTIFICATION_CATEGORIES.JOBS]: {
-    Icon: Briefcase,
+    Icon: CaseIcon,
     tone: "bg-sky-50 text-[#016EA6]",
     label: "Jobs",
   },

@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import axiosInstance from "../../utils/axiosInstance";
+import { walletService } from "../../api/services/walletService";
 import { API_PATHS } from "../../utils/apiPaths";
 import { useEmployerJobDetails } from "./hooks/useEmployerJobDetails";
 import EmployerJobOverview from "./components/EmployerJobOverview";
@@ -10,6 +12,7 @@ import JobDiscussion from "./components/JobDiscussion";
 const EmployerJobDetailsSubpage = ({ jobId, onBack, onOpenDispute }) => {
   const navigate = useNavigate();
   const details = useEmployerJobDetails(jobId);
+  const [isReleasingFunds, setIsReleasingFunds] = useState(false);
   const assignmentId = details.job?.assignment?.id || details.job?.assignmentId || details.job?.assignment_id;
   const normalizedJobStatus = String(details.job?.status || "").toLowerCase();
   const normalizedAssignmentStatus = String(
@@ -22,6 +25,8 @@ const EmployerJobDetailsSubpage = ({ jobId, onBack, onOpenDispute }) => {
     normalizedJobStatus === "pending_payment" ||
     (normalizedAssignmentStatus === "accepted" &&
       ["pending", "not_funded", ""].includes(normalizedPaymentStatus));
+  const isJobCompleted = details.isJobCompleted;
+  const areFundsReleased = normalizedPaymentStatus === "released";
 
   const handlePayEscrow = () => {
     const agreedBudget = Number(
@@ -57,9 +62,37 @@ const EmployerJobDetailsSubpage = ({ jobId, onBack, onOpenDispute }) => {
       }
       await axiosInstance.patch(API_PATHS.ASSIGNMENTS.APPROVE_SATISFACTION(assignmentId), {});
       toast.success("Project marked as completed! Satisfaction approved.");
-      details.setJob((current) => current ? { ...current, status: "completed" } : current);
+      details.setJob((current) => current ? {
+        ...current,
+        status: "completed",
+        assignment: current.assignment
+          ? { ...current.assignment, satisfactionStatus: "satisfied" }
+          : current.assignment,
+      } : current);
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to mark the project as completed.");
+    }
+  };
+  const handleReleaseFunds = async () => {
+    if (!assignmentId) {
+      toast.error("This project does not have an assignment with escrow to release.");
+      return;
+    }
+
+    setIsReleasingFunds(true);
+    try {
+      await walletService.releaseEscrow(assignmentId);
+      toast.success("Escrow funds released to the professional's wallet.");
+      details.setJob((current) => current ? {
+        ...current,
+        assignment: current.assignment
+          ? { ...current.assignment, paymentStatus: "released" }
+          : current.assignment,
+      } : current);
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to release escrow funds.");
+    } finally {
+      setIsReleasingFunds(false);
     }
   };
 
@@ -74,10 +107,14 @@ const EmployerJobDetailsSubpage = ({ jobId, onBack, onOpenDispute }) => {
           displayStatus={details.displayStatus}
           isJobInProgress={details.isJobInProgress}
           isPendingPayment={isPendingPayment}
+          isJobCompleted={isJobCompleted}
+          areFundsReleased={areFundsReleased}
+          isReleasingFunds={isReleasingFunds}
           assignmentId={assignmentId}
           canOpenDispute={details.canOpenDispute}
           onBack={onBack}
           onMarkComplete={handleMarkAsCompleted}
+          onReleaseFunds={handleReleaseFunds}
           onOpenDispute={onOpenDispute}
           onPayEscrow={handlePayEscrow}
         />

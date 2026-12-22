@@ -104,15 +104,24 @@ export const useEmployerJobDetails = (jobId) => {
   };
 
   const status = (job?.status || "").toLowerCase();
-  const isJobInProgress = status === "in_progress" || status === "in progress";
-  const displayStatus = isJobInProgress ? "In Progress" : job?.status || "Posted";
+  const satisfactionStatus = String(
+    job?.assignment?.satisfactionStatus || job?.assignmentSatisfactionStatus || ""
+  ).toLowerCase();
+  const isJobCompleted =
+    ["completed", "complete"].includes(status) || satisfactionStatus === "satisfied";
+  const isJobInProgress = !isJobCompleted && (status === "in_progress" || status === "in progress");
+  const displayStatus = isJobCompleted
+    ? "Completed"
+    : isJobInProgress
+      ? "In Progress"
+      : job?.status || "Posted";
   const assignmentId = job?.assignment?.id || job?.assignmentId || job?.assignment_id || null;
   const canOpenDispute = Boolean(assignmentId) && ["completed", "complete"].includes(String(job?.status || "").toLowerCase());
 
   return {
     job, setJob, matchedPros, isLoading, isLoadingMatches, invitingId, loadError,
     messages, inputText, setInputText, handleSendMessage,
-    handleInviteProfessional, isJobInProgress, displayStatus,
+    handleInviteProfessional, isJobInProgress, isJobCompleted, displayStatus,
     assignmentId, canOpenDispute,
   };
 };

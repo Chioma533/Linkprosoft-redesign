@@ -6,8 +6,6 @@ import {
   FiCheckCircle,
 } from "react-icons/fi";
 import { toast } from "react-hot-toast";
-import wardrobeImg from "../../assets/images/progress_wardrobe.png";
-import tvStandImg from "../../assets/images/progress_tv_stand.png";
 import { useDashboardStore } from "../../store/dashboardStore";
 
 const jobApplication = {
@@ -307,22 +305,6 @@ const JobApplicationPage = ({ job = jobApplication, onBack, onApplied }) => {
                   <FiUploadCloud className="mb-1.5 h-6 w-6" />
                   <span className="text-xs font-medium">Upload image</span>
                 </button>
-
-                <div className="relative h-24 w-24 overflow-hidden rounded-xl border border-[#dfeaf0] bg-gray-100">
-                  <img
-                    src={wardrobeImg}
-                    alt="Portfolio sample 1"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-
-                <div className="relative h-24 w-24 overflow-hidden rounded-xl border border-[#dfeaf0] bg-gray-100">
-                  <img
-                    src={tvStandImg}
-                    alt="Portfolio sample 2"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
               </div>
             </div>
 

@@ -1,5 +1,6 @@
+import CaseIcon from "../../icons/CaseIcon.jsx";
 import React from "react";
-import { Briefcase, ExternalLink, Trash2 } from "lucide-react";
+import { ExternalLink, Trash2 } from "lucide-react";
 
 const ProfilePortfolio = ({ portfolio, onAdd, onDelete, highlightSection }) => (
   <section
@@ -45,7 +46,7 @@ const ProfilePortfolio = ({ portfolio, onAdd, onDelete, highlightSection }) => (
       </div>
     ) : (
       <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-100 bg-gray-50/50 py-12 text-center">
-        <Briefcase className="mb-2 h-7 w-7 text-[#016EA6]" />
+        <CaseIcon className="mb-2 h-7 w-7 text-[#016EA6]" />
         <h4 className="text-xs font-bold text-gray-800">Your Portfolio is Empty</h4>
         <p className="mt-0.5 text-[11px] font-medium text-gray-400">Add projects to showcase your work.</p>
       </div>

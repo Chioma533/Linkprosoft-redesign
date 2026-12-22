@@ -1,5 +1,5 @@
+import CaseIcon from "../../../components/icons/CaseIcon.jsx";
 import {
-  FiBriefcase,
   FiCheckCircle,
   FiClock,
   FiPlus,
@@ -49,7 +49,7 @@ const EmployerJobsDesktopPanel = ({
     </div>
 
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      <StatsCard title="All Jobs" value={totalAllJobs} icon={FiBriefcase} iconColor="text-blue-500" />
+      <StatsCard title="All Jobs" value={totalAllJobs} icon={CaseIcon} iconColor="text-blue-500" />
       <StatsCard title="Upcoming jobs" value={upcomingJobsCount} icon={FiClock} iconColor="text-orange-500" />
       <StatsCard title="Completed jobs" value={completedJobsCount} icon={FiCheckCircle} iconColor="text-green-500" />
       <StatsCard title="Cancelled jobs" value={cancelledJobsCount} icon={FiXCircle} iconColor="text-red-500" />

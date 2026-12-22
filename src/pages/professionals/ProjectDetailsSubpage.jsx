@@ -1,11 +1,9 @@
+import CaseIcon from "../../components/icons/CaseIcon.jsx";
 import React, { useCallback, useEffect, useState } from "react";
-import { FiMapPin, FiBriefcase, FiArrowLeft, FiAlertTriangle, FiSend, FiX } from "react-icons/fi";
+import { FiMapPin, FiArrowLeft, FiAlertTriangle, FiSend, FiUser, FiX } from "react-icons/fi";
 import { useDashboardStore } from "../../store/dashboardStore";
 import { formatCurrency } from "../../utils/formatCurrency";
 import ProjectModals from "../../components/ui/ProjectModals";
-import avatarImg from "../../assets/images/handyman.jfif";
-import workImg1 from "../../assets/images/IMG-20260704-WA0195.jpg";
-import workImg2 from "../../assets/images/IMG-20260704-WA0196.jpg";
 import { toast } from "react-hot-toast";
 import axiosInstance from "../../utils/axiosInstance";
 import { API_PATHS } from "../../utils/apiPaths";
@@ -13,15 +11,17 @@ import DisputeEvidenceUploader from "../../components/common/DisputeEvidenceUplo
 import mediaService from "../../api/services/mediaService";
 import disputeService from "../../api/services/disputeService";
 import { walletService } from "../../api/services/walletService";
+import { projectService } from "../../api/services/projectService";
 
 import { getAssignmentId, isPendingInvitation } from "../../utils/invitationHelpers";
 import { formatStatusLabel } from "../../utils/status";
 
 const ProjectDetailsSubpage = () => {
-  const { selectedJob, previousTab, setActiveTab, setSelectedJob, respondToInvitation } = useDashboardStore();
+  const { selectedJob, previousTab, setActiveTab, setSelectedJob, respondToInvitation, fetchMyJobs, fetchMetrics } = useDashboardStore();
   const assignmentId = selectedJob ? getAssignmentId(selectedJob) : null;
   const isInvitedAssignment = selectedJob ? isPendingInvitation(selectedJob) : false;
   const [respondingAction, setRespondingAction] = useState(null);
+  const [isMutatingAssignment, setIsMutatingAssignment] = useState(false);
   const [assignmentEscrow, setAssignmentEscrow] = useState(null);
   const [isEscrowLoading, setIsEscrowLoading] = useState(false);
   const [escrowError, setEscrowError] = useState("");
@@ -73,7 +73,7 @@ const ProjectDetailsSubpage = () => {
     return (
       <div className="py-20 px-4 rounded-3xl bg-white border border-gray-100/60 flex flex-col items-center justify-center text-center shadow-xs">
         <div className="text-[#016EA6] mb-3 flex items-center justify-center">
-          <FiBriefcase className="w-8 h-8" />
+          <CaseIcon className="w-8 h-8" />
         </div>
         <h3 className="text-base font-bold text-gray-900 mb-1">No Project Selected</h3>
         <p className="text-xs text-gray-400 max-w-sm mb-6">
@@ -213,6 +213,79 @@ const ProjectDetailsSubpage = () => {
     }
   };
 
+  const handleConfirmSubmit = async () => {
+    if (!assignmentId || isMutatingAssignment) {
+      if (!assignmentId) toast.error("No assignment found for this project.");
+      return;
+    }
+    setIsMutatingAssignment(true);
+    try {
+      const updated = await projectService.submitAssignment(assignmentId);
+      const nextStatus = updated?.status || "completed";
+      setSelectedJob({
+        ...selectedJob,
+        assignmentStatus: nextStatus,
+        status: nextStatus,
+        assignment: {
+          ...(selectedJob.assignment || {}),
+          ...(updated || {}),
+          id: assignmentId,
+          status: nextStatus,
+        },
+      });
+      await Promise.allSettled([fetchMyJobs(), fetchMetrics()]);
+      setActiveModal("success-submit");
+      toast.success("Project submitted for employer review.");
+    } catch (err) {
+      toast.error(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Unable to submit this project. Please try again."
+      );
+    } finally {
+      setIsMutatingAssignment(false);
+    }
+  };
+
+  const handleConfirmCancel = async () => {
+    if (!assignmentId || isMutatingAssignment) {
+      if (!assignmentId) toast.error("No assignment found for this project.");
+      return;
+    }
+    setIsMutatingAssignment(true);
+    try {
+      const updated = await projectService.cancelAssignment(assignmentId);
+      const nextStatus = updated?.status || "cancelled";
+      setSelectedJob({
+        ...selectedJob,
+        assignmentStatus: nextStatus,
+        status: nextStatus,
+        assignment: {
+          ...(selectedJob.assignment || {}),
+          ...(updated || {}),
+          id: assignmentId,
+          status: nextStatus,
+        },
+      });
+      await Promise.allSettled([fetchMyJobs(), fetchMetrics()]);
+      setActiveModal("success-cancel");
+      toast.success("Project cancelled.");
+    } catch (err) {
+      toast.error(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Unable to cancel this project. Please try again."
+      );
+    } finally {
+      setIsMutatingAssignment(false);
+    }
+  };
+
+  const assignmentStatusLower = String(
+    selectedJob.assignmentStatus || selectedJob.assignment?.status || selectedJob.status || ""
+  ).toLowerCase();
+  const isCompletedOrCancelled = ["completed", "cancelled", "rejected"].includes(assignmentStatusLower);
+
   return (
     <div className="space-y-8 animate-fade-in relative pb-10">
       {/* Back Navigation Bar */}
@@ -231,8 +304,8 @@ const ProjectDetailsSubpage = () => {
       {/* Top Header Card */}
       <div className="bg-white p-6 rounded-3xl border border-gray-100/50 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="flex flex-col sm:flex-row gap-5 items-start sm:items-center">
-          <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gray-50 overflow-hidden relative shrink-0 border border-gray-100">
-            <img src={workImg1} className="w-full h-full object-cover" alt="Job Cover" />
+          <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-[#EBF3FA] text-[#016EA6] flex items-center justify-center relative shrink-0 border border-gray-100">
+            <CaseIcon className="w-10 h-10" aria-hidden="true" />
           </div>
 
           <div className="space-y-2">
@@ -247,7 +320,7 @@ const ProjectDetailsSubpage = () => {
             </div>
             <div className="flex flex-wrap items-center gap-4 text-[10px] text-gray-400 font-semibold pt-1">
               <span className="flex items-center gap-1">
-                <FiBriefcase className="w-3.5 h-3.5 text-[#016EA6]" />
+                <CaseIcon className="w-3.5 h-3.5 text-[#016EA6]" />
                 <span>{job.client}</span>
               </span>
               <span className="flex items-center gap-1">
@@ -311,15 +384,17 @@ const ProjectDetailsSubpage = () => {
             <>
               <button
                 onClick={() => setActiveModal("confirm-submit")}
-                className="w-full bg-sky-50 hover:bg-[#016EA6] text-[#016EA6] hover:text-white py-2.5 px-4 rounded-full text-xs font-bold transition-all cursor-pointer text-center"
+                disabled={!assignmentId || isCompletedOrCancelled || isMutatingAssignment}
+                className="w-full bg-sky-50 hover:bg-[#016EA6] text-[#016EA6] hover:text-white py-2.5 px-4 rounded-full text-xs font-bold transition-all cursor-pointer text-center disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Submit Project
+                {assignmentStatusLower === "completed" ? "Submitted for Review" : "Submit Project"}
               </button>
               <button
                 onClick={() => setActiveModal("confirm-cancel")}
-                className="w-full bg-red-50 hover:bg-red-100 text-red-500 py-2.5 px-4 rounded-full text-xs font-bold transition-all cursor-pointer text-center"
+                disabled={!assignmentId || isCompletedOrCancelled || isMutatingAssignment}
+                className="w-full bg-red-50 hover:bg-red-100 text-red-500 py-2.5 px-4 rounded-full text-xs font-bold transition-all cursor-pointer text-center disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Cancel Project
+                {assignmentStatusLower === "cancelled" ? "Project Cancelled" : "Cancel Project"}
               </button>
               <button
                 onClick={() => setIsDisputeModalOpen(true)}
@@ -378,21 +453,13 @@ const ProjectDetailsSubpage = () => {
         <div className="lg:col-span-2 bg-white p-6 rounded-3xl border border-gray-100/50 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-gray-900">Proof of Work Gallery</h3>
-            <span className="text-xs font-semibold text-gray-400">4 Uploads</span>
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="rounded-2xl overflow-hidden aspect-video relative border border-gray-100 bg-slate-50 shadow-xs">
-              <img src={workImg1} className="w-full h-full object-cover" alt="Progress 1" />
-            </div>
-            <div className="rounded-2xl overflow-hidden aspect-video relative border border-gray-100 bg-slate-50 shadow-xs">
-              <img src={workImg2} className="w-full h-full object-cover" alt="Progress 2" />
-            </div>
-            <div className="rounded-2xl overflow-hidden aspect-video relative border border-gray-100 bg-slate-50 shadow-xs">
-              <img src={workImg1} className="w-full h-full object-cover" alt="Progress 3" />
-            </div>
-            <div className="rounded-2xl overflow-hidden aspect-video relative border border-gray-100 bg-slate-50 shadow-xs">
-              <img src={workImg2} className="w-full h-full object-cover" alt="Progress 4" />
-            </div>
+          <div className="rounded-2xl border border-dashed border-gray-200 bg-gray-50/60 px-4 py-10 text-center">
+            <CaseIcon className="mx-auto mb-2 h-6 w-6 text-gray-400" aria-hidden="true" />
+            <p className="text-xs font-semibold text-gray-600">No proof of work uploaded yet</p>
+            <p className="mt-1 text-[11px] text-gray-400">
+              Project photos shared by the client or professional will appear here.
+            </p>
           </div>
         </div>
 
@@ -401,7 +468,9 @@ const ProjectDetailsSubpage = () => {
             <h3 className="text-sm font-bold text-gray-900 mb-4">Project Communications</h3>
             <div className="flex items-center gap-3 border-b border-gray-50 pb-4 mb-4">
               <div className="w-9 h-9 rounded-full overflow-hidden shrink-0 border border-gray-100">
-                <img src={avatarImg} className="w-full h-full object-cover" alt="Avatar" />
+                <div className="flex h-full w-full items-center justify-center bg-[#EBF3FA] text-[#016EA6]">
+                  <FiUser className="h-4 w-4" aria-hidden="true" />
+                </div>
               </div>
               <div>
                 <h4 className="text-xs font-bold text-gray-800 leading-tight">{job.client}</h4>
@@ -506,9 +575,10 @@ const ProjectDetailsSubpage = () => {
       {/* Reusable Modal Dialogs */}
       <ProjectModals
         activeModal={activeModal}
-        onClose={() => setActiveModal(null)}
-        onConfirmSubmit={() => setActiveModal("success-submit")}
-        onConfirmCancel={() => setActiveModal("success-cancel")}
+        isSubmitting={isMutatingAssignment}
+        onClose={() => !isMutatingAssignment && setActiveModal(null)}
+        onConfirmSubmit={handleConfirmSubmit}
+        onConfirmCancel={handleConfirmCancel}
         onGoToWallet={() => { setActiveModal(null); setActiveTab("wallet"); }}
         onGoBackHome={() => { setActiveModal(null); setActiveTab("overview"); }}
         job={job}

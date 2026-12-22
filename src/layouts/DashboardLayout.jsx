@@ -1,9 +1,10 @@
+import CaseIcon from "../components/icons/CaseIcon.jsx";
 import React, { useEffect, useState } from "react";
 import DashboardSidebar from "../components/layout/DashboardSidebar";
 import DashboardNavbar from "../components/layout/DashboardNavbar";
 import { useDashboardStore } from "../store/dashboardStore";
 import { useAuthStore } from "../store/authStore";
-import { Home, Search, Briefcase, FileText, Wallet } from "lucide-react";
+import { Home, Search, FileText, Wallet } from "lucide-react";
 import { DashboardContentSkeleton } from "../components/common/preloader/DashboardLoadingScreen";
 
 const DashboardLayout = ({ children, pageIsLoading = false }) => {
@@ -114,14 +115,14 @@ const DashboardLayout = ({ children, pageIsLoading = false }) => {
             ? [
                 { id: "overview",              name: "Overview",     icon: Home     },
                 { id: "browse-professionals",  name: "Browse jobs",  icon: Search   },
-                { id: "manage-jobs",            name: "My Jobs",      icon: Briefcase},
+                { id: "manage-jobs",            name: "My Jobs",      icon: CaseIcon},
                 { id: "messages",              name: "Applications", icon: FileText },
                 { id: "wallet",                name: "Wallet",       icon: Wallet   },
               ]
             : [
                 { id: "overview",      name: "Overview",      icon: Home     },
                 { id: "browse-jobs",   name: "Browse jobs",   icon: Search   },
-                { id: "my-jobs",       name: "My Jobs",       icon: Briefcase},
+                { id: "my-jobs",       name: "My Jobs",       icon: CaseIcon},
                 { id: "applications",  name: "Applications",  icon: FileText },
                 { id: "wallet",        name: "Wallet",         icon: Wallet   },
               ]

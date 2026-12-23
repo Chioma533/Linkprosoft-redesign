@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FiChevronLeft, FiChevronRight, FiCreditCard, FiFileText, FiHome, FiMenu, FiSearch, FiX } from "react-icons/fi";
 import ThemeSwitcher from "../../../components/common/ThemeSwitcher";
-import Logo from "/temp_figma_mockups/linkprosoft-logo.png";
+import Logo from "../../../assets/images/linkprosoft-logo.webp";
 
 export const PublicProfessionalPagination = ({ currentPage, totalPages, onPageChange }) => {
   const pages = [];

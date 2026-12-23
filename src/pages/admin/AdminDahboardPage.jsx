@@ -13,7 +13,7 @@ import {
   ChevronDown,
   MessageSquare,
 } from "lucide-react";
-import Logo from "../../../public/temp_figma_mockups/linkprosoft-logo.png";
+import Logo from "../../assets/images/linkprosoft-logo.webp";
 import { useAuthStore } from "../../store/authStore";
 import { useDashboardStore } from "../../store/dashboardStore";
 import { Link, useLocation, useNavigate } from "react-router-dom";

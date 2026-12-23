@@ -5,7 +5,7 @@ import { FiChevronDown } from "react-icons/fi";
 import toast from "react-hot-toast";
 import axiosInstance from "../utils/axiosInstance";
 import { API_PATHS } from "../utils/apiPaths";
-import Logo from "/temp_figma_mockups/linkprosoft-logo.png";
+import Logo from "../assets/images/linkprosoft-logo.webp";
 
 /* ─── Design Tokens ────────────────────────────────────────── */
 const BG_IMAGE = "/temp_figma_mockups/Waitlsit-bg.png";

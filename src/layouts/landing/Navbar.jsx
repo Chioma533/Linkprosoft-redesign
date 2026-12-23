@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FiMenu, FiX } from "react-icons/fi";
-import Logo from "../../../public/temp_figma_mockups/linkprosoft-logo.png";
+import Logo from "../../assets/images/linkprosoft-logo.webp";
 
 import Button from "../../components/common/Button";
 import ThemeSwitcher from "../../components/common/ThemeSwitcher";

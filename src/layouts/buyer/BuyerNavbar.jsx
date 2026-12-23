@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FiMessageSquare, FiUser, FiChevronDown, FiLogOut, FiMenu, FiX, FiGrid } from "react-icons/fi";
-import Logo from "../../../public/temp_figma_mockups/linkprosoft-logo.png";
+import Logo from "../../assets/images/linkprosoft-logo.webp";
 import NotificationIcon from "../../components/icons/NotificationIcon";
 
 import { useAuthStore } from "../../store/authStore";

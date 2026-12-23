@@ -1,7 +1,8 @@
 import { motion } from "framer-motion";
 import { useEffect } from "react";
+import Logo from "../../../assets/images/linkprosoft-logo.webp";
 
-const LOGO_SRC = "/temp_figma_mockups/linkprosoft-logo.png";
+const LOGO_SRC = Logo;
 
 /* ─────────────────────────────────────────────
    Inline styles — keeps the animation
@@ -99,13 +100,12 @@ const Preloader = ({ onFinish }) => {
     >
       <div style={styles.inner}>
         {/* Logo */}
-        <motion.img
+        <img
           src={LOGO_SRC}
           alt="Linkprosoft"
           style={styles.logo}
-          initial={{ opacity: 0, scale: 0.75 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          loading="eager"
+          fetchPriority="high"
         />
 
         {/* Three pill loaders */}

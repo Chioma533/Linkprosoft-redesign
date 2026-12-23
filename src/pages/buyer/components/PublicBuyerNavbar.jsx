@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FiMenu, FiX } from "react-icons/fi";
 import ThemeSwitcher from "../../../components/common/ThemeSwitcher";
-import Logo from "/temp_figma_mockups/linkprosoft-logo.png";
+import Logo from "../../../assets/images/linkprosoft-logo.webp";
 
 const navLinks = [
   { id: "browse", label: "Browse Professionals", path: "/browse-professionals" },

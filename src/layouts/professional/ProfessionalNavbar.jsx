@@ -7,7 +7,7 @@ import {
 } from "react-icons/fi";
 import MessageIcon from "../../components/icons/Message02Icon";
 import NotificationIcon from "../../components/icons/NotificationIcon";
-import Logo from "/temp_figma_mockups/linkprosoft-logo.png";
+import Logo from "../../assets/images/linkprosoft-logo.webp";
 import { useAuthStore } from "../../store/authStore";
 import VerificationBadge from "../../components/common/VerificationBadge";
 import Avatar from "../../components/common/Avatar";

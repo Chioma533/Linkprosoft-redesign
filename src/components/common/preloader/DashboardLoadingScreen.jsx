@@ -33,8 +33,9 @@ import WalletSkeleton         from "./dashboard/WalletSkeleton";
 import ProfileSkeleton        from "./dashboard/ProfileSkeleton";
 import ChatSkeleton           from "./dashboard/ChatSkeleton";
 import GridPageSkeleton       from "./dashboard/GridPageSkeleton";
+import Logo                   from "../../../assets/images/linkprosoft-logo.webp";
 
-const LOGO_SRC    = "/temp_figma_mockups/linkprosoft-logo.png";
+const LOGO_SRC    = Logo;
 const PILL_DELAYS = ["0s", "0.35s", "0.7s"];
 
 /* ── Floating preloader card (same as in LoadingScreen.jsx) ─────────────── */
@@ -78,17 +79,14 @@ const FloatingPreloader = ({ onFinish }) => {
     <div style={floatingStyles.overlay}>
       <motion.div
         style={floatingStyles.card}
-        initial={{ opacity:0, scale:0.88, y:12 }}
-        animate={{ opacity:1, scale:1,    y:0  }}
         exit={{    opacity:0, scale:0.92, y:-8  }}
         transition={{ duration:0.45, ease:[0.22,1,0.36,1] }}
       >
-        <motion.img
+        <img
           src={LOGO_SRC} alt="Linkprosoft"
           style={floatingStyles.logo}
-          initial={{ opacity:0, scale:0.75 }}
-          animate={{ opacity:1, scale:1    }}
-          transition={{ duration:0.5, ease:[0.22,1,0.36,1] }}
+          loading="eager"
+          fetchPriority="high"
         />
         <motion.div
           style={floatingStyles.pillsWrapper}

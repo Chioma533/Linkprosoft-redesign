@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { FiBookmark, FiCheckCircle, FiZap } from "react-icons/fi";
+import { FiBookmark } from "react-icons/fi";
 import { Link } from "react-router-dom";
 
 const JobCard = ({ job, onApply, onSave, ...rest }) => {
@@ -66,9 +66,6 @@ const JobCard = ({ job, onApply, onSave, ...rest }) => {
   })();
 
   const budget = Number(currentJob?.budget || currentJob?.budgetMax || 0);
-  const matchScore = currentJob?.matchScore;
-  const isDirectSkillMatch = currentJob?.isDirectSkillMatch;
-
   const handleSave = () => {
     const nextSaved = !saved;
     setSaved(nextSaved);
@@ -134,32 +131,6 @@ const JobCard = ({ job, onApply, onSave, ...rest }) => {
             />
           </button>
         </div>
-
-        {/* Match Badge Banner if matchScore or skillMatch is computed */}
-        {(matchScore !== undefined || isDirectSkillMatch) && (
-          <div className="flex items-center gap-2">
-            {isDirectSkillMatch && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/50 rounded-full text-[10px] font-bold">
-                <FiCheckCircle className="w-3 h-3" />
-                <span>Skill Match</span>
-              </span>
-            )}
-            {matchScore !== undefined && matchScore > 0 && (
-              <span
-                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
-                  matchScore >= 80
-                    ? "bg-sky-50 text-[#016EA6] border-sky-200/60"
-                    : matchScore >= 60
-                    ? "bg-amber-50 text-amber-700 border-amber-200/60"
-                    : "bg-gray-50 text-gray-600 border-gray-200"
-                }`}
-              >
-                <FiZap className="w-3 h-3" />
-                <span>{matchScore}% Compatibility</span>
-              </span>
-            )}
-          </div>
-        )}
 
         <p className="text-xs text-gray-500 leading-relaxed line-clamp-3 flex-1">
           {description}

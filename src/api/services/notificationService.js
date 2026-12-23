@@ -185,15 +185,28 @@ export const notificationService = {
         }),
       ]);
 
-      const metricsData =
+      const metricsPayload =
         metricsRes.status === "fulfilled" ? metricsRes.value.data : {};
-      const perfData = perfRes.status === "fulfilled" ? perfRes.value.data : {};
+      const metricsData = metricsPayload?.data ?? metricsPayload ?? {};
+      const perfPayload = perfRes.status === "fulfilled" ? perfRes.value.data : {};
+      const perfData = perfPayload?.data ?? perfPayload ?? {};
+
+      const defaultTrend = { direction: "neutral", percentage: 0, period: "this week" };
+      const rawTrends = metricsData?.trends || {};
 
       return {
         earningsTotal:
           metricsData?.earningsTotal ??
           metricsData?.earnings_total ??
           metricsData?.totalEarnings ??
+          0,
+        activeJobsCount:
+          metricsData?.activeJobsCount ??
+          metricsData?.active_jobs_count ??
+          0,
+        pendingInvitationsCount:
+          metricsData?.pendingInvitationsCount ??
+          metricsData?.pending_invitations_count ??
           0,
         upcomingJobsCount:
           metricsData?.upcomingJobsCount ??
@@ -207,6 +220,12 @@ export const notificationService = {
           metricsData?.performancePercentage ??
           metricsData?.performance_percentage ??
           0,
+        trends: {
+          earnings: rawTrends.earnings || defaultTrend,
+          upcomingJobs: rawTrends.upcomingJobs || defaultTrend,
+          completedJobs: rawTrends.completedJobs || defaultTrend,
+          performance: rawTrends.performance || defaultTrend,
+        },
         responseRate:
           perfData?.responseRate ??
           perfData?.response_rate ??
@@ -229,11 +248,18 @@ export const notificationService = {
         "Live performance metrics endpoint not reachable:",
         error.message,
       );
+      const defaultTrend = { direction: "neutral", percentage: 0, period: "this week" };
       return {
         earningsTotal: 0,
         upcomingJobsCount: 0,
         completedJobsCount: 0,
         performancePercentage: 0,
+        trends: {
+          earnings: defaultTrend,
+          upcomingJobs: defaultTrend,
+          completedJobs: defaultTrend,
+          performance: defaultTrend,
+        },
         responseRate: 0,
         successRate: 0,
         averageRating: 0,

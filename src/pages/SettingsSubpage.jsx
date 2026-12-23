@@ -71,7 +71,7 @@ const SettingRow = ({ icon: Icon, label, description, statusBadge, onClick, icon
 const SettingSection = ({ title, children, id }) => (
   <section id={id}>
     <h2 className="mb-2 px-1 text-[12px] font-medium text-[#222]">{title}</h2>
-    <div className="overflow-hidden rounded-xl border border-[#E8E8E8] bg-white divide-y divide-[#EAEAEA]">
+    <div className="overflow-hidden rounded-xl border border-[var(--app-border)] bg-white divide-y divide-[var(--app-border)]">
       {children}
     </div>
   </section>
@@ -292,7 +292,7 @@ const SettingsSubpage = () => {
 
   return (
     <div className="mx-auto w-full max-w-[900px] space-y-5 pb-8 pt-3">
-      <div className="flex min-h-[54px] items-center justify-between gap-3 rounded-xl border border-[#E8E8E8] bg-white px-3">
+      <div className="flex min-h-[54px] items-center justify-between gap-3 rounded-xl border border-[var(--app-border)] bg-white px-3">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#E4F1F6] text-[#0879A8]">
             <Avatar
@@ -450,7 +450,7 @@ const SettingsSubpage = () => {
         />
       </SettingSection>
 
-      <div className="overflow-hidden rounded-xl border border-[#E8E8E8] bg-white">
+      <div className="overflow-hidden rounded-xl border border-[var(--app-border)] bg-white">
         <SettingRow
           icon={LogOut}
           label="Log out"

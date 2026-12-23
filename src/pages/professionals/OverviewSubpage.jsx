@@ -13,7 +13,7 @@ import { useAuthStore } from "../../store/authStore";
 import ProfileCompletionBanner from "../../components/professional/ProfileCompletionBanner";
 import { useExport } from "../../hooks/useExport";
 import OverviewWidgets from "./components/OverviewWidgets";
-import { partitionProfessionalJobs } from "../../utils/invitationHelpers";
+import { getAssignmentStatus, partitionProfessionalJobs } from "../../utils/invitationHelpers";
 
 const OverviewSubpage = () => {
   const navigate = useNavigate();
@@ -34,11 +34,12 @@ const OverviewSubpage = () => {
   const { threads = [], setActiveThread } = useMessagingStore();
   const { exportData } = useExport();
 
+  const defaultTrend = { direction: "neutral", percentage: 0, period: "this week" };
   const stats = [
-    { id: "earnings", title: "Earnings", value: formatCurrency(metrics?.earningsTotal ?? 0), icon: MoneyBag02Icon, iconColor: "text-blue-500", iconBg: "bg-blue-50" },
-    { id: "upcoming-jobs", title: "Upcoming jobs", value: String(metrics?.upcomingJobsCount ?? 0), icon: FiClock, iconColor: "text-orange-500", iconBg: "bg-orange-50" },
-    { id: "completed-jobs", title: "Completed jobs", value: String(metrics?.completedJobsCount ?? 0), icon: FiCheckCircle, iconColor: "text-green-500", iconBg: "bg-green-50" },
-    { id: "performance", title: "Performance", value: `${metrics?.performancePercentage ?? 0}%`, icon: FiStar, iconColor: "text-amber-500", iconBg: "bg-amber-50" },
+    { id: "earnings", title: "Earnings", value: formatCurrency(metrics?.earningsTotal ?? 0), icon: MoneyBag02Icon, iconColor: "text-blue-500", iconBg: "bg-blue-50", trend: metrics?.trends?.earnings || defaultTrend },
+    { id: "upcoming-jobs", title: "Upcoming jobs", value: String(metrics?.upcomingJobsCount ?? 0), icon: FiClock, iconColor: "text-orange-500", iconBg: "bg-orange-50", trend: metrics?.trends?.upcomingJobs || defaultTrend },
+    { id: "completed-jobs", title: "Completed jobs", value: String(metrics?.completedJobsCount ?? 0), icon: FiCheckCircle, iconColor: "text-green-500", iconBg: "bg-green-50", trend: metrics?.trends?.completedJobs || defaultTrend },
+    { id: "performance", title: "Performance", value: `${metrics?.performancePercentage ?? 0}%`, icon: FiStar, iconColor: "text-amber-500", iconBg: "bg-amber-50", trend: metrics?.trends?.performance || defaultTrend },
   ];
   const { pendingInvitations, contractedJobs } = useMemo(
     () => partitionProfessionalJobs(myJobs),
@@ -48,8 +49,12 @@ const OverviewSubpage = () => {
     pendingInvitations.length,
     Number(metrics?.pendingInvitationsCount ?? 0)
   );
-  const allActiveJobs = contractedJobs.filter((job) => {
-    const status = (job.assignmentStatus || job.status || "Active").toLowerCase();
+  const jobsWithAssignmentStatus = contractedJobs.map((job) => ({
+    ...job,
+    status: getAssignmentStatus(job) || job.status || "Active",
+  }));
+  const allActiveJobs = jobsWithAssignmentStatus.filter((job) => {
+    const status = String(job.status).toLowerCase();
     return status === "active" || status === "in progress" || status === "in_progress";
   });
   const activeJobs = allActiveJobs.filter((job) => {

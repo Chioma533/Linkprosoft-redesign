@@ -1,5 +1,5 @@
 import React from "react";
-import { FiTrendingUp, FiTrendingDown } from "react-icons/fi";
+import { FiTrendingUp, FiTrendingDown, FiMinus } from "react-icons/fi";
 
 const StatsCard = ({
   title,
@@ -9,19 +9,17 @@ const StatsCard = ({
   iconColor = "text-[#016EA6]",
   BgColor = "bg-white",
   flat = false,
-  trend = {
-    direction: "up",
-    percentage: 20,
-    period: "this week",
-  },
+  trend = null,
 }) => {
   const hasTrend = trend?.direction && trend?.percentage !== undefined;
-  const trendText = hasTrend ? `${trend.percentage}% ${trend.period}` : "";
+  const trendText = hasTrend ? `${trend.percentage}% ${trend.period || "this week"}` : "";
 
   const trendColor = hasTrend
     ? trend.direction === "down"
       ? "text-red-500"
-      : "text-green-500"
+      : trend.direction === "neutral"
+        ? "text-gray-400"
+        : "text-green-500"
     : "";
 
   return (
@@ -44,10 +42,12 @@ const StatsCard = ({
         <div
           className={`hidden sm:flex items-center gap-1.5 text-xs font-semibold mt-4 ${trendColor}`}
         >
-          {trend.direction === "up" ? (
-            <FiTrendingUp className="w-3.5 h-3.5" />
-          ) : (
+          {trend.direction === "down" ? (
             <FiTrendingDown className="w-3.5 h-3.5" />
+          ) : trend.direction === "neutral" ? (
+            <FiMinus className="w-3.5 h-3.5" />
+          ) : (
+            <FiTrendingUp className="w-3.5 h-3.5" />
           )}
 
           <span>{trendText}</span>

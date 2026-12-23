@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
-import { useLocation } from "react-router-dom";
+import React, { useEffect, useRef } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { useAuthStore } from "../store/authStore";
 import { useDashboardStore } from "../store/dashboardStore";
@@ -7,6 +7,8 @@ import { useMessagingStore } from "../store/messagingStore";
 import { socketManager } from "../utils/socketManager";
 import { SOCKET_EVENTS } from "../constants/messagingConstants";
 import { NOTIFICATION_CATEGORIES } from "../utils/notificationMapper";
+import { navigateToNotification } from "../utils/notificationNavigation";
+import NotificationToast from "../components/ui/NotificationToast";
 
 export const isNotificationForCurrentUser = (payload, currentUserId) => {
   if (!currentUserId) return false;
@@ -68,6 +70,8 @@ export const shouldSuppressRealtimeToast = ({
 
 export const useNotificationRealtime = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const navigateRef = useRef(navigate);
   const pathnameRef = useRef(location.pathname);
   const previousUserIdRef = useRef(null);
 
@@ -75,6 +79,10 @@ export const useNotificationRealtime = () => {
   const token = useAuthStore((state) => state.token);
   const userId = useAuthStore((state) => state.user?.id ?? state.user?.userId ?? null);
   const userRole = useAuthStore((state) => state.user?.role ?? null);
+
+  useEffect(() => {
+    navigateRef.current = navigate;
+  }, [navigate]);
 
   useEffect(() => {
     pathnameRef.current = location.pathname;
@@ -183,10 +191,35 @@ export const useNotificationRealtime = () => {
 
       if (!suppressToast) {
         const toastKey = `notif-${notification.id}-${notification.data?.messageCount ?? ""}`;
-        const summary = notification.body
-          ? `${notification.title} — ${notification.body}`
-          : notification.title;
-        toast(summary, { id: toastKey });
+        toast.custom(
+          (t) =>
+            React.createElement(NotificationToast, {
+              notification,
+              visible: t.visible,
+              onDismiss: () => toast.dismiss(t.id),
+              onView: () => {
+                toast.dismiss(t.id);
+                const latestDashboard = useDashboardStore.getState();
+                const latestMessaging = useMessagingStore.getState();
+                if (!notification.isRead && notification.id !== null && notification.id !== undefined) {
+                  latestDashboard.markNotificationRead(notification.id).catch(() => {});
+                }
+                navigateToNotification(notification, {
+                  role,
+                  navigate: navigateRef.current,
+                  locationPathname: pathnameRef.current,
+                  setActiveTab: latestDashboard.setActiveTab,
+                  setPreviousTab: latestDashboard.setPreviousTab,
+                  currentTab: latestDashboard.activeTab,
+                  setSelectedJob: latestDashboard.setSelectedJob,
+                  myJobs: latestDashboard.myJobs,
+                  setActiveThread: latestMessaging.setActiveThread,
+                  fallbackToNotificationsPage: true,
+                });
+              },
+            }),
+          { id: toastKey, duration: 6000 }
+        );
       }
     };
 

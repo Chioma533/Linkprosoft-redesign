@@ -32,6 +32,15 @@ test("partitionProfessionalJobs separates pending invitations from contracted jo
   assert.equal(getAssignmentId(jobs[1]), "a2");
   assert.equal(getAssignmentStatus(jobs[1]), "invited");
   assert.equal(isPendingInvitation(jobs[3]), false);
+
+  const completedAssignment = {
+    status: "in_progress",
+    assignment: { status: "completed" },
+  };
+  assert.equal(getAssignmentStatus(completedAssignment), "completed");
+  const overview = readFile("src/pages/professionals/OverviewSubpage.jsx");
+  assert.match(overview, /status: getAssignmentStatus\(job\) \|\| job\.status \|\| "Active"/);
+  assert.match(overview, /jobsWithAssignmentStatus\.filter/);
 });
 
 test("Professional dashboard invite flow removes dead 501 getAssignmentById call and adds invite UI", () => {

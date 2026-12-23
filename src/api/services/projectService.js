@@ -118,4 +118,26 @@ export const projectService = {
     );
     return response.data?.data ?? response.data;
   },
+
+  getAssignmentGallery: async (assignmentId) => {
+    const response = await axiosInstance.get(API_PATHS.ASSIGNMENTS.GALLERY(assignmentId));
+    const data = response.data?.data ?? response.data;
+    return data?.gallery ?? data?.items ?? (Array.isArray(data) ? data : []);
+  },
+
+  uploadAssignmentGalleryFile: async (assignmentId, file) => {
+    const formData = new FormData();
+    formData.append("files", file);
+    formData.append("stage", "progress");
+    formData.append("caption", file.name);
+    const response = await axiosInstance.post(
+      API_PATHS.ASSIGNMENTS.GALLERY(assignmentId),
+      formData,
+      { headers: { "Content-Type": "multipart/form-data" } }
+    );
+    const data = response.data?.data ?? response.data;
+    const uploaded = Array.isArray(data?.uploaded) ? data.uploaded[0] : data?.uploaded;
+    const galleryItem = Array.isArray(data?.gallery) ? data.gallery[0] : data?.gallery;
+    return uploaded ?? galleryItem ?? data;
+  },
 };

@@ -105,6 +105,7 @@ export const API_PATHS = {
     DECLINE_INVITATION: (id) => `/api/assignments/${encodeURIComponent(id)}/decline`,
     SUBMIT_ASSIGNMENT: (id) => `/api/assignments/${encodeURIComponent(id)}/submit`,
     CANCEL_ASSIGNMENT: (id) => `/api/assignments/${encodeURIComponent(id)}/cancel`,
+    GALLERY: (id) => `/api/assignments/${encodeURIComponent(id)}/gallery`,
   },
 
   APPLICATIONS: {

@@ -2,17 +2,11 @@ import React from "react";
 import StepBar from "../../common/StepBar";
 import ReviewRow from "../../common/ReviewRow";
 import NavButtons from "../../common/NavButtons";
-import { BUDGET_TYPES } from "../../../constants/jobTaxonomy";
 
 const Step3 = ({ data, onBack, onSubmit, onGoToStep, isSubmitting = false }) => {
-  const selectedBudgetType =
-    BUDGET_TYPES.find((t) => t.id === data.budgetType) || BUDGET_TYPES[0];
-
   const formatBudget = () => {
-    if (!data.budgetMin && !data.budgetMax) return "—";
-    const fmt = (v) => `₦${Number(v).toLocaleString("en-NG")}`;
-    const range = `${fmt(data.budgetMin)} – ${fmt(data.budgetMax)}`;
-    return `${range} • ${selectedBudgetType.badge}`;
+    if (!data.budget) return "—";
+    return `₦${Number(data.budget).toLocaleString("en-NG")}`;
   };
 
   const urgencyLabel = () => {
@@ -60,11 +54,6 @@ const Step3 = ({ data, onBack, onSubmit, onGoToStep, isSubmitting = false }) => 
         <ReviewRow
           label="Budget"
           value={formatBudget()}
-          onEdit={() => onGoToStep(2)}
-        />
-        <ReviewRow
-          label="Budget Type"
-          value={selectedBudgetType.label}
           onEdit={() => onGoToStep(2)}
         />
         <ReviewRow

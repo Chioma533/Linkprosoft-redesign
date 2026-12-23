@@ -8,7 +8,7 @@ export const jobService = {
    * @param {Object} jobData
    * @param {string} jobData.title - Job title (required)
    * @param {string} jobData.description - Job description (required)
-   * @param {string|number} [jobData.skillId] - Skill UUID / ID
+   * @param {string} [jobData.skillId] - Skill UUID
    * @param {number} [jobData.budget] - Budget amount
    * @param {string} [jobData.currency="NGN"] - Currency
    * @param {number} [jobData.durationDays=7] - Duration in days

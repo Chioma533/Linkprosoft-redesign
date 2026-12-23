@@ -14,9 +14,7 @@ const INITIAL_DATA = {
   skill: "",
   skillId: "",
   description: "",
-  budgetMin: "",
-  budgetMax: "",
-  budgetType: "workmanship",
+  budget: "",
   urgency: "",
   location: "",
 };
@@ -45,20 +43,11 @@ const PostJobWizard = ({ onClose, onSuccess }) => {
       else if (data.urgency === "This week") durationDays = 7;
       else if (data.urgency === "Flexible") durationDays = 14;
 
-      const isOther = data.category === "Other";
-      const effectiveCategory = isOther ? data.customCategory?.trim() : data.category;
-
       const payload = {
         title: data.title.trim(),
-        category: effectiveCategory,
-        isCustomCategory: isOther,
         skillId: data.skillId || undefined,
-        skillName: data.skill || undefined,
         description: data.description,
-        budgetMin: data.budgetMin ? Number(data.budgetMin) : undefined,
-        budgetMax: data.budgetMax ? Number(data.budgetMax) : undefined,
-        budget: data.budgetMax ? Number(data.budgetMax) : data.budgetMin ? Number(data.budgetMin) : undefined,
-        budgetType: data.budgetType || "workmanship",
+        budget: Number(data.budget),
         currency: "NGN",
         durationDays,
         location: data.location || undefined,

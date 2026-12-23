@@ -24,3 +24,22 @@ test("disputes and completion use the live assignment ID instead of the job ID",
   assert.match(detailsSource, /const assignmentId\s*=/);
   assert.match(detailsSource, /APPROVE_SATISFACTION\(assignmentId\)/);
 });
+
+test("employer project details show assignment progress and gate completion on the submitted assignment", async () => {
+  const detailsSource = await readFile(detailsPath, "utf8");
+  const overviewPath = new URL("../src/pages/employer/components/EmployerJobOverview.jsx", import.meta.url);
+  const overviewSource = await readFile(overviewPath, "utf8");
+  const progressPath = new URL("../src/pages/employer/components/EmployerProjectProgress.jsx", import.meta.url);
+  const progressSource = await readFile(progressPath, "utf8");
+  const modalPath = new URL("../src/pages/employer/components/EmployerCompletionModal.jsx", import.meta.url);
+  const modalSource = await readFile(modalPath, "utf8");
+
+  assert.match(detailsSource, /getWalletEscrows\(100,\s*assignmentId\)/);
+  assert.match(detailsSource, /needsCompletionApproval=\{details\.needsSatisfactionApproval\}/);
+  assert.match(overviewSource, /needsCompletionApproval/);
+  assert.match(progressSource, /Progress Gallery/);
+  assert.match(progressSource, /JobDiscussion/);
+  assert.match(modalSource, /Mark project as complete\?/);
+  assert.match(modalSource, /Project completed!/);
+  assert.match(overviewSource, /Escrow not funded/);
+});

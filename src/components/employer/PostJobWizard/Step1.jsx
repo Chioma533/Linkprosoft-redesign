@@ -9,8 +9,13 @@ import { jobService } from "../../../api/services/jobService";
 import {
   JOB_CATEGORIES,
   ALL_DEFAULT_SKILLS,
+  DEFAULT_SKILLS_BY_CATEGORY,
   getSkillsForCategory,
 } from "../../../constants/jobTaxonomy";
+
+const isUuid = (value) =>
+  typeof value === "string" &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 
 const Step1 = ({ data, onChange, onBack, onNext }) => {
   const [isSkillOpen, setIsSkillOpen] = useState(false);
@@ -23,7 +28,7 @@ const Step1 = ({ data, onChange, onBack, onNext }) => {
   const hasCategory = isOtherCategory
     ? Boolean(data.customCategory && data.customCategory.trim().length > 0)
     : Boolean(data.category);
-  const hasSkill = isOtherCategory ? true : Boolean(data.skill);
+  const hasSkill = isUuid(data.skillId);
   const canContinue = hasTitle && hasCategory && hasSkill;
 
   // Load skills catalog from backend
@@ -60,7 +65,12 @@ const Step1 = ({ data, onChange, onBack, onNext }) => {
     onChange("category", selectedCategory);
     // Reset skill and search whenever the category changes
     onChange("skill", "");
-    onChange("skillId", "");
+    onChange(
+      "skillId",
+      selectedCategory === "Other"
+        ? DEFAULT_SKILLS_BY_CATEGORY.Other[0].id
+        : "",
+    );
     setSkillSearch("");
     if (selectedCategory !== "Other") {
       onChange("customCategory", "");
@@ -128,10 +138,7 @@ const Step1 = ({ data, onChange, onBack, onNext }) => {
                 <WizardInput
                   placeholder="e.g. Tractor Driver, Conveyance Lawyer..."
                   value={data.skill || ""}
-                  onChange={(v) => {
-                    onChange("skill", v);
-                    onChange("skillId", "custom-other-skill");
-                  }}
+                  onChange={(v) => onChange("skill", v)}
                 />
               </div>
             </div>
@@ -210,13 +217,18 @@ const Step1 = ({ data, onChange, onBack, onNext }) => {
                 ) : (
                   filteredSkills.map((s) => {
                     const sName = s.name || s.title || s;
-                    const sId = s.id || s.skillId || s;
+                    const catalogId = s.id || s.skillId;
+                    const taxonomySkill = ALL_DEFAULT_SKILLS.find(
+                      (skill) => skill.name.toLowerCase() === String(sName).toLowerCase(),
+                    );
+                    const sId = isUuid(catalogId) ? catalogId : taxonomySkill?.id;
                     return (
                       <button
-                        key={sId}
+                        key={sId || sName}
                         type="button"
                         role="option"
                         aria-selected={data.skill === sName}
+                        disabled={!sId}
                         onClick={() => {
                           onChange("skill", sName);
                           onChange("skillId", sId);

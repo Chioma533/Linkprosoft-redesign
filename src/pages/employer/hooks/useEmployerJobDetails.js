@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { jobService } from "../../../api/services/jobService";
+import { projectService } from "../../../api/services/projectService";
 import { searchService } from "../../../api/services/searchService";
 import { calculateJobMatchScore } from "../../../utils/matchingEngine";
+import axiosInstance from "../../../utils/axiosInstance";
+import { API_PATHS } from "../../../utils/apiPaths";
 
 export const useEmployerJobDetails = (jobId) => {
   const [job, setJob] = useState(null);
@@ -11,14 +14,9 @@ export const useEmployerJobDetails = (jobId) => {
   const [isLoadingMatches, setIsLoadingMatches] = useState(false);
   const [invitingId, setInvitingId] = useState(null);
   const [loadError, setLoadError] = useState("");
-  const [messages, setMessages] = useState([{
-    id: 1,
-    sender: "System",
-    text: "Job created. Match algorithm is currently reviewing matching professionals.",
-    time: "Just now",
-    isMe: false,
-  }]);
-  const [inputText, setInputText] = useState("");
+  const [gallery, setGallery] = useState([]);
+  const [isGalleryLoading, setIsGalleryLoading] = useState(false);
+  const [galleryError, setGalleryError] = useState("");
 
   const loadJobData = useCallback(async () => {
     if (!jobId) {
@@ -32,6 +30,14 @@ export const useEmployerJobDetails = (jobId) => {
       const jobResponse = await jobService.getJobById(jobId);
       const jobData = jobResponse?.data || jobResponse;
       setJob(jobData);
+      const currentAssignmentId =
+        jobData?.assignment?.id || jobData?.assignmentId || jobData?.assignment_id;
+      if (currentAssignmentId) {
+        setMatchedPros([]);
+        setIsLoadingMatches(false);
+        return;
+      }
+
       setIsLoadingMatches(true);
       try {
         const matchesResponse = await jobService.getJobMatches(jobId);
@@ -70,19 +76,40 @@ export const useEmployerJobDetails = (jobId) => {
     loadJobData();
   }, [loadJobData]);
 
-  const handleSendMessage = (event) => {
-    event.preventDefault();
-    if (!inputText.trim()) return;
-    setMessages((current) => [...current, {
-      id: Date.now(),
-      sender: "You",
-      text: inputText,
-      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-      isMe: true,
-    }]);
-    setInputText("");
-    toast.success("Message sent!");
-  };
+  const assignmentId =
+    job?.assignment?.id || job?.assignmentId || job?.assignment_id || null;
+
+  useEffect(() => {
+    if (!assignmentId) {
+      setGallery([]);
+      setGalleryError("");
+      setIsGalleryLoading(false);
+      return undefined;
+    }
+
+    let active = true;
+    setIsGalleryLoading(true);
+    setGalleryError("");
+    projectService.getAssignmentGallery(assignmentId)
+      .then((items) => {
+        if (active) setGallery(items);
+      })
+      .catch((error) => {
+        if (active) {
+          setGallery([]);
+          setGalleryError(
+            error.response?.data?.message || error.message || "Unable to load project work.",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setIsGalleryLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [assignmentId]);
 
   const handleInviteProfessional = async (candidate) => {
     const professionalId = candidate.id || candidate.userId;
@@ -104,24 +131,31 @@ export const useEmployerJobDetails = (jobId) => {
   };
 
   const status = (job?.status || "").toLowerCase();
+  const assignmentStatus = String(
+    job?.assignment?.status || job?.assignmentStatus || "",
+  ).toLowerCase();
   const satisfactionStatus = String(
     job?.assignment?.satisfactionStatus || job?.assignmentSatisfactionStatus || ""
   ).toLowerCase();
-  const isJobCompleted =
-    ["completed", "complete"].includes(status) || satisfactionStatus === "satisfied";
-  const isJobInProgress = !isJobCompleted && (status === "in_progress" || status === "in progress");
+  const assignmentWorkCompleted =
+    assignmentStatus === "completed" || ["completed", "complete"].includes(status);
+  const needsSatisfactionApproval =
+    assignmentStatus === "completed" && satisfactionStatus !== "satisfied";
+  const isJobCompleted = assignmentWorkCompleted || satisfactionStatus === "satisfied";
+  const effectiveStatus = assignmentStatus || status;
+  const isJobInProgress =
+    !isJobCompleted && ["in_progress", "in progress"].includes(effectiveStatus);
   const displayStatus = isJobCompleted
     ? "Completed"
     : isJobInProgress
       ? "In Progress"
       : job?.status || "Posted";
-  const assignmentId = job?.assignment?.id || job?.assignmentId || job?.assignment_id || null;
-  const canOpenDispute = Boolean(assignmentId) && ["completed", "complete"].includes(String(job?.status || "").toLowerCase());
+  const canOpenDispute = Boolean(assignmentId) && needsSatisfactionApproval;
 
   return {
     job, setJob, matchedPros, isLoading, isLoadingMatches, invitingId, loadError,
-    messages, inputText, setInputText, handleSendMessage,
+    gallery, isGalleryLoading, galleryError,
     handleInviteProfessional, isJobInProgress, isJobCompleted, displayStatus,
-    assignmentId, canOpenDispute,
+    assignmentId, needsSatisfactionApproval, canOpenDispute,
   };
 };

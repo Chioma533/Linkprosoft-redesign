@@ -1,7 +1,11 @@
 import CaseIcon from "../../components/icons/CaseIcon.jsx";
-import React, { useCallback, useEffect, useState } from "react";
-import { FiMapPin, FiArrowLeft, FiAlertTriangle, FiSend, FiUser, FiX } from "react-icons/fi";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { FiMapPin, FiArrowLeft, FiAlertTriangle, FiSend, FiUser, FiUpload, FiX } from "react-icons/fi";
 import { useDashboardStore } from "../../store/dashboardStore";
+import { useMessaging } from "../../hooks/useMessaging";
+import { useMessagingStore } from "../../store/messagingStore";
+import { SOCKET_EVENTS } from "../../constants/messagingConstants";
+import { socketManager } from "../../utils/socketManager";
 import { formatCurrency } from "../../utils/formatCurrency";
 import ProjectModals from "../../components/ui/ProjectModals";
 import { toast } from "react-hot-toast";
@@ -16,10 +20,61 @@ import { projectService } from "../../api/services/projectService";
 import { getAssignmentId, isPendingInvitation } from "../../utils/invitationHelpers";
 import { formatStatusLabel } from "../../utils/status";
 
+const PROJECT_MEDIA_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+  "video/mp4",
+  "video/webm",
+  "video/quicktime",
+];
+const MAX_PROJECT_MEDIA_SIZE = 10 * 1024 * 1024;
+
+const getEmployerId = (job) => {
+  return (
+    job?.employerId || job?.employer_id || job?.clientId || job?.client_id ||
+    job?.assignment?.employerId || job?.assignment?.employer_id ||
+    job?.assignment?.clientId || job?.assignment?.client_id ||
+    job?.employer?.id || job?.employer?.userId || job?.employer?.user_id || job?.employer?.user?.id ||
+    job?.client?.id || job?.client?.userId || job?.client?.user_id || job?.client?.user?.id ||
+    job?.assignment?.employer?.id || job?.assignment?.employer?.userId ||
+    job?.assignment?.client?.id || job?.assignment?.client?.userId
+  );
+};
+
+const messageTime = (value) => {
+  if (!value) return "";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? ""
+    : date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+};
+
+const galleryMediaUrl = (item) => item?.url || item?.mediaUrl || item?.media_url || item?.media?.url;
+
 const ProjectDetailsSubpage = () => {
   const { selectedJob, previousTab, setActiveTab, setSelectedJob, respondToInvitation, fetchMyJobs, fetchMetrics } = useDashboardStore();
+  const {
+    currentUser,
+    loadThreads,
+    startConversation,
+    setActiveThread,
+    loadMessages,
+    sendMessage,
+    messages,
+    messagesLoading,
+    messagesError,
+    sendingMessage,
+  } = useMessaging();
   const assignmentId = selectedJob ? getAssignmentId(selectedJob) : null;
   const isInvitedAssignment = selectedJob ? isPendingInvitation(selectedJob) : false;
+  const employerId = getEmployerId(selectedJob);
+  const employerName =
+    selectedJob?.client?.fullName || selectedJob?.client?.name ||
+    selectedJob?.employer?.fullName || selectedJob?.employer?.name ||
+    selectedJob?.employerName || selectedJob?.client || "Direct Client";
+  const galleryInputRef = useRef(null);
   const [respondingAction, setRespondingAction] = useState(null);
   const [isMutatingAssignment, setIsMutatingAssignment] = useState(false);
   const [assignmentEscrow, setAssignmentEscrow] = useState(null);
@@ -33,14 +88,13 @@ const ProjectDetailsSubpage = () => {
   const [createdDisputeId, setCreatedDisputeId] = useState(null);
   const [isSubmittingDispute, setIsSubmittingDispute] = useState(false);
   const [chatMessage, setChatMessage] = useState("");
-  const [messagesList, setMessagesList] = useState([
-    {
-      id: 1,
-      sender: "me",
-      text: "Going well! I've just finished the main structure. Uploading photos now so you can take a look.",
-      time: "9:12 AM"
-    }
-  ]);
+  const [projectThreadId, setProjectThreadId] = useState(null);
+  const [isConversationLoading, setIsConversationLoading] = useState(false);
+  const [conversationError, setConversationError] = useState("");
+  const [gallery, setGallery] = useState([]);
+  const [isGalleryLoading, setIsGalleryLoading] = useState(false);
+  const [galleryError, setGalleryError] = useState("");
+  const [isUploadingProjectMedia, setIsUploadingProjectMedia] = useState(false);
 
   const loadAssignmentEscrow = useCallback(async () => {
     if (!assignmentId) {
@@ -68,6 +122,114 @@ const ProjectDetailsSubpage = () => {
   useEffect(() => {
     loadAssignmentEscrow();
   }, [loadAssignmentEscrow]);
+
+  useEffect(() => {
+    if (!assignmentId || isInvitedAssignment) {
+      setGallery([]);
+      setGalleryError("");
+      setIsGalleryLoading(false);
+      return undefined;
+    }
+
+    let cancelled = false;
+    setIsGalleryLoading(true);
+    setGalleryError("");
+    projectService.getAssignmentGallery(assignmentId)
+      .then((items) => {
+        if (!cancelled) setGallery(items);
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          setGalleryError(error?.response?.data?.message || error?.message || "Unable to load project files.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsGalleryLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [assignmentId, isInvitedAssignment]);
+
+  useEffect(() => {
+    if (!employerId || !currentUser?.id || isInvitedAssignment) {
+      setProjectThreadId(null);
+      setIsConversationLoading(false);
+      if (!isInvitedAssignment) setConversationError("Employer messaging is unavailable for this project.");
+      return undefined;
+    }
+
+    let cancelled = false;
+    let joinedThreadId = null;
+    setIsConversationLoading(true);
+    setConversationError("");
+
+    const openEmployerConversation = async () => {
+      try {
+        await loadThreads(currentUser.id);
+        if (cancelled) return;
+
+        const existingThread = useMessagingStore.getState().threads.find((thread) => {
+          const participantIds = [
+            thread.participant1Id,
+            thread.participant2Id,
+            thread.participant?.id,
+            thread.participant1?.id,
+            thread.participant2?.id,
+            ...(Array.isArray(thread.participants) ? thread.participants.map((participant) => participant.id) : []),
+          ];
+          return participantIds.some((id) => id != null && String(id) === String(employerId));
+        });
+        const thread = existingThread || await startConversation({
+          id: employerId,
+          fullName: employerName,
+        });
+        if (cancelled) return;
+        if (!thread?.id) throw new Error("Unable to open the employer conversation.");
+
+        setProjectThreadId(thread.id);
+        setActiveThread(thread.id);
+        socketManager.emit(SOCKET_EVENTS.JOIN_THREAD, { threadId: thread.id });
+        joinedThreadId = thread.id;
+        await loadMessages(thread.id, 1, currentUser.id);
+        if (cancelled) return;
+        await markConversationRead(thread.id);
+      } catch (error) {
+        if (!cancelled) {
+          setProjectThreadId(null);
+          setConversationError(error?.response?.data?.message || error?.message || "Unable to load project messages.");
+        }
+      } finally {
+        if (!cancelled) setIsConversationLoading(false);
+      }
+    };
+
+    const markConversationRead = async (threadId) => {
+      try {
+        await useMessagingStore.getState().markThreadAsRead(threadId);
+      } catch (error) {
+        toast.error(error?.response?.data?.message || "Unable to mark the conversation as read.");
+      }
+    };
+
+    openEmployerConversation();
+    return () => {
+      cancelled = true;
+      if (joinedThreadId) {
+        socketManager.emit(SOCKET_EVENTS.LEAVE_THREAD, { threadId: joinedThreadId });
+      }
+    };
+  }, [
+    employerId,
+    employerName,
+    currentUser?.id,
+    isInvitedAssignment,
+    loadThreads,
+    startConversation,
+    setActiveThread,
+    loadMessages,
+  ]);
 
   if (!selectedJob) {
     return (
@@ -137,19 +299,53 @@ const ProjectDetailsSubpage = () => {
         ? assignmentEscrow.status === "held" ? "Held in Escrow" : formatStatusLabel(assignmentEscrow.status)
         : isInvitedAssignment ? "Awaiting response" : "Awaiting funding";
 
-  const handleSendChatMessage = (e) => {
+  const handleSendChatMessage = async (e) => {
     e.preventDefault();
-    if (!chatMessage.trim()) return;
-    setMessagesList((prev) => [
-      ...prev,
-      {
-        id: Date.now(),
-        sender: "me",
-        text: chatMessage.trim(),
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    const content = chatMessage.trim();
+    if (!content) return;
+    if (!projectThreadId) {
+      toast.error(conversationError || "The employer conversation is not ready yet.");
+      return;
+    }
+    try {
+      await sendMessage(projectThreadId, content);
+      setChatMessage("");
+    } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || "Unable to send your message.");
+    }
+  };
+
+  const handleProjectMediaUpload = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!PROJECT_MEDIA_TYPES.includes(file.type)) {
+      toast.error("Choose a JPG, PNG, WebP, GIF, MP4, WebM, or MOV file.");
+      return;
+    }
+    if (file.size > MAX_PROJECT_MEDIA_SIZE) {
+      toast.error("Project photos and videos must be 10 MB or smaller.");
+      return;
+    }
+    if (!assignmentId) {
+      toast.error("This project is missing its assignment reference.");
+      return;
+    }
+
+    setIsUploadingProjectMedia(true);
+    try {
+      const uploaded = await projectService.uploadAssignmentGalleryFile(assignmentId, file);
+      if (uploaded && typeof uploaded === "object") {
+        setGallery((current) => [uploaded, ...current]);
+      } else {
+        setGallery(await projectService.getAssignmentGallery(assignmentId));
       }
-    ]);
-    setChatMessage("");
+      toast.success("Project work uploaded.");
+    } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || "Unable to upload project work.");
+    } finally {
+      setIsUploadingProjectMedia(false);
+    }
   };
 
   const handleOpenDispute = async (e) => {
@@ -285,6 +481,9 @@ const ProjectDetailsSubpage = () => {
     selectedJob.assignmentStatus || selectedJob.assignment?.status || selectedJob.status || ""
   ).toLowerCase();
   const isCompletedOrCancelled = ["completed", "cancelled", "rejected"].includes(assignmentStatusLower);
+  const projectMessages = messages.filter(
+    (message) => !message.threadId || String(message.threadId) === String(projectThreadId)
+  );
 
   return (
     <div className="space-y-8 animate-fade-in relative pb-10">
@@ -453,14 +652,56 @@ const ProjectDetailsSubpage = () => {
         <div className="lg:col-span-2 bg-white p-6 rounded-3xl border border-gray-100/50 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-gray-900">Proof of Work Gallery</h3>
+            <input
+              ref={galleryInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
+              className="hidden"
+              onChange={handleProjectMediaUpload}
+            />
+            <button
+              type="button"
+              onClick={() => galleryInputRef.current?.click()}
+              disabled={isUploadingProjectMedia}
+              className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#016EA6] hover:bg-[#015582] text-white text-xs font-bold rounded-full transition-colors cursor-pointer disabled:opacity-60"
+            >
+              <FiUpload className="w-3.5 h-3.5" />
+              {isUploadingProjectMedia ? "Uploading..." : "Upload work"}
+            </button>
           </div>
-          <div className="rounded-2xl border border-dashed border-gray-200 bg-gray-50/60 px-4 py-10 text-center">
-            <CaseIcon className="mx-auto mb-2 h-6 w-6 text-gray-400" aria-hidden="true" />
-            <p className="text-xs font-semibold text-gray-600">No proof of work uploaded yet</p>
-            <p className="mt-1 text-[11px] text-gray-400">
-              Project photos shared by the client or professional will appear here.
-            </p>
-          </div>
+          {gallery.length > 0 ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {gallery.map((item, index) => {
+                const url = galleryMediaUrl(item);
+                const mediaType = item?.mimeType || item?.contentType || item?.type || "";
+                const isVideo = mediaType.startsWith("video/") || /\.(mp4|webm|mov)(?:$|\?)/i.test(url || "");
+                return (
+                  <div key={item.id || item.mediaId || url || index} className="overflow-hidden rounded-xl border border-gray-100 bg-gray-50">
+                    {url && isVideo ? (
+                      <video src={url} controls className="w-full aspect-video object-cover" aria-label={item.caption || "Project work video"} />
+                    ) : url ? (
+                      <img src={url} alt={item.caption || "Project work"} className="w-full aspect-video object-cover" />
+                    ) : (
+                      <p className="p-3 text-xs text-gray-500">Media preview unavailable.</p>
+                    )}
+                    {item.caption && <p className="px-2 py-1.5 text-[10px] text-gray-500 truncate">{item.caption}</p>}
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-gray-200 bg-gray-50/60 px-4 py-10 text-center">
+              <CaseIcon className="mx-auto mb-2 h-6 w-6 text-gray-400" aria-hidden="true" />
+              <p className="text-xs font-semibold text-gray-600">
+                {isGalleryLoading ? "Loading project work..." : galleryError || "No proof of work uploaded yet"}
+              </p>
+              {!isGalleryLoading && !galleryError && (
+                <p className="mt-1 text-[11px] text-gray-400">
+                  Project photos shared by the client or professional will appear here.
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="bg-white p-6 rounded-3xl border border-gray-100/50 shadow-xs flex flex-col justify-between gap-6 min-h-[340px]">
@@ -478,14 +719,26 @@ const ProjectDetailsSubpage = () => {
               </div>
             </div>
             <div className="space-y-3 max-h-48 overflow-y-auto pr-1">
-              {messagesList.map((msg) => (
+              {isConversationLoading && (
+                <p className="text-[10px] font-semibold text-gray-400">Loading conversation...</p>
+              )}
+              {conversationError && !isConversationLoading && (
+                <p className="text-[10px] font-semibold text-red-500">{conversationError}</p>
+              )}
+              {messagesError && projectThreadId && (
+                <p className="text-[10px] font-semibold text-red-500">{messagesError}</p>
+              )}
+              {projectMessages.map((msg) => (
                 <div key={msg.id} className="flex flex-col items-start">
                   <div className="bg-gray-50 text-gray-800 text-xs px-4 py-2.5 rounded-2xl rounded-tl-none leading-relaxed max-w-[95%] font-medium">
-                    {msg.text}
+                    {msg.content || msg.message || msg.text}
                   </div>
-                  <span className="text-[8px] font-semibold text-gray-400 mt-1 px-1">{msg.time}</span>
+                  <span className="text-[8px] font-semibold text-gray-400 mt-1 px-1">{messageTime(msg.createdAt || msg.sentAt || msg.time)}</span>
                 </div>
               ))}
+              {!isConversationLoading && !conversationError && !messagesLoading && projectMessages.length === 0 && (
+                <p className="text-[10px] font-semibold text-gray-400">No messages yet. Send the employer an update.</p>
+              )}
             </div>
           </div>
 
@@ -494,11 +747,13 @@ const ProjectDetailsSubpage = () => {
               type="text"
               placeholder="Send project update to client..."
               value={chatMessage}
+              disabled={sendingMessage}
               onChange={(e) => setChatMessage(e.target.value)}
               className="w-full pl-4 pr-10 py-2.5 bg-gray-50 border border-gray-100 rounded-full text-xs outline-none focus:border-[#016EA6] focus:bg-white transition-all font-medium text-gray-800"
             />
             <button
               type="submit"
+              disabled={sendingMessage}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#016EA6] hover:text-[#061EA6] p-1 cursor-pointer"
             >
               <FiSend className="w-4 h-4" />

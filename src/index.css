@@ -161,36 +161,37 @@ body {
 .testimonials-section { background-color: var(--app-page); }
 .testimonials-card { background-color: var(--app-testimonial-surface); }
 
-/* Shared icon-only theme control and its compact menu. */
-.theme-switcher { position: relative; display: inline-flex; flex: 0 0 auto; z-index: 60; }
-.landing-nav-actions { position: relative; }
-.landing-theme-switcher { position: absolute; left: calc(100% + .5rem); top: 50%; transform: translateY(-50%); }
-.theme-switcher-trigger {
-  display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem;
-  padding: 0; border: 0; border-radius: 9999px; color: #64748b; background: transparent; cursor: pointer;
-  transition: color .16s ease, background-color .16s ease;
+/* First-visit theme preference popup. */
+.theme-first-visit-popup {
+  position: fixed; top: 1rem; right: 1rem; z-index: 100;
+  width: min(19rem, calc(100vw - 2rem)); padding: 1rem;
+  border: 1px solid var(--app-border); border-radius: 1rem;
+  background: var(--app-surface); color: var(--app-text);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, .18);
 }
-.theme-switcher-trigger:hover { color: #016ea6; background: rgba(100, 116, 139, .1); }
-.theme-switcher-trigger:focus-visible, .theme-switcher-option:focus-visible {
+.theme-first-visit-heading { margin-bottom: .75rem; }
+.theme-first-visit-label {
+  display: block; margin-bottom: .15rem; color: var(--app-text-secondary);
+  font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+}
+.theme-first-visit-heading h2 { font-size: 1rem; font-weight: 800; line-height: 1.35; }
+.theme-first-visit-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; }
+.theme-first-visit-option {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem;
+  min-height: 4.25rem; border: 1px solid var(--app-border); border-radius: .75rem;
+  color: var(--app-text-secondary); background: var(--app-surface); font-size: .78rem; font-weight: 700;
+  cursor: pointer; transition: border-color .16s ease, background-color .16s ease, color .16s ease;
+}
+.theme-first-visit-option:hover,
+.theme-first-visit-option.is-selected {
+  border-color: #0284c7; background: rgba(2, 132, 199, .08); color: #016ea6;
+}
+.theme-first-visit-option:focus-visible {
   outline: 2px solid #0284c7; outline-offset: 2px;
 }
-.theme-switcher-menu {
-  position: absolute; top: calc(100% + .45rem); right: 0; width: 10.5rem; padding: .35rem;
-  border: 1px solid var(--app-border); border-radius: .8rem; background: var(--app-surface); color: var(--app-text);
-  box-shadow: 0 12px 30px rgba(15, 23, 42, .16); opacity: 0; visibility: hidden; transform: translateY(-4px) scale(.98);
-  transform-origin: top right; transition: opacity .14s ease, transform .14s ease, visibility .14s;
-}
-.theme-switcher-menu.is-open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
-.theme-switcher-option {
-  display: flex; align-items: center; gap: .65rem; width: 100%; padding: .55rem .6rem; border: 0; border-radius: .55rem;
-  color: inherit; background: transparent; text-align: left; font-size: .875rem; cursor: pointer;
-}
-.theme-switcher-option:hover, .theme-switcher-option:focus-visible { background: rgba(100, 116, 139, .12); }
-.theme-switcher-check { margin-left: auto; color: #0284c7; }
-.auth-theme-switcher { position: fixed; top: 1rem; right: 1rem; z-index: 70; }
 
 @media (prefers-reduced-motion: reduce) {
-  .theme-switcher-trigger, .theme-switcher-menu { transition: none; }
+  .theme-first-visit-option { transition: none; }
 }
 
 /* Existing Tailwind neutral utilities are mapped to semantic tokens in dark mode.
@@ -322,8 +323,6 @@ body {
 :root[data-theme="dark"] [class~="hover:text-[#061EA6]"]:hover { color: #65bde7; }
 :root[data-theme="dark"] [stroke="#f3f4f6"],
 :root[data-theme="dark"] [stroke="#E5E7EB"] { stroke: var(--app-border); }
-:root[data-theme="dark"] .theme-switcher-trigger { color: var(--app-text-secondary); }
-:root[data-theme="dark"] .theme-switcher-trigger:hover { color: var(--app-text); }
 
 /* Admin-only dark colors follow the uploaded charcoal, cyan, and status-color references. */
 :root[data-theme="dark"] .admin-dashboard {

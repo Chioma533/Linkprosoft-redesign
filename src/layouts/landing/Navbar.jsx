@@ -4,7 +4,6 @@ import { FiMenu, FiX } from "react-icons/fi";
 import Logo from "../../assets/images/linkprosoft-logo.webp";
 
 import Button from "../../components/common/Button";
-import ThemeSwitcher from "../../components/common/ThemeSwitcher";
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -54,10 +53,9 @@ const Navbar = () => {
             </Button>
 
           </Link>
-          <ThemeSwitcher className="landing-theme-switcher" />
         </div>
 
-        {/* Mobile menu and theme controls */}
+        {/* Mobile menu */}
         <div className="md:hidden flex items-center gap-1">
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -67,7 +65,6 @@ const Navbar = () => {
           >
             {mobileMenuOpen ? <FiX className="text-2xl" /> : <FiMenu className="text-2xl" />}
           </button>
-          <ThemeSwitcher />
         </div>
       </div>
 

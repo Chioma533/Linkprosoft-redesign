@@ -1,87 +1,62 @@
-import { useEffect, useRef, useState } from "react";
-import { Check, Monitor, Moon, Sun, SunMoon } from "lucide-react";
+import { useState } from "react";
+import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "../../context/useTheme";
-
-const options = [
-  { value: "light", label: "Light", Icon: Sun },
-  { value: "dark", label: "Dark", Icon: Moon },
-  { value: "auto", label: "Auto", Icon: Monitor },
-];
 
 const ThemeSwitcher = ({ className = "" }) => {
   const { preference, setThemePreference } = useTheme();
-  const [open, setOpen] = useState(false);
-  const wrapperRef = useRef(null);
-  const triggerRef = useRef(null);
-  const optionRefs = useRef([]);
+  const [visible, setVisible] = useState(() => {
+    try {
+      return localStorage.getItem("linkprosoft-theme-prompt-seen") !== "true";
+    } catch {
+      return true;
+    }
+  });
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const onPointerDown = (event) => {
-      if (!wrapperRef.current?.contains(event.target)) setOpen(false);
-    };
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    optionRefs.current[options.findIndex((option) => option.value === preference)]?.focus();
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open, preference]);
+  if (!visible) return null;
 
-  const moveFocus = (event, currentIndex) => {
-    let nextIndex = currentIndex;
-    if (event.key === "ArrowDown" || event.key === "ArrowRight") nextIndex = (currentIndex + 1) % options.length;
-    else if (event.key === "ArrowUp" || event.key === "ArrowLeft") nextIndex = (currentIndex + options.length - 1) % options.length;
-    else if (event.key === "Home") nextIndex = 0;
-    else if (event.key === "End") nextIndex = options.length - 1;
-    else return;
-    event.preventDefault();
-    optionRefs.current[nextIndex]?.focus();
+  const chooseTheme = (value) => {
+    setThemePreference(value);
+    try {
+      localStorage.setItem("linkprosoft-theme-prompt-seen", "true");
+    } catch {
+      // The selected theme still works for this session.
+    }
+    setVisible(false);
   };
 
-  const ActiveIcon = preference === "light" ? Sun : preference === "dark" ? Moon : SunMoon;
+  const options = [
+    { value: "light", label: "Light", Icon: Sun },
+    { value: "dark", label: "Dark", Icon: Moon },
+    { value: "auto", label: "System", Icon: Monitor },
+  ];
 
   return (
-    <div className={`theme-switcher ${className}`} ref={wrapperRef}>
-      <button
-        ref={triggerRef}
-        type="button"
-        className="theme-switcher-trigger"
-        aria-label={`Theme preference: ${preference}. Change theme`}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        title={`Theme: ${preference}`}
-        onClick={() => setOpen((value) => !value)}
-      >
-        <ActiveIcon aria-hidden="true" size={18} strokeWidth={1.8} />
-      </button>
-      <div className={`theme-switcher-menu ${open ? "is-open" : ""}`} role="menu" aria-label="Theme preference">
-        {options.map(({ value, label, Icon }, index) => (
+    <aside
+      className={`theme-first-visit-popup ${className}`}
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="theme-popup-title"
+    >
+      <div className="theme-first-visit-heading">
+        <span className="theme-first-visit-label">Appearance</span>
+        <h2 id="theme-popup-title">Choose your theme</h2>
+      </div>
+      <div className="theme-first-visit-options" role="radiogroup" aria-label="Theme preference">
+        {options.map(({ value, label, Icon }) => (
           <button
             key={value}
-            ref={(element) => { optionRefs.current[index] = element; }}
             type="button"
-            role="menuitemradio"
+            role="radio"
             aria-checked={preference === value}
-            tabIndex={open ? 0 : -1}
-            className="theme-switcher-option"
-            onKeyDown={(event) => moveFocus(event, index)}
-            onClick={() => { setThemePreference(value); setOpen(false); triggerRef.current?.focus(); }}
+            className={`theme-first-visit-option ${preference === value ? "is-selected" : ""}`}
+            onClick={() => chooseTheme(value)}
           >
-            <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
+            <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
             <span>{label}</span>
-            {preference === value && <Check className="theme-switcher-check" size={15} aria-hidden="true" />}
           </button>
         ))}
       </div>
-    </div>
+    </aside>
   );
 };
 

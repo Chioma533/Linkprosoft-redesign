@@ -18,7 +18,6 @@ import { useAuthStore } from "../../store/authStore";
 import { useDashboardStore } from "../../store/dashboardStore";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import NotificationIcon from "../../components/icons/NotificationIcon";
-import ThemeSwitcher from "../../components/common/ThemeSwitcher";
 import {
   formatUnreadBadgeCount,
   getNotificationBellAriaLabel,
@@ -247,7 +246,6 @@ const AdminDahboardPage = () => {
 
           {/* Right Header Controls: Messages, Notifications, Profile Dropdown */}
           <div className="flex min-w-0 flex-nowrap items-center justify-self-end gap-1 sm:gap-2 md:gap-3">
-            <ThemeSwitcher />
             {/* Chat Icon */}
             <button className="admin-header-icon-button inline-flex w-9 h-9 shrink-0 items-center justify-center p-0 text-gray-500 hover:text-gray-800 rounded-xl transition-colors cursor-pointer border-none">
               <MessageSquare className="block w-[18px] h-[18px] stroke-[1.8]" />

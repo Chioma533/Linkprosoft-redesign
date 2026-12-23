@@ -29,6 +29,7 @@ import LegalPage from "./pages/LegalPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import { SESSION_EXPIRED_EVENT } from "./utils/sessionExpiry";
 import { useNotificationRealtime } from "./hooks/useNotificationRealtime";
+import ThemeSwitcher from "./components/common/ThemeSwitcher";
 
 const NotificationRealtimeBridge = () => {
   useNotificationRealtime();
@@ -88,6 +89,7 @@ const App = () => {
     <Router>
         <SessionExpiryHandler />
         <NotificationRealtimeBridge />
+        <ThemeSwitcher />
         <div className="app-shell min-h-screen bg-white text-gray-900 font-sans">
           <Routes>
             <Route path="/" element={<LandingPage />} />

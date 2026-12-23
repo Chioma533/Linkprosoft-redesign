@@ -1,5 +1,5 @@
-import React, { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import React, { useCallback, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import LoadingScreen from "../../components/common/preloader/LoadingScreen";
 import ProfessionalSearchBar from "../../components/buyer/ProfessionalSearchBar";
 import useBuyerProfessionals from "../../hooks/useBuyerProfessionals";
@@ -10,6 +10,7 @@ import PublicProfessionalResults from "./components/PublicProfessionalResults";
 
 const PublicBuyerScreen = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const initialFilters = {
     searchQuery: new URLSearchParams(location.search).get("q") || "",
     location: "",
@@ -32,12 +33,31 @@ const PublicBuyerScreen = () => {
     fetchProfessionals,
   } = useBuyerProfessionals(initialFilters);
 
+  const handleSearchApply = useCallback(
+    (newFilters) => {
+      handleApplyFilters(newFilters);
+      const nextParams = new URLSearchParams(location.search);
+      const trimmed = (newFilters.searchQuery || "").trim();
+      if (trimmed) {
+        nextParams.set("q", trimmed);
+      } else {
+        nextParams.delete("q");
+      }
+      const nextSearch = nextParams.toString();
+      const targetSearch = nextSearch ? `?${nextSearch}` : "";
+      if (location.search !== targetSearch) {
+        navigate({ pathname: location.pathname, search: targetSearch }, { replace: true });
+      }
+    },
+    [handleApplyFilters, location.pathname, location.search, navigate]
+  );
+
   useEffect(() => {
     const query = new URLSearchParams(location.search).get("q") || "";
-    if (filters.searchQuery !== query) {
-      handleApplyFilters({ ...filters, searchQuery: query });
-    }
-  }, [location.search, filters, handleApplyFilters]);
+    handleApplyFilters((prev) =>
+      prev.searchQuery === query ? prev : { ...prev, searchQuery: query }
+    );
+  }, [location.search, handleApplyFilters]);
 
   if (isInitialLoading || !minTimePassed) {
     return <LoadingScreen />;
@@ -70,7 +90,7 @@ const PublicBuyerScreen = () => {
         className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6"
       >
         <ProfessionalSearchBar
-          onApply={handleApplyFilters}
+          onApply={handleSearchApply}
           initialQuery={filters.searchQuery}
         />
       </section>

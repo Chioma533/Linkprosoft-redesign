@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { FiMenu, FiUser } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import DashboardNavbar from "../components/layout/DashboardNavbar";
-import ThemeSwitcher from "../components/common/ThemeSwitcher";
 import CommunityProfileSidebar from "../components/community/CommunityProfileSidebar";
 import CommunityMessagesSidebar from "../components/community/CommunityMessagesSidebar";
 import CommunityFeed from "../components/community/CommunityFeed";
@@ -125,7 +124,6 @@ const CommunityPage = () => {
             <button className="flex h-8 w-8 items-center justify-center text-[#1d1d1d]" aria-label="Open menu">
               <FiMenu className="h-5 w-5" />
             </button>
-            <ThemeSwitcher />
           </div>
           <h1 className="min-w-0 truncate text-base font-medium text-[#1d1d1d]">Community</h1>
           {profileAvatar ? (

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FiMenu, FiX } from "react-icons/fi";
-import ThemeSwitcher from "../../../components/common/ThemeSwitcher";
 import Logo from "../../../assets/images/linkprosoft-logo.webp";
 
 const navLinks = [
@@ -35,7 +34,6 @@ const PublicBuyerNavbar = () => {
           </div>
 
           <div className="hidden md:flex items-center gap-3">
-            <ThemeSwitcher />
             <Link to="/login" id="public-nav-login-btn" className="text-sm font-semibold text-gray-700 hover:text-[#016EA6] transition-colors px-4 py-2 rounded-full hover:bg-gray-50">Sign In</Link>
             <Link to="/signup" id="public-nav-signup-btn" className="text-sm font-bold text-white bg-[#016EA6] hover:bg-[#015a8c] transition-colors px-5 py-2 rounded-full shadow-sm">Get Started</Link>
           </div>
@@ -45,7 +43,6 @@ const PublicBuyerNavbar = () => {
               <button id="public-mobile-menu-btn" onClick={() => setMobileMenuOpen((open) => !open)} className="p-1.5 text-gray-600 hover:text-gray-900 transition-colors rounded-lg hover:bg-gray-50" aria-label="Toggle Menu">
                 {mobileMenuOpen ? <FiX className="w-6 h-6 text-gray-700" /> : <FiMenu className="w-6 h-6 text-gray-700" />}
               </button>
-              <ThemeSwitcher />
               <h1 className="text-base font-bold text-gray-900 tracking-tight">Browse Professionals</h1>
             </div>
             <div className="flex items-center gap-2">

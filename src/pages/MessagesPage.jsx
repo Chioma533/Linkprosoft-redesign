@@ -13,6 +13,18 @@ import { socketManager } from "../utils/socketManager";
 const initials = (name = "Conversation") => (name || "Conversation").split(" ").filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
 const colorIndex = (id = "") => [...id].reduce((total, char) => total + char.charCodeAt(0), 0) % 5;
 const displayTime = (value) => value ? new Date(value).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
+const participantAvatar = (participant = {}) =>
+  participant.avatarUrl ||
+  participant.avatar_url ||
+  participant.avatar ||
+  participant.profileImage ||
+  participant.profile_image ||
+  participant.profilePicture ||
+  participant.profile_picture ||
+  participant.profile?.avatarUrl ||
+  participant.profile?.avatar_url ||
+  participant.profile?.avatar ||
+  null;
 
 const MessagesPage = () => {
   const {
@@ -53,7 +65,7 @@ const MessagesPage = () => {
     const participant = thread.participant ?? {};
     const name = participant.fullName || "Conversation";
     return {
-      ...thread, sender: name, initials: initials(name), colorIdx: colorIndex(participant.id),
+      ...thread, sender: name, initials: initials(name), avatarUrl: participantAvatar(participant), colorIdx: colorIndex(participant.id),
       preview: thread.lastMessage || "No messages yet", time: displayTime(thread.lastMessageAt || thread.updatedAt),
       unread: Number(thread.unreadCount || 0), online: Boolean(onlineUsers[participant.id]),
     };

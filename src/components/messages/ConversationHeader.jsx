@@ -16,6 +16,8 @@ const ConversationHeader = ({ thread, onBackMobile }) => {
         </button>
         <ChatAvatar
           initials={thread.initials}
+          avatarUrl={thread.avatarUrl}
+          name={thread.sender}
           colorIdx={thread.colorIdx}
           online={thread.online}
           size="lg"

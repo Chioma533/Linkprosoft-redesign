@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useState } from "react";
 import { AVATAR_COLORS } from "../../constants/messagesData";
 
-const ChatAvatar = ({ initials, colorIdx = 0, online = false, size = "md" }) => {
+const ChatAvatar = ({ initials, avatarUrl, name = "", colorIdx = 0, online = false, size = "md" }) => {
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState(null);
   const sizeClasses =
     size === "sm"
       ? "w-9 h-9 text-xs"
@@ -15,9 +16,16 @@ const ChatAvatar = ({ initials, colorIdx = 0, online = false, size = "md" }) => 
       <div
         className={`${sizeClasses} ${
           AVATAR_COLORS[colorIdx % AVATAR_COLORS.length]
-        } rounded-full flex items-center justify-center font-bold`}
+        } rounded-full flex items-center justify-center font-bold overflow-hidden`}
       >
-        {initials}
+        {avatarUrl && failedAvatarUrl !== avatarUrl ? (
+          <img
+            src={avatarUrl}
+            alt={name}
+            className="h-full w-full rounded-full object-cover"
+            onError={() => setFailedAvatarUrl(avatarUrl)}
+          />
+        ) : initials}
       </div>
       {online && (
         <span

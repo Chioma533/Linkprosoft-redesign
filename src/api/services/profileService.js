@@ -14,6 +14,16 @@ export const profileService = {
     }
   },
 
+  getProfileByUserId: async (userId) => {
+    try {
+      const response = await axiosInstance.get(API_PATHS.PROFILE.GET_PROFILE_BY_USER_ID(userId));
+      return response.data?.data?.profile || response.data?.data || response.data || null;
+    } catch (error) {
+      console.warn("Failed to fetch user profile:", error.message);
+      return null;
+    }
+  },
+
   createMyProfile: async (payload) => {
     try {
       const response = await axiosInstance.post(API_PATHS.PROFILE.CREATE_PROFILE, payload);

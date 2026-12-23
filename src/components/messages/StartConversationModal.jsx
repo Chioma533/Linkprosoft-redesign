@@ -26,7 +26,12 @@ const StartConversationModal = ({ contacts, loading, onClose, onSelect }) => {
           {!loading && filteredContacts.length === 0 && <p className="py-8 text-center text-sm text-gray-400">No approved contacts found.</p>}
           {filteredContacts.map((contact, index) => <button key={contact.id} onClick={() => onSelect(contact)}
             className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-[#EBF3FA]">
-            <ChatAvatar initials={initials(contact.fullName)} colorIdx={index} />
+            <ChatAvatar
+              initials={initials(contact.fullName)}
+              avatarUrl={contact.avatarUrl || contact.avatar_url || contact.avatar || contact.profileImage || contact.profile_image}
+              name={contact.fullName}
+              colorIdx={index}
+            />
             <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-gray-800">{contact.fullName}</span><span className="block truncate text-xs text-gray-400">{contact.professionalType || contact.role}</span></span>
           </button>)}
         </div>

@@ -18,7 +18,7 @@ const MessageThreadItem = ({ thread, isActive, onClick, currentUserId, onAccept,
     }`}
   >
     <button onClick={onClick} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-      <ChatAvatar initials={thread.initials} colorIdx={thread.colorIdx} online={thread.online} />
+      <ChatAvatar initials={thread.initials} avatarUrl={thread.avatarUrl} name={thread.sender} colorIdx={thread.colorIdx} online={thread.online} />
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between">

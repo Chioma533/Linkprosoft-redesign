@@ -1,7 +1,29 @@
 import axiosInstance from "../../utils/axiosInstance";
 import { API_PATHS } from "../../utils/apiPaths";
+import { profileService } from "./profileService";
+import mediaService from "./mediaService";
 
 const dataOf = (response) => response.data?.data ?? response.data;
+const getAvatarUrl = (...sources) => {
+  for (const source of sources) {
+    const url =
+      source?.avatarUrl ||
+      source?.avatar_url ||
+      source?.avatar ||
+      source?.profileImage ||
+      source?.profile_image ||
+      source?.profilePicture ||
+      source?.profile_picture ||
+      source?.user?.avatarUrl ||
+      source?.user?.avatar_url ||
+      source?.user?.avatar ||
+      source?.profile?.avatarUrl ||
+      source?.profile?.avatar_url ||
+      source?.profile?.avatar;
+    if (typeof url === "string" && url.trim()) return url;
+  }
+  return null;
+};
 
 export const messagingService = {
   async createThread(participantId) {
@@ -39,7 +61,33 @@ export const messagingService = {
     return dataOf(await axiosInstance.patch(API_PATHS.MESSAGING.THREAD_READ(threadId)));
   },
   async getUserInfo(userId) {
-    return dataOf(await axiosInstance.get(API_PATHS.MESSAGING.USER_INFO(userId)));
+    const userInfo = dataOf(await axiosInstance.get(API_PATHS.MESSAGING.USER_INFO(userId)));
+    const profile = await profileService.getProfileByUserId(userId);
+    let avatarUrl = getAvatarUrl(userInfo, profile);
+    const avatarMediaId =
+      userInfo?.avatarMediaId ||
+      userInfo?.avatar_media_id ||
+      userInfo?.user?.avatarMediaId ||
+      userInfo?.user?.avatar_media_id ||
+      userInfo?.profile?.avatarMediaId ||
+      userInfo?.profile?.avatar_media_id ||
+      profile?.avatarMediaId ||
+      profile?.avatar_media_id;
+
+    if (!avatarUrl && avatarMediaId) {
+      try {
+        avatarUrl = await mediaService.getUrl(avatarMediaId);
+      } catch (error) {
+        console.warn("Failed to load message participant avatar:", error.message);
+      }
+    }
+
+    return {
+      ...profile,
+      ...userInfo,
+      avatarUrl,
+      avatar: avatarUrl,
+    };
   },
   async getApprovedContacts(limit = 50) {
     const data = dataOf(await axiosInstance.get(API_PATHS.MESSAGING.APPROVED_CONTACTS, { params: { limit } }));

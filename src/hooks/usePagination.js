@@ -11,19 +11,29 @@ export const usePagination = (items = [], initialLimit = 9) => {
   useEffect(() => {
     const totalPages = Math.max(1, Math.ceil(items.length / pagination.limit));
 
-    setPagination((prev) => ({
-      ...prev,
-      page: 1,
-      totalPages,
-      totalItems: items.length,
-    }));
+    setPagination((prev) => {
+      if (
+        prev.page === 1 &&
+        prev.totalPages === totalPages &&
+        prev.totalItems === items.length
+      ) {
+        return prev;
+      }
+
+      return {
+        ...prev,
+        page: 1,
+        totalPages,
+        totalItems: items.length,
+      };
+    });
   }, [items, pagination.limit]);
 
   const currentItems = useMemo(() => {
     const start = (pagination.page - 1) * pagination.limit;
 
     return items.slice(start, start + pagination.limit);
-  }, [items, pagination]);
+  }, [items, pagination.page, pagination.limit]);
 
   const handlePageChange = (page) => {
     setPagination((prev) => ({

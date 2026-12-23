@@ -48,7 +48,7 @@ After Paystack returns, the frontend verifies the reference and removes stored c
 
 ### Employer: job dashboard → completion / dispute
 
-`src/hooks/useEmployerOverview.js` calculates `escrowTotal` by summing budgets for jobs whose status text contains “escrow.” It does not read an authoritative escrow balance. `src/pages/employer/components/EmployerJobOverview.jsx` labels the job “Escrow Funded & Protected” and displays the full job budget. The completion path updates satisfaction and optimistically updates local state; it must not be presented as proof that funds were released.
+`src/hooks/useEmployerOverview.js` calculates `escrowTotal` by summing budgets for jobs whose status text contains “escrow.” It does not read an Money held. `src/pages/employer/components/EmployerJobOverview.jsx` labels the job “Escrow Funded & Protected” and displays the full job budget. The completion path updates satisfaction and optimistically updates local state; it must not be presented as proof that funds were released.
 
 `src/pages/employer/EmployerOpenDisputeSubpage.jsx` obtains an assignment ID and calls the assignment dispute endpoint, then attaches uploaded evidence. Requested refund value is stored only in notes, not submitted as an approved refund instruction. Its notice says filing locks escrow and resolution typically takes 3–5 business days; these statements require backend policy/state confirmation before being represented as guarantees.
 

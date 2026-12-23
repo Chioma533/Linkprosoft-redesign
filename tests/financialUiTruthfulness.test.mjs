@@ -52,6 +52,15 @@ test("employer escrow checkout uses the wallet confirmation API and charges only
   assert.match(view, /No additional employer fee is charged/);
 });
 
+test("employer active jobs use assignment status and exclude completed assignments", async () => {
+  const hook = await readFile("src/hooks/useEmployerOverview.js", "utf8");
+
+  assert.match(hook, /item\.assignment\?\.status \|\| item\.assignmentStatus \|\| item\.status/);
+  assert.match(hook, /const completedJobs = employerJobs\.filter/);
+  assert.match(hook, /return activeJobs\.filter/);
+  assert.match(hook, /normalizedStatus === "completed" \? "Release Funds"/);
+});
+
 test("wallet does not derive balances from raw payment history", async () => {
   const hook = await readFile("src/hooks/useWalletData.js", "utf8");
   const overview = await readFile("src/pages/professionals/components/WalletOverview.jsx", "utf8");

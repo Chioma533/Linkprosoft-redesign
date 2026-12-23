@@ -1,5 +1,5 @@
 import CaseIcon from "../../components/icons/CaseIcon.jsx";
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import {
   FiSearch,
   FiFilter,
@@ -79,7 +79,7 @@ const MyJobsSubpage = () => {
     [myJobs]
   );
 
-  const normalizeJobItem = (job, idx) => ({
+  const normalizeJobItem = useCallback((job, idx) => ({
     ...job,
     id: job.id || idx + 1,
     assignmentId: getAssignmentId(job),
@@ -90,10 +90,16 @@ const MyJobsSubpage = () => {
     budget: Number(job.assignment?.acceptedBudget ?? job.budget ?? job.totalAmount ?? job.agreedAmount ?? 0),
     status: job.assignmentStatus || job.assignment?.status || job.status || "Active",
     schedule: job.schedule || job.datePosted || job.createdAt || "In Progress",
-  });
+  }), []);
 
-  const normalizedInvitations = pendingInvitations.map(normalizeJobItem);
-  const normalizedJobs = contractedJobs.map(normalizeJobItem);
+  const normalizedInvitations = useMemo(
+    () => pendingInvitations.map(normalizeJobItem),
+    [pendingInvitations, normalizeJobItem],
+  );
+  const normalizedJobs = useMemo(
+    () => contractedJobs.map(normalizeJobItem),
+    [contractedJobs, normalizeJobItem],
+  );
 
   const handleInvitationResponse = async (job, decision) => {
     const assignmentId = getAssignmentId(job);

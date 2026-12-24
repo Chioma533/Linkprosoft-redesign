@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { FiMenu, FiX } from "react-icons/fi";
 import Logo from "../../assets/images/linkprosoft-logo.webp";
 
@@ -7,10 +7,11 @@ import Button from "../../components/common/Button";
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { pathname } = useLocation();
 
   const navLinks = [
-    { name: "Categories", path: "/Categories" },
-    { name: "How it works", path: "/howItWorks" },
+    { name: "Categories", path: "/categories" },
+    { name: "How it works", path: "/how-it-works" },
     { name: "Browse works", path: "/works" },
   ];
 
@@ -29,7 +30,12 @@ const Navbar = () => {
             <Link
               key={link.name}
               to={link.path}
-              className="text-gray-600 font-medium hover:text-[#061EA6] transition-colors"
+              aria-current={pathname === link.path ? "page" : undefined}
+              className={`font-medium transition-colors ${
+                pathname === link.path
+                  ? "text-[var(--app-brand)]"
+                  : "text-gray-600 hover:text-[var(--app-brand)]"
+              }`}
             >
               {link.name}
             </Link>
@@ -76,7 +82,12 @@ const Navbar = () => {
               key={link.name}
               to={link.path}
               onClick={() => setMobileMenuOpen(false)}
-              className="text-gray-700 font-medium text-lg hover:text-[#061EA6] transition-colors"
+              aria-current={pathname === link.path ? "page" : undefined}
+              className={`text-lg font-medium transition-colors ${
+                pathname === link.path
+                  ? "text-[var(--app-brand)]"
+                  : "text-gray-700 hover:text-[var(--app-brand)]"
+              }`}
             >
               {link.name}
             </Link>

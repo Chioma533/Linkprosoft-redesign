@@ -1,9 +1,16 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import LandscapeImage from "../../assets/images/footerBg.jpg"; // The colorful landscape illustration
 
 const Footer = () => {
+  const [searchQuery, setSearchQuery] = useState("");
+  const navigate = useNavigate();
+
   const handleSearchSubmit = (e) => {
     e.preventDefault();
+    const query = searchQuery.trim();
+    if (!query) return;
+    navigate(`/browse-professionals?q=${encodeURIComponent(query)}`);
   };
 
   return (
@@ -31,6 +38,9 @@ const Footer = () => {
               >
                 <input
                   type="text"
+                  aria-label="Search for a professional"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search professional near you"
                   className="bg-blue border-none outline-none min-w-0 flex-1 pl-4 text-gray-500 placeholder-gray-500 text-sm md:text-base focus:ring-0 focus:outline-none"
                 />

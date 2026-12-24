@@ -1,4 +1,6 @@
 import LandingPage from "./pages/LandingPage";
+import CategoriesPage from "./pages/CategoriesPage";
+import HowItWorksPage from "./pages/HowItWorksPage";
 import Waitlist from "./pages/Waitlist";
 import DefaultBuyerScreen from "./pages/buyer/DefaultBuyerScreen";
 import DefaultProfessionalScreen from "./pages/professional/DefaultProfessionalScreen";
@@ -29,7 +31,6 @@ import LegalPage from "./pages/LegalPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import { SESSION_EXPIRED_EVENT } from "./utils/sessionExpiry";
 import { useNotificationRealtime } from "./hooks/useNotificationRealtime";
-import ThemeSwitcher from "./components/common/ThemeSwitcher";
 
 const NotificationRealtimeBridge = () => {
   useNotificationRealtime();
@@ -89,10 +90,11 @@ const App = () => {
     <Router>
         <SessionExpiryHandler />
         <NotificationRealtimeBridge />
-        <ThemeSwitcher />
         <div className="app-shell min-h-screen bg-white text-gray-900 font-sans">
           <Routes>
             <Route path="/" element={<LandingPage />} />
+            <Route path="/categories" element={<CategoriesPage />} />
+            <Route path="/how-it-works" element={<HowItWorksPage />} />
             <Route path="/waitlist" element={<Waitlist />} />
             <Route path="/signup" element={<SignupPage />} />
             <Route path="/login" element={<LoginPage />} />

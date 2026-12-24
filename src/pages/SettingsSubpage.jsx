@@ -13,11 +13,8 @@ import {
   Link2,
   LogOut,
   Mail,
-  Monitor,
   ShieldCheck,
-  Sun,
   SunMoon,
-  Moon,
   UserRound,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -25,7 +22,6 @@ import { useAuthStore } from "../store/authStore";
 import Avatar from "../components/common/Avatar";
 import MediaUploader from "../components/common/MediaUploader";
 import { useDashboardStore } from "../store/dashboardStore";
-import { useTheme } from "../context/useTheme";
 import ChangePasswordModal from "../components/settings/ChangePasswordModal";
 import LinkedAccountsModal from "../components/settings/LinkedAccountsModal";
 
@@ -130,48 +126,23 @@ const NotificationSwitch = ({
   />
 );
 
-const ThemePreferenceSetting = () => {
-  const { preference, setThemePreference } = useTheme();
-  const options = [
-    { value: "light", label: "Light", Icon: Sun },
-    { value: "dark", label: "Dark", Icon: Moon },
-    { value: "auto", label: "Default", Icon: Monitor },
-  ];
-
-  return (
-    <SettingRow
-      icon={SunMoon}
-      label="Theme"
-      iconClass="bg-[#FFF6E8] text-[#D28A21]"
-      trailing={
-        <div
-          role="group"
-          aria-label="Theme preference"
-          className="flex items-center rounded-full bg-[#F3F4F5] p-0.5"
-        >
-          {options.map(({ value, label, Icon }) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={preference === value}
-              aria-label={`${label} theme`}
-              title={`${label} theme`}
-              onClick={() => setThemePreference(value)}
-              className={`flex items-center gap-1 rounded-full px-2 py-1.5 text-[9px] transition-colors ${
-                preference === value
-                  ? "bg-[#0879A8] text-white"
-                  : "text-[#777] hover:bg-white"
-              }`}
-            >
-              <Icon className="h-3 w-3" />
-              <span>{label}</span>
-            </button>
-          ))}
-        </div>
-      }
-    />
-  );
-};
+const ThemePreferenceSetting = () => (
+  <SettingRow
+    icon={SunMoon}
+    label="Theme"
+    description="Theme switching is temporarily unavailable while dark mode is being improved."
+    iconClass="bg-[#FFF6E8] text-[#D28A21]"
+    trailing={
+      <span
+        role="status"
+        className="flex shrink-0 items-center gap-1 rounded-full bg-[#F3F4F5] px-2.5 py-1.5 text-[9px] text-[#777]"
+      >
+        <span className="h-1.5 w-1.5 rounded-full bg-[#D28A21]" aria-hidden="true" />
+        Light only
+      </span>
+    }
+  />
+);
 
 const SettingsSubpage = () => {
   const { user, logout } = useAuthStore();

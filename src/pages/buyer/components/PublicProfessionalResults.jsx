@@ -67,7 +67,7 @@ const PublicProfessionalResults = ({
                   user={{ ...professional, ...professional.user }}
                   isSelected={index === 0 && safeCurrentPage === 1}
                   onViewProfile={() => {
-                    const profilePath = getPublicProfilePath(professional.publicSlug);
+                    const profilePath = getPublicProfilePath(professional);
                     if (profilePath) navigate(profilePath);
                     else toast("Public profile for this user unavailable");
                   }}

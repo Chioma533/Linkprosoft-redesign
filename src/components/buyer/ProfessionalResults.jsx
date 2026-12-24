@@ -153,7 +153,7 @@ const ProfessionalResults = ({
                   isBookmarked={false}
                   isSelected={idx === 0 && safeCurrentPage === 1}
                   onViewProfile={() => {
-                    const profilePath = getPublicProfilePath(pro.publicSlug);
+                    const profilePath = getPublicProfilePath(pro);
                     if (profilePath) navigate(profilePath);
                     else toast("Public profile for this user unavailable");
                   }}

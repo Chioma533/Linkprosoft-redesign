@@ -161,9 +161,7 @@ const useTrendingProfessionals = () => {
   };
 
   const handleViewProfile = (professional) => {
-    const profilePath = getPublicProfilePath(
-      professional.publicSlug || professional.public_slug,
-    );
+    const profilePath = getPublicProfilePath(professional);
     if (profilePath) navigate(profilePath);
     else toast("Public profile for this professional is unavailable");
   };

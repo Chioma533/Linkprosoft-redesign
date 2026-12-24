@@ -11,3 +11,13 @@ test("does not create a public route without a slug", () => {
   assert.equal(getPublicProfilePath(null), null);
   assert.equal(getPublicProfilePath("  "), null);
 });
+
+test("resolves public slug fields from professional search records", () => {
+  assert.equal(getPublicProfilePath({ publicSlug: "jane-doe" }), "/jane-doe");
+  assert.equal(getPublicProfilePath({ public_slug: "jane-doe" }), "/jane-doe");
+  assert.equal(getPublicProfilePath({ slug: "jane-doe" }), "/jane-doe");
+  assert.equal(
+    getPublicProfilePath({ user: { profile: { slug: "jane-doe" } } }),
+    "/jane-doe",
+  );
+});

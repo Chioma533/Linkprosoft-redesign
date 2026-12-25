@@ -507,49 +507,47 @@ const ProjectDetailsSubpage = () => {
       </div>
 
       {/* Top Header Card */}
-      <div className="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-3 rounded-3xl border border-gray-100/50 bg-white p-3 shadow-xs sm:grid-cols-[88px_minmax(0,1fr)_160px] sm:gap-5 sm:p-5">
+      <div className="grid grid-cols-[56px_minmax(0,1fr)_88px] items-center gap-2 rounded-3xl border border-gray-100/50 bg-white p-2.5 shadow-xs sm:grid-cols-[88px_minmax(0,1fr)_160px] sm:gap-5 sm:p-5">
         {job.image ? (
-          <img src={job.image} alt="" className="h-16 w-16 shrink-0 rounded-2xl border border-gray-100 object-cover sm:h-[88px] sm:w-[88px]" />
+          <img src={job.image} alt="" className="h-14 w-14 shrink-0 rounded-2xl border border-gray-100 object-cover sm:h-[88px] sm:w-[88px]" />
         ) : (
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-gray-100 bg-[#EBF3FA] text-[#016EA6] sm:h-[88px] sm:w-[88px]">
-            <CaseIcon className="h-8 w-8 sm:h-10 sm:w-10" aria-hidden="true" />
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-gray-100 bg-[#EBF3FA] text-[#016EA6] sm:h-[88px] sm:w-[88px]">
+            <CaseIcon className="h-7 w-7 sm:h-10 sm:w-10" aria-hidden="true" />
           </div>
         )}
 
-          <div className="min-w-0 space-y-1.5 sm:space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-sm font-bold leading-tight text-gray-900 sm:text-xl">{job.title}</h2>
-              <span className="px-2.5 py-0.5 bg-orange-50 text-orange-500 rounded-full font-bold text-[10px] uppercase">
-                {formatStatusLabel(job.status === "Active" ? "In Progress" : job.status)}
-              </span>
-            </div>
-            <div className="text-[10px] font-semibold text-gray-400 sm:text-xs">
-              <span>ID: {job.orderId} · {job.category}</span>
-            </div>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] font-semibold text-gray-400 sm:gap-4 sm:pt-1 sm:text-[10px]">
-              <span className="flex items-center gap-1">
-                <FiUser className="h-3 w-3 text-[#016EA6]" />
-                <span>{job.client}</span>
-              </span>
-              <span className="flex items-center gap-1">
-                <FiMapPin className="w-3.5 h-3.5 text-gray-400" />
-                <span>{job.location}</span>
-              </span>
-              <span className="flex items-center gap-1">
-                <span className="text-[#016EA6] font-bold text-xs">₦</span>
-                <span className="font-bold text-gray-800">{formatCurrency(job.budget)}</span>
-              </span>
-            </div>
+        <div className="min-w-0 space-y-1.5 sm:space-y-2">
+          <h2 className="text-sm font-bold leading-tight text-gray-900 sm:text-xl">{job.title}</h2>
+          <div className="text-[10px] font-semibold text-gray-400 sm:text-xs">
+            <span>ID: {job.orderId} · {job.category}</span>
           </div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] font-semibold text-gray-400 sm:gap-4 sm:pt-1 sm:text-[10px]">
+            <span className="flex items-center gap-1">
+              <FiUser className="h-3 w-3 text-[#016EA6]" />
+              <span>{job.client}</span>
+            </span>
+            <span className="flex items-center gap-1">
+              <FiMapPin className="w-3.5 h-3.5 text-gray-400" />
+              <span>{job.location}</span>
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="text-[#016EA6] font-bold text-xs">₦</span>
+              <span className="font-bold text-gray-800">{formatCurrency(job.budget)}</span>
+            </span>
+          </div>
+        </div>
 
-        <div className="col-span-2 flex min-w-[160px] flex-col gap-2.5 sm:col-span-1 sm:self-center">
+        <div className="flex min-w-0 flex-col gap-2 sm:min-w-[160px] sm:gap-2.5 sm:self-center">
+          <span className="w-full rounded-full bg-orange-50 px-1.5 py-1 text-center text-[8px] font-bold leading-tight text-orange-500 sm:px-2.5 sm:text-[10px]">
+            {formatStatusLabel(job.status === "Active" ? "In Progress" : job.status)}
+          </span>
           {isInvitedAssignment ? (
             <>
               <button
                 type="button"
                 disabled={Boolean(respondingAction)}
                 onClick={() => handleInvitationResponse("accept")}
-                className="w-full bg-[#016EA6] hover:bg-[#01507B] text-white py-2.5 px-4 rounded-full text-xs font-bold transition-all cursor-pointer text-center disabled:opacity-50"
+                className="w-full bg-[#016EA6] hover:bg-[#01507B] text-white py-2 px-1.5 rounded-full text-[8px] leading-tight font-bold transition-all cursor-pointer text-center disabled:opacity-50 sm:py-2.5 sm:px-4 sm:text-xs"
               >
                 {respondingAction === "accept" ? "Accepting..." : "Accept Invitation"}
               </button>
@@ -557,7 +555,7 @@ const ProjectDetailsSubpage = () => {
                 type="button"
                 disabled={Boolean(respondingAction)}
                 onClick={() => setConfirmingDecline(true)}
-                className="w-full bg-red-50 hover:bg-red-100 text-red-600 py-2.5 px-4 rounded-full text-xs font-bold transition-all cursor-pointer text-center disabled:opacity-50"
+                className="w-full bg-red-50 hover:bg-red-100 text-red-600 py-2 px-1.5 rounded-full text-[8px] leading-tight font-bold transition-all cursor-pointer text-center disabled:opacity-50 sm:py-2.5 sm:px-4 sm:text-xs"
               >
                 {respondingAction === "decline" ? "Declining..." : "Decline Invitation"}
               </button>
@@ -592,20 +590,20 @@ const ProjectDetailsSubpage = () => {
               <button
                 onClick={() => setActiveModal("confirm-submit")}
                 disabled={!assignmentId || isCompletedOrCancelled || isMutatingAssignment}
-                className="w-full bg-sky-50 hover:bg-[#016EA6] text-[#016EA6] hover:text-white py-2.5 px-4 rounded-full text-xs font-bold transition-all cursor-pointer text-center disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full bg-sky-50 hover:bg-[#016EA6] text-[#016EA6] hover:text-white py-2 px-1.5 rounded-full text-[8px] leading-tight font-bold transition-all cursor-pointer text-center disabled:opacity-50 disabled:cursor-not-allowed sm:py-2.5 sm:px-4 sm:text-xs"
               >
                 {assignmentStatusLower === "completed" ? "Submitted for Review" : "Submit Project"}
               </button>
               <button
                 onClick={() => setActiveModal("confirm-cancel")}
                 disabled={!assignmentId || isCompletedOrCancelled || isMutatingAssignment}
-                className="w-full bg-red-50 hover:bg-red-100 text-red-500 py-2.5 px-4 rounded-full text-xs font-bold transition-all cursor-pointer text-center disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full bg-red-50 hover:bg-red-100 text-red-500 py-2 px-1.5 rounded-full text-[8px] leading-tight font-bold transition-all cursor-pointer text-center disabled:opacity-50 disabled:cursor-not-allowed sm:py-2.5 sm:px-4 sm:text-xs"
               >
                 {assignmentStatusLower === "cancelled" ? "Project Cancelled" : "Cancel Project"}
               </button>
               <button
                 onClick={() => setIsDisputeModalOpen(true)}
-                className="w-full bg-amber-50 hover:bg-amber-100 text-amber-600 py-2.5 px-4 rounded-full text-xs font-bold transition-all cursor-pointer text-center"
+                className="w-full bg-amber-50 hover:bg-amber-100 text-amber-600 py-2 px-1.5 rounded-full text-[8px] leading-tight font-bold transition-all cursor-pointer text-center sm:py-2.5 sm:px-4 sm:text-xs"
               >
                 Open Dispute
               </button>

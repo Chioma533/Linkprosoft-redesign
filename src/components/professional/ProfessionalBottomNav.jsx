@@ -1,10 +1,10 @@
 import CaseIcon from "../icons/CaseIcon.jsx";
+import ApplicationIcon from "../icons/ApplicationIcon.jsx";
+import JobSearchIcon from "../icons/JobSearchIcon.jsx";
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   FiHome,
-  FiSearch,
-  FiFileText,
   FiCreditCard,
 } from "react-icons/fi";
 
@@ -31,7 +31,7 @@ const ProfessionalBottomNav = ({ activeTab = "browse-jobs" }) => {
     {
       id: "browse-jobs",
       label: "Browse jobs",
-      icon: FiSearch,
+      icon: JobSearchIcon,
       path: "/professional/home",
     },
     {
@@ -43,7 +43,7 @@ const ProfessionalBottomNav = ({ activeTab = "browse-jobs" }) => {
     {
       id: "applications",
       label: "Applications",
-      icon: FiFileText,
+      icon: ApplicationIcon,
       path: "/professional/dashboard",
     },
     {

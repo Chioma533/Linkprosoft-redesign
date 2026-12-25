@@ -1,4 +1,4 @@
-import CaseIcon from "../../components/icons/CaseIcon.jsx";
+import ApplicationIcon from "../../components/icons/ApplicationIcon.jsx";
 import { useMemo, useState } from "react";
 import { FiCheckCircle, FiClock, FiXCircle } from "react-icons/fi";
 import { useDashboardStore } from "../../store/dashboardStore";
@@ -47,7 +47,7 @@ const ApplicationsSubpage = () => {
   const stats = useMemo(() => {
     const count = (statuses) => normalizedApplications.filter((app) => statuses.includes(app.status.toLowerCase())).length;
     return [
-      { id: "application-sent", title: "Applications Sent", value: String(normalizedApplications.length), icon: CaseIcon, iconColor: "text-blue-500", iconBg: "bg-blue-50" },
+      { id: "application-sent", title: "Applications Sent", value: String(normalizedApplications.length), icon: ApplicationIcon, iconColor: "text-blue-500", iconBg: "bg-blue-50" },
       { id: "under-review", title: "Under Review", value: String(count(["under review", "pending", "submitted"])), icon: FiClock, iconColor: "text-orange-500", iconBg: "bg-orange-50" },
       { id: "accepted", title: "Accepted / Hired", value: String(count(["accepted", "hired", "approved"])), icon: FiCheckCircle, iconColor: "text-emerald-500", iconBg: "bg-emerald-50" },
       { id: "rejected", title: "Declined", value: String(count(["rejected", "declined"])), icon: FiXCircle, iconColor: "text-red-500", iconBg: "bg-red-50" },

@@ -20,7 +20,7 @@ const JobDiscussion = ({
   onInputChange,
   onSend,
 }) => (
-  <section className="flex min-h-[350px] flex-col overflow-hidden rounded-[22px] border border-gray-100 bg-white shadow-sm">
+  <section className="flex min-h-[350px] flex-col overflow-hidden rounded-[22px] border border-gray-100 bg-white md:bg-[#f9f9f9]">
     <header className="border-b border-gray-100 px-5 py-4">
       <h3 className="text-sm font-bold text-gray-900">Message box</h3>
       <div className="mt-3 flex items-center gap-3">
@@ -37,7 +37,7 @@ const JobDiscussion = ({
         </div>
       </div>
     </header>
-    <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50/60 p-4">
+    <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50/60 p-4 md:bg-[#f9f9f9]">
       {(isConversationLoading || messagesLoading) && (
         <p className="text-center text-[11px] font-medium text-gray-400">Loading conversation...</p>
       )}

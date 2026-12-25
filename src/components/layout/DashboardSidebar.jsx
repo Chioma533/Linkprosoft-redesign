@@ -4,7 +4,6 @@ import {
   Calendar,
   Bell,
   CheckSquare,
-  FileText,
   LifeBuoy,
   Search,
   Settings,
@@ -16,6 +15,7 @@ import Message02Icon from "../icons/Message02Icon";
 import CaseIcon from "../icons/CaseIcon";
 import TieIcon from "../icons/TieIcon";
 import WalletIcon from "../icons/WalletIcon";
+import ApplicationIcon from "../icons/ApplicationIcon.jsx";
 import Logo from "../../assets/images/linkprosoft-logo.webp";
 import { useAuthStore } from "../../store/authStore";
 import { useDashboardStore } from "../../store/dashboardStore";
@@ -90,7 +90,7 @@ const DashboardSidebar = ({ activeTab, onTabChange, isOpen, onClose }) => {
       ? [
           { id: "overview", name: "Overview", icon: HomeIcon },
           { id: "manage-jobs", name: "Manage jobs", icon: CaseIcon },
-          { id: "manage-applications", name: "Applications", icon: FileText, to: "/manage-jobs" },
+          { id: "manage-applications", name: "Applications", icon: ApplicationIcon, to: "/manage-jobs" },
           { id: "browse-professionals", name: "Browse Professionals", icon: TieIcon },
           { id: "messages", name: "Messages", icon: Message02Icon },
           { id: "wallet", name: "Wallet", icon: WalletIcon },
@@ -100,7 +100,7 @@ const DashboardSidebar = ({ activeTab, onTabChange, isOpen, onClose }) => {
           { id: "overview", name: "Overview", icon: HomeIcon },
           { id: "browse-jobs", name: "Browse jobs", icon: Search },
           { id: "my-jobs", name: "My jobs", icon: CaseIcon },
-          { id: "applications", name: "Applications", icon: FileText },
+          { id: "applications", name: "Applications", icon: ApplicationIcon },
           { id: "schedule", name: "Schedule", icon: Calendar },
           { id: "wallet", name: "Wallet", icon: WalletIcon },
           { id: "settings", name: "Settings", icon: Settings },

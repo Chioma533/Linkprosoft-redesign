@@ -1,4 +1,5 @@
-import { FiChevronDown, FiChevronRight, FiFileText, FiSearch } from "react-icons/fi";
+import { FiChevronDown, FiChevronRight, FiSearch } from "react-icons/fi";
+import ApplicationIcon from "../../../components/icons/ApplicationIcon.jsx";
 import MobileJobCard from "../../../components/ui/MobileJobCard";
 import SearchInput from "../../../components/filters/SearchInput";
 import FilterSelect from "../../../components/filters/FilterSelect";
@@ -48,7 +49,7 @@ const ApplicationsList = ({
             </table>
           </div>
           <div className="md:hidden space-y-4">{currentItems.map((app) => <MobileJobCard key={app.id} job={{ ...app, datePosted: app.appliedOn, status: ["under review", "pending", "submitted"].includes((app.status || "").toLowerCase()) ? "Pending" : ["accepted", "hired", "approved"].includes((app.status || "").toLowerCase()) ? "accepted" : "Cancelled" }} onViewDetails={() => onView(app)} />)}</div>
-        </> : <EmptyState icon={FiFileText} title="No Applications Found" description={search || categoryFilter || statusFilter ? "No proposals match your current filter parameters. Try clearing some filters." : "You haven't submitted proposals for any jobs yet. Browse open contracts in your area and submit your competitive bid."} actionLabel={search || categoryFilter || statusFilter ? "" : "Browse Open Jobs"} onAction={onBrowseJobs} secondaryActionLabel={search || categoryFilter || statusFilter ? "Reset Filters" : ""} onSecondaryAction={onResetFilters} className="my-4" />}
+        </> : <EmptyState icon={ApplicationIcon} title="No Applications Found" description={search || categoryFilter || statusFilter ? "No proposals match your current filter parameters. Try clearing some filters." : "You haven't submitted proposals for any jobs yet. Browse open contracts in your area and submit your competitive bid."} actionLabel={search || categoryFilter || statusFilter ? "" : "Browse Open Jobs"} onAction={onBrowseJobs} secondaryActionLabel={search || categoryFilter || statusFilter ? "Reset Filters" : ""} onSecondaryAction={onResetFilters} className="my-4" />}
       </div>
     </div>
     {currentItems.length > 0 && <Pagination pagination={pagination} onPageChange={onPageChange} />}

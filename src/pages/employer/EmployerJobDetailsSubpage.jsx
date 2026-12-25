@@ -275,53 +275,54 @@ const EmployerJobDetailsSubpage = ({ jobId, onBack, onOpenDispute }) => {
       {details.isLoading && <div className="rounded-3xl border border-gray-100 bg-white p-8 text-center text-sm text-gray-500">Loading project details...</div>}
       {!details.isLoading && details.loadError && <div className="rounded-3xl border border-rose-100 bg-rose-50 p-8 text-center"><p className="text-sm font-semibold text-rose-700">{details.loadError}</p><button type="button" onClick={onBack} className="mt-4 rounded-full bg-[#016EA6] px-6 py-2.5 text-xs font-bold text-white">Go to My Jobs</button></div>}
       {!details.isLoading && !details.loadError && <>
-        <EmployerJobOverview
-          job={details.job}
-          jobId={jobId}
-          displayStatus={details.displayStatus}
-          isJobInProgress={details.isJobInProgress}
-          isPendingPayment={isPendingPayment}
-          isJobCompleted={isJobCompleted}
-          needsCompletionApproval={details.needsSatisfactionApproval}
-          areFundsReleased={areFundsReleased}
-          escrowAvailability={escrowAvailability}
-          escrowPosition={escrowPosition}
-          gallery={details.gallery}
-          onRetryEscrowCheck={() => setEscrowCheckAttempt((attempt) => attempt + 1)}
-          isReleasingFunds={isReleasingFunds}
-          assignmentId={assignmentId}
-          canOpenDispute={details.canOpenDispute}
-          onBack={onBack}
-          onMarkComplete={openCompletionModal}
-          onReleaseFunds={handleReleaseFunds}
-          onOpenDispute={onOpenDispute}
-          onPayEscrow={handlePayEscrow}
-        />
-        {assignmentId ? (
-          <EmployerProjectProgress
+        <div className="md:space-y-6 md:rounded-[28px] md:bg-white md:p-6">
+          <EmployerJobOverview
+            job={details.job}
+            jobId={jobId}
+            displayStatus={details.displayStatus}
+            isJobInProgress={details.isJobInProgress}
+            isPendingPayment={isPendingPayment}
+            isJobCompleted={isJobCompleted}
+            needsCompletionApproval={details.needsSatisfactionApproval}
+            areFundsReleased={areFundsReleased}
+            escrowAvailability={escrowAvailability}
+            escrowPosition={escrowPosition}
             gallery={details.gallery}
-            isGalleryLoading={details.isGalleryLoading}
-            galleryError={details.galleryError}
-            professionalName={professionalName}
-            currentUserId={currentUser?.id}
-            messages={projectMessages}
-            messagesLoading={messagesLoading}
-            messagesError={messagesError}
-            conversationError={conversationError}
-            isConversationLoading={isConversationLoading}
-            sendingMessage={sendingMessage}
-            inputText={chatMessage}
-            onInputChange={setChatMessage}
-            onSend={handleSendChatMessage}
+            onRetryEscrowCheck={() => setEscrowCheckAttempt((attempt) => attempt + 1)}
+            isReleasingFunds={isReleasingFunds}
+            assignmentId={assignmentId}
+            canOpenDispute={details.canOpenDispute}
+            onMarkComplete={openCompletionModal}
+            onReleaseFunds={handleReleaseFunds}
+            onOpenDispute={onOpenDispute}
+            onPayEscrow={handlePayEscrow}
           />
-        ) : (
-          <MatchedProfessionals
-            candidates={details.matchedPros}
-            isLoading={details.isLoadingMatches}
-            invitingId={details.invitingId}
-            onInvite={details.handleInviteProfessional}
-          />
-        )}
+          {assignmentId ? (
+            <EmployerProjectProgress
+              gallery={details.gallery}
+              isGalleryLoading={details.isGalleryLoading}
+              galleryError={details.galleryError}
+              professionalName={professionalName}
+              currentUserId={currentUser?.id}
+              messages={projectMessages}
+              messagesLoading={messagesLoading}
+              messagesError={messagesError}
+              conversationError={conversationError}
+              isConversationLoading={isConversationLoading}
+              sendingMessage={sendingMessage}
+              inputText={chatMessage}
+              onInputChange={setChatMessage}
+              onSend={handleSendChatMessage}
+            />
+          ) : (
+            <MatchedProfessionals
+              candidates={details.matchedPros}
+              isLoading={details.isLoadingMatches}
+              invitingId={details.invitingId}
+              onInvite={details.handleInviteProfessional}
+            />
+          )}
+        </div>
       </>}
       {isCompletionModalOpen && (
         <EmployerCompletionModal

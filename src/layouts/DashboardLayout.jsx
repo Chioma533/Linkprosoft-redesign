@@ -4,7 +4,9 @@ import DashboardSidebar from "../components/layout/DashboardSidebar";
 import DashboardNavbar from "../components/layout/DashboardNavbar";
 import { useDashboardStore } from "../store/dashboardStore";
 import { useAuthStore } from "../store/authStore";
-import { Home, Search, FileText, Wallet } from "lucide-react";
+import { Home, Wallet } from "lucide-react";
+import ApplicationIcon from "../components/icons/ApplicationIcon.jsx";
+import JobSearchIcon from "../components/icons/JobSearchIcon.jsx";
 import { DashboardContentSkeleton } from "../components/common/preloader/DashboardLoadingScreen";
 import { useNavigate } from "react-router-dom";
 
@@ -116,16 +118,16 @@ const DashboardLayout = ({ children, pageIsLoading = false }) => {
           {(role === "employer"
             ? [
                 { id: "overview",              name: "Overview",     icon: Home     },
-                { id: "browse-professionals",  name: "Browse jobs",  icon: Search   },
+                { id: "browse-professionals",  name: "Browse pros",  icon: JobSearchIcon },
                 { id: "manage-jobs",            name: "My Jobs",      icon: CaseIcon},
-                { id: "manage-applications",    name: "Applications", icon: FileText, to: "/manage-jobs" },
+                { id: "manage-applications",    name: "Applications", icon: ApplicationIcon, to: "/manage-jobs" },
                 { id: "wallet",                name: "Wallet",       icon: Wallet   },
               ]
             : [
                 { id: "overview",      name: "Overview",      icon: Home     },
-                { id: "browse-jobs",   name: "Browse jobs",   icon: Search   },
+                { id: "browse-jobs",   name: "Browse jobs",   icon: JobSearchIcon },
                 { id: "my-jobs",       name: "My Jobs",       icon: CaseIcon},
-                { id: "applications",  name: "Applications",  icon: FileText },
+                { id: "applications",  name: "Applications",  icon: ApplicationIcon },
                 { id: "wallet",        name: "Wallet",         icon: Wallet   },
               ]
           ).map((item) => {

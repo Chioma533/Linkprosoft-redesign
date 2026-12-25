@@ -233,7 +233,7 @@ const ProjectDetailsSubpage = () => {
 
   if (!selectedJob) {
     return (
-      <div className="py-20 px-4 rounded-3xl bg-white border border-gray-100/60 flex flex-col items-center justify-center text-center shadow-xs">
+      <div className="py-20 px-4 rounded-3xl bg-white border border-gray-100/60 flex flex-col items-center justify-center text-center ">
         <div className="text-[#016EA6] mb-3 flex items-center justify-center">
           <CaseIcon className="w-8 h-8" />
         </div>
@@ -243,7 +243,7 @@ const ProjectDetailsSubpage = () => {
         </p>
         <button
           onClick={() => setActiveTab("my-jobs")}
-          className="px-6 py-2.5 bg-[#016EA6] hover:bg-[#061EA6] text-white rounded-full text-xs font-bold transition-all cursor-pointer shadow-sm"
+          className="px-6 py-2.5 bg-[#016EA6] hover:bg-[#061EA6] text-white rounded-full text-xs font-bold transition-all cursor-pointer "
         >
           View My Contracted Jobs
         </button>
@@ -494,10 +494,11 @@ const ProjectDetailsSubpage = () => {
   return (
     <div className="space-y-8 animate-fade-in relative pb-10">
       {/* Back Navigation Bar */}
+      {/**
       <div className="flex items-center justify-between">
         <button
           onClick={() => setActiveTab(previousTab || "my-jobs")}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-gray-50 border border-gray-100/80 rounded-full text-xs font-bold text-gray-700 transition-all shadow-xs cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-gray-50 border border-gray-100/80 rounded-full text-xs font-bold text-gray-700 transition-all  cursor-pointer"
         >
           <FiArrowLeft className="w-3.5 h-3.5" />
           <span>Back to {previousTab === "overview" ? "Overview" : "My Jobs"}</span>
@@ -505,23 +506,23 @@ const ProjectDetailsSubpage = () => {
 
         <span className="text-xs font-semibold text-gray-400">Order ID: {job.orderId}</span>
       </div>
-
+ */}
       {/* Top Header Card */}
-      <div className="grid grid-cols-[56px_minmax(0,1fr)_88px] items-center gap-2 rounded-3xl border border-gray-100/50 bg-white p-2.5 shadow-xs sm:grid-cols-[88px_minmax(0,1fr)_160px] sm:gap-5 sm:p-5">
+      <div className="grid grid-cols-[64px_minmax(0,1fr)_88px] items-center gap-2 rounded-3xl border border-gray-100/50 bg-white p-2.5  sm:grid-cols-[104px_minmax(0,1fr)_160px] sm:gap-5 sm:p-5">
         {job.image ? (
-          <img src={job.image} alt="" className="h-14 w-14 shrink-0 rounded-2xl border border-gray-100 object-cover sm:h-[88px] sm:w-[88px]" />
+          <img src={job.image} alt="" className="h-16 w-16 shrink-0 rounded-[20px] border border-gray-100 object-cover sm:h-[104px] sm:w-[104px]" />
         ) : (
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-gray-100 bg-[#EBF3FA] text-[#016EA6] sm:h-[88px] sm:w-[88px]">
-            <CaseIcon className="h-7 w-7 sm:h-10 sm:w-10" aria-hidden="true" />
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[20px] border border-gray-100 bg-[#EBF3FA] text-[#016EA6] sm:h-[104px] sm:w-[104px]">
+            <CaseIcon className="h-8 w-8 sm:h-12 sm:w-12" aria-hidden="true" />
           </div>
         )}
 
-        <div className="min-w-0 space-y-1.5 sm:space-y-2">
-          <h2 className="text-sm font-bold leading-tight text-gray-900 sm:text-xl">{job.title}</h2>
-          <div className="text-[10px] font-semibold text-gray-400 sm:text-xs">
+        <div className="min-w-0 self-center space-y-1.5 sm:space-y-2">
+          <h2 className="text-[13px] font-bold leading-tight text-gray-900 sm:text-xl">{job.title}</h2>
+          <div className="text-[9px] font-semibold text-gray-400 sm:text-xs">
             <span>ID: {job.orderId} · {job.category}</span>
           </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] font-semibold text-gray-400 sm:gap-4 sm:pt-1 sm:text-[10px]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[8px] font-semibold text-gray-400 sm:gap-4 sm:pt-1 sm:text-[10px]">
             <span className="flex items-center gap-1">
               <FiUser className="h-3 w-3 text-[#016EA6]" />
               <span>{job.client}</span>
@@ -613,26 +614,26 @@ const ProjectDetailsSubpage = () => {
       </div>
 
       {/* Escrow Banner */}
-      <div className="relative isolate min-h-[122px] overflow-hidden rounded-3xl bg-gradient-to-br from-[#016EA6] to-[#014f7a] p-4 text-white shadow-sm sm:min-h-[150px] sm:p-6">
-        <img src="/secure_wallet_illustration.png" alt="" aria-hidden="true" className="pointer-events-none absolute -left-4 -bottom-3 z-0 w-24 object-contain sm:w-36" />
-        <div className="relative z-10 grid gap-3 pl-[76px] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:pl-28">
+      <div className="relative isolate min-h-[132px] overflow-hidden rounded-[40px] bg-gradient-to-br from-[#016EA6] to-[#014f7a] p-3 text-white sm:min-h-[150px] sm:rounded-[56px] sm:p-6 md:rounded-3xl">
+        <img src="/secure_wallet_illaustration_updated.png" alt="" aria-hidden="true" className="pointer-events-none absolute -bottom-2 -left-1 z-0 w-[92px] object-contain sm:-left-4 sm:-bottom-3 sm:w-36" />
+        <div className="relative z-10 grid min-h-[108px] items-center gap-2 pl-[82px] sm:min-h-[102px] sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-3 sm:pl-28">
           <div className="min-w-0">
-            <span className="text-[10px] font-semibold text-sky-100 sm:text-xs">Project Payment</span>
-            <span className="mt-1 block text-[9px] font-medium text-sky-100/90 sm:text-[10px]">Total Project Budget</span>
-            <h2 className="mt-0.5 text-lg font-extrabold tracking-tight sm:text-2xl">{job.budget > 0 ? formatCurrency(job.budget) : "Unavailable"}</h2>
+            <span className="text-[10px] font-semibold leading-tight text-sky-100 sm:text-xs">Project Payment</span>
+            <span className="mt-1 block text-[8px] font-medium text-sky-100/90 sm:text-[10px]">Total Project Budget</span>
+            <h2 className="mt-0.5 text-base font-extrabold tracking-tight sm:text-2xl">{job.budget > 0 ? formatCurrency(job.budget) : "Unavailable"}</h2>
           </div>
-          <div className="grid grid-cols-2 gap-1.5 sm:min-w-[270px] sm:gap-2">
-            <div className="rounded-xl bg-[#004D70]/80 px-2.5 py-2 sm:rounded-2xl sm:px-3">
-              <span className="block text-[8px] text-sky-100 sm:text-[9px]">Escrow held</span>
-              <span className="mt-0.5 block truncate text-[9px] font-bold sm:text-xs">{escrowAmountLabel}</span>
+          <div className="flex w-fit max-w-full flex-wrap gap-1.5 sm:grid sm:grid-cols-2 sm:gap-2 sm:min-w-[270px]">
+            <div className="w-fit max-w-full flex-none rounded-[14px] bg-[#004D70]/80 px-2 py-1.5 sm:min-w-0 sm:rounded-2xl sm:px-3 sm:py-2">
+              <span className="block text-[7px] text-sky-100 sm:text-[9px]">Escrow held</span>
+              <span className="mt-0.5 block truncate text-[8px] font-bold sm:text-xs">{escrowAmountLabel}</span>
             </div>
-            <div className="rounded-xl bg-[#004D70]/80 px-2.5 py-2 sm:rounded-2xl sm:px-3">
-              <span className="block text-[8px] text-sky-100 sm:text-[9px]">Status</span>
-              <span className="mt-0.5 block truncate text-[9px] font-bold sm:text-xs">{escrowStatusLabel}</span>
+            <div className="w-fit max-w-full flex-none rounded-[14px] bg-[#004D70]/80 px-2 py-1.5 sm:min-w-0 sm:rounded-2xl sm:px-3 sm:py-2">
+              <span className="block text-[7px] text-sky-100 sm:text-[9px]">Status</span>
+              <span className="mt-0.5 block truncate text-[8px] font-bold sm:text-xs">{escrowStatusLabel}</span>
             </div>
           </div>
         </div>
-        {escrowError && <button type="button" onClick={loadAssignmentEscrow} className="relative z-10 ml-[76px] mt-1 text-[9px] font-semibold underline sm:ml-28">Retry escrow status</button>}
+        {escrowError && <button type="button" onClick={loadAssignmentEscrow} className="relative z-10 ml-[82px] mt-1 text-[9px] font-semibold underline sm:ml-28">Retry escrow status</button>}
       </div>
 
       {/* Progress Gallery & Message Box (hidden while awaiting invitation response) */}
@@ -650,7 +651,7 @@ const ProjectDetailsSubpage = () => {
         </section>
       ) : (
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
-        <div className="rounded-3xl border border-gray-100/50 bg-white p-4 shadow-xs sm:p-6 space-y-4">
+        <div className="rounded-3xl border border-gray-100/50 bg-white p-4  sm:p-6 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-gray-900">Proof of Work Gallery</h3>
             <input
@@ -705,7 +706,7 @@ const ProjectDetailsSubpage = () => {
           )}
         </div>
 
-        <div className="flex min-h-[260px] flex-col justify-between gap-4 rounded-3xl border border-gray-100/50 bg-white p-4 shadow-xs sm:min-h-[340px] sm:gap-6 sm:p-6">
+        <div className="flex min-h-[260px] flex-col justify-between gap-4 rounded-3xl border border-gray-100/50 bg-white p-4  sm:min-h-[340px] sm:gap-6 sm:p-6">
           <div>
             <h3 className="mb-4 text-sm font-bold text-gray-900">Message Box</h3>
             <div className="flex items-center gap-3 border-b border-gray-50 pb-4 mb-4">
@@ -818,7 +819,7 @@ const ProjectDetailsSubpage = () => {
                 <button
                   type="submit"
                   disabled={isSubmittingDispute}
-                  className="px-6 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-full text-xs font-bold transition-all cursor-pointer shadow-sm disabled:opacity-50"
+                  className="px-6 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-full text-xs font-bold transition-all cursor-pointer  disabled:opacity-50"
                 >
                   {isSubmittingDispute ? "Submitting..." : "Submit Dispute"}
                 </button>

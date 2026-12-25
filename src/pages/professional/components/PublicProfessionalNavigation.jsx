@@ -1,7 +1,9 @@
 import CaseIcon from "../../../components/icons/CaseIcon.jsx";
+import ApplicationIcon from "../../../components/icons/ApplicationIcon.jsx";
+import JobSearchIcon from "../../../components/icons/JobSearchIcon.jsx";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { FiChevronLeft, FiChevronRight, FiCreditCard, FiFileText, FiHome, FiMenu, FiSearch, FiX } from "react-icons/fi";
+import { FiChevronLeft, FiChevronRight, FiCreditCard, FiHome, FiMenu, FiX } from "react-icons/fi";
 import Logo from "../../../assets/images/linkprosoft-logo.webp";
 
 export const PublicProfessionalPagination = ({ currentPage, totalPages, onPageChange }) => {
@@ -49,9 +51,9 @@ export const PublicProfessionalNavbar = () => {
 export const PublicProfessionalBottomNav = () => {
   const items = [
     { id: "overview", label: "Overview", icon: FiHome, path: "/login" },
-    { id: "browse-jobs", label: "Browse jobs", icon: FiSearch, path: "/professionals" },
+    { id: "browse-jobs", label: "Browse jobs", icon: JobSearchIcon, path: "/professionals" },
     { id: "my-jobs", label: "My Jobs", icon: CaseIcon, path: "/login" },
-    { id: "applications", label: "Applications", icon: FiFileText, path: "/login" },
+    { id: "applications", label: "Applications", icon: ApplicationIcon, path: "/login" },
     { id: "wallet", label: "Wallet", icon: FiCreditCard, path: "/login" },
   ];
   return <div className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-100 shadow-lg md:hidden"><nav className="flex items-center justify-around py-2 px-2 max-w-md mx-auto">{items.map((item) => { const Icon = item.icon; const active = item.id === "browse-jobs"; return <Link key={item.id} to={item.path} id={`public-mobile-bottom-nav-${item.id}`} className={`flex flex-col items-center justify-center flex-1 py-1 px-1 transition-all duration-150 cursor-pointer ${active ? "text-[#016EA6] font-semibold" : "text-gray-400 hover:text-gray-600 font-normal"}`}><Icon className={`w-5 h-5 transition-transform duration-150 ${active ? "scale-110 text-[#016EA6]" : "text-gray-400"}`} /><span className="text-[10px] mt-1 tracking-tight truncate max-w-full">{item.label}</span></Link>; })}</nav><div className="pb-1 pt-0.5 flex justify-center"><div className="w-32 h-1 bg-gray-900/80 rounded-full" /></div></div>;

@@ -240,6 +240,8 @@ export const API_PATHS = {
 
   MESSAGING: {
     THREADS: "/api/chat/threads",
+    THREADS_BY_PUBLIC_PROFILE: (slug) =>
+      `/api/chat/threads/by-public-profile/${encodeURIComponent(slug)}`,
     THREAD_MESSAGES: (threadId) => `/api/chat/threads/${threadId}/messages`,
     THREAD_READ: (threadId) => `/api/chat/threads/${threadId}/read`,
     USER_INFO: (userId) => `/api/chat/users/${userId}`,

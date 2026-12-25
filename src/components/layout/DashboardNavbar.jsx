@@ -131,6 +131,12 @@ const DashboardNavbar = ({ title, isOpen, onMenuClick, onBack }) => {
 
   // Search Action Execution
   const handleSelectNav = (tabId) => {
+    if (tabId === "manage-applications") {
+      navigate("/manage-jobs");
+      setIsSearchFocused(false);
+      setMobileSearchOpen(false);
+      return;
+    }
     if (tabId === "settings" && title !== "settings") setPreviousTab(title);
     setActiveTab(tabId);
     setIsSearchFocused(false);

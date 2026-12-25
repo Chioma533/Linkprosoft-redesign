@@ -29,6 +29,9 @@ export const messagingService = {
   async createThread(participantId) {
     return dataOf(await axiosInstance.post(API_PATHS.MESSAGING.THREADS, { participantId }));
   },
+  async createThreadForPublicProfile(slug) {
+    return dataOf(await axiosInstance.post(API_PATHS.MESSAGING.THREADS_BY_PUBLIC_PROFILE(slug)));
+  },
   async getThreads() {
     const data = dataOf(await axiosInstance.get(API_PATHS.MESSAGING.THREADS));
     return Array.isArray(data) ? data : data.threads ?? [];

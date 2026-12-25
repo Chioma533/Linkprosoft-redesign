@@ -6,8 +6,10 @@ import { useDashboardStore } from "../store/dashboardStore";
 import { useAuthStore } from "../store/authStore";
 import { Home, Search, FileText, Wallet } from "lucide-react";
 import { DashboardContentSkeleton } from "../components/common/preloader/DashboardLoadingScreen";
+import { useNavigate } from "react-router-dom";
 
 const DashboardLayout = ({ children, pageIsLoading = false }) => {
+  const navigate = useNavigate();
   const { activeTab, setActiveTab, setPreviousTab, fetchDashboardData, isLoading, error } = useDashboardStore();
   const { user } = useAuthStore();
   const role = user?.role || "professional";
@@ -116,7 +118,7 @@ const DashboardLayout = ({ children, pageIsLoading = false }) => {
                 { id: "overview",              name: "Overview",     icon: Home     },
                 { id: "browse-professionals",  name: "Browse jobs",  icon: Search   },
                 { id: "manage-jobs",            name: "My Jobs",      icon: CaseIcon},
-                { id: "messages",              name: "Applications", icon: FileText },
+                { id: "manage-applications",    name: "Applications", icon: FileText, to: "/manage-jobs" },
                 { id: "wallet",                name: "Wallet",       icon: Wallet   },
               ]
             : [
@@ -132,7 +134,7 @@ const DashboardLayout = ({ children, pageIsLoading = false }) => {
             return (
               <button
                 key={item.id}
-                onClick={() => setActiveTab(item.id)}
+                onClick={() => item.to ? navigate(item.to) : setActiveTab(item.id)}
                 className={`flex flex-col items-center justify-center py-1 flex-1 cursor-pointer transition-colors duration-200
                   ${isActive ? "text-[#016EA6]" : "text-gray-400 hover:text-gray-600"}`}
               >

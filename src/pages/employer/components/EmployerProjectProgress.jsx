@@ -19,7 +19,7 @@ const EmployerProjectProgress = ({
   onInputChange,
   onSend,
 }) => (
-  <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.8fr)_minmax(300px,1fr)]">
+  <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
     <section className="overflow-hidden rounded-[22px] border border-gray-100 bg-white shadow-sm">
       <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4 sm:px-6">
         <div>

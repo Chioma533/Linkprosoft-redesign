@@ -277,6 +277,12 @@ const ProjectDetailsSubpage = () => {
     id: selectedJob.id || "job-1",
     orderId: selectedJob.orderId || selectedJob.order_id || `ORD-${String(selectedJob.id).slice(0, 6)}`,
     title: selectedJob.title || selectedJob.jobTitle || "Contracted Project",
+    image:
+      selectedJob.thumbnailUrl ||
+      selectedJob.imageUrl ||
+      selectedJob.coverImageUrl ||
+      selectedJob.image?.url ||
+      "",
     category: selectedJob.skill?.name || selectedJob.category?.name || selectedJob.category || selectedJob.skill?.category || "General Service",
     location: selectedJob.location || "Lekki, Lagos",
     budget: Number(selectedJob.budget || selectedJob.totalAmount || 0),
@@ -501,25 +507,28 @@ const ProjectDetailsSubpage = () => {
       </div>
 
       {/* Top Header Card */}
-      <div className="bg-white p-6 rounded-3xl border border-gray-100/50 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div className="flex flex-col sm:flex-row gap-5 items-start sm:items-center">
-          <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-[#EBF3FA] text-[#016EA6] flex items-center justify-center relative shrink-0 border border-gray-100">
-            <CaseIcon className="w-10 h-10" aria-hidden="true" />
+      <div className="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-3 rounded-3xl border border-gray-100/50 bg-white p-3 shadow-xs sm:grid-cols-[88px_minmax(0,1fr)_160px] sm:gap-5 sm:p-5">
+        {job.image ? (
+          <img src={job.image} alt="" className="h-16 w-16 shrink-0 rounded-2xl border border-gray-100 object-cover sm:h-[88px] sm:w-[88px]" />
+        ) : (
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-gray-100 bg-[#EBF3FA] text-[#016EA6] sm:h-[88px] sm:w-[88px]">
+            <CaseIcon className="h-8 w-8 sm:h-10 sm:w-10" aria-hidden="true" />
           </div>
+        )}
 
-          <div className="space-y-2">
+          <div className="min-w-0 space-y-1.5 sm:space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-xl font-bold text-gray-900 leading-tight">{job.title}</h2>
+              <h2 className="text-sm font-bold leading-tight text-gray-900 sm:text-xl">{job.title}</h2>
               <span className="px-2.5 py-0.5 bg-orange-50 text-orange-500 rounded-full font-bold text-[10px] uppercase">
                 {formatStatusLabel(job.status === "Active" ? "In Progress" : job.status)}
               </span>
             </div>
-            <div className="text-xs text-gray-400 font-semibold">
-              <span>Category: {job.category}</span>
+            <div className="text-[10px] font-semibold text-gray-400 sm:text-xs">
+              <span>ID: {job.orderId} · {job.category}</span>
             </div>
-            <div className="flex flex-wrap items-center gap-4 text-[10px] text-gray-400 font-semibold pt-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] font-semibold text-gray-400 sm:gap-4 sm:pt-1 sm:text-[10px]">
               <span className="flex items-center gap-1">
-                <CaseIcon className="w-3.5 h-3.5 text-[#016EA6]" />
+                <FiUser className="h-3 w-3 text-[#016EA6]" />
                 <span>{job.client}</span>
               </span>
               <span className="flex items-center gap-1">
@@ -532,9 +541,8 @@ const ProjectDetailsSubpage = () => {
               </span>
             </div>
           </div>
-        </div>
 
-        <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 min-w-[160px] sm:self-start lg:self-center">
+        <div className="col-span-2 flex min-w-[160px] flex-col gap-2.5 sm:col-span-1 sm:self-center">
           {isInvitedAssignment ? (
             <>
               <button
@@ -607,31 +615,26 @@ const ProjectDetailsSubpage = () => {
       </div>
 
       {/* Escrow Banner */}
-      <div className="bg-gradient-to-r from-[#013554] via-[#01507B] to-[#016EA6] p-6 sm:p-8 rounded-3xl text-white shadow-xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="flex items-center gap-5 relative z-10">
-          <div className="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center shrink-0 border border-white/15">
-            <svg className="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-            </svg>
+      <div className="relative isolate min-h-[122px] overflow-hidden rounded-3xl bg-gradient-to-br from-[#016EA6] to-[#014f7a] p-4 text-white shadow-sm sm:min-h-[150px] sm:p-6">
+        <img src="/secure_wallet_illustration.png" alt="" aria-hidden="true" className="pointer-events-none absolute -left-4 -bottom-3 z-0 w-24 object-contain sm:w-36" />
+        <div className="relative z-10 grid gap-3 pl-[76px] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:pl-28">
+          <div className="min-w-0">
+            <span className="text-[10px] font-semibold text-sky-100 sm:text-xs">Project Payment</span>
+            <span className="mt-1 block text-[9px] font-medium text-sky-100/90 sm:text-[10px]">Total Project Budget</span>
+            <h2 className="mt-0.5 text-lg font-extrabold tracking-tight sm:text-2xl">{job.budget > 0 ? formatCurrency(job.budget) : "Unavailable"}</h2>
           </div>
-          <div>
-            <span className="text-xs text-sky-200 font-semibold tracking-wide uppercase">Project payment status</span>
-            <span className="text-[10px] text-sky-200/80 font-medium block mt-1">Total Agreed Project Budget</span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">{formatCurrency(job.budget)}</h1>
-          </div>
-        </div>
-        <div className="flex items-center gap-3 relative z-10 w-full md:w-auto">
-          <div className="bg-white/10 border border-white/10 p-3 rounded-2xl text-left flex-1 md:flex-initial md:min-w-[120px]">
-            <span className="text-[9px] text-sky-200 font-bold block">Escrow amount</span>
-            <span className="text-xs font-extrabold block mt-0.5">{escrowAmountLabel}</span>
-            {escrowError && <button type="button" onClick={loadAssignmentEscrow} className="mt-1 text-[9px] font-semibold underline">Retry</button>}
-          </div>
-          <div className="bg-white/10 border border-white/10 p-3 rounded-2xl text-left flex-1 md:flex-initial md:min-w-[120px]">
-            <span className="text-[9px] text-sky-200 font-bold block">Status</span>
-            <span className="text-xs font-extrabold text-sky-100 block mt-0.5">{escrowStatusLabel}</span>
+          <div className="grid grid-cols-2 gap-1.5 sm:min-w-[270px] sm:gap-2">
+            <div className="rounded-xl bg-[#004D70]/80 px-2.5 py-2 sm:rounded-2xl sm:px-3">
+              <span className="block text-[8px] text-sky-100 sm:text-[9px]">Escrow held</span>
+              <span className="mt-0.5 block truncate text-[9px] font-bold sm:text-xs">{escrowAmountLabel}</span>
+            </div>
+            <div className="rounded-xl bg-[#004D70]/80 px-2.5 py-2 sm:rounded-2xl sm:px-3">
+              <span className="block text-[8px] text-sky-100 sm:text-[9px]">Status</span>
+              <span className="mt-0.5 block truncate text-[9px] font-bold sm:text-xs">{escrowStatusLabel}</span>
+            </div>
           </div>
         </div>
+        {escrowError && <button type="button" onClick={loadAssignmentEscrow} className="relative z-10 ml-[76px] mt-1 text-[9px] font-semibold underline sm:ml-28">Retry escrow status</button>}
       </div>
 
       {/* Progress Gallery & Message Box (hidden while awaiting invitation response) */}
@@ -648,8 +651,8 @@ const ProjectDetailsSubpage = () => {
           )}
         </section>
       ) : (
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 bg-white p-6 rounded-3xl border border-gray-100/50 shadow-xs space-y-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
+        <div className="rounded-3xl border border-gray-100/50 bg-white p-4 shadow-xs sm:p-6 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-gray-900">Proof of Work Gallery</h3>
             <input
@@ -670,7 +673,7 @@ const ProjectDetailsSubpage = () => {
             </button>
           </div>
           {gallery.length > 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
               {gallery.map((item, index) => {
                 const url = galleryMediaUrl(item);
                 const mediaType = item?.mimeType || item?.contentType || item?.type || "";
@@ -678,9 +681,9 @@ const ProjectDetailsSubpage = () => {
                 return (
                   <div key={item.id || item.mediaId || url || index} className="overflow-hidden rounded-xl border border-gray-100 bg-gray-50">
                     {url && isVideo ? (
-                      <video src={url} controls className="w-full aspect-video object-cover" aria-label={item.caption || "Project work video"} />
+                      <video src={url} controls className="aspect-square w-full object-cover sm:aspect-video" aria-label={item.caption || "Project work video"} />
                     ) : url ? (
-                      <img src={url} alt={item.caption || "Project work"} className="w-full aspect-video object-cover" />
+                      <img src={url} alt={item.caption || "Project work"} className="aspect-square w-full object-cover sm:aspect-video" />
                     ) : (
                       <p className="p-3 text-xs text-gray-500">Media preview unavailable.</p>
                     )}
@@ -704,9 +707,9 @@ const ProjectDetailsSubpage = () => {
           )}
         </div>
 
-        <div className="bg-white p-6 rounded-3xl border border-gray-100/50 shadow-xs flex flex-col justify-between gap-6 min-h-[340px]">
+        <div className="flex min-h-[260px] flex-col justify-between gap-4 rounded-3xl border border-gray-100/50 bg-white p-4 shadow-xs sm:min-h-[340px] sm:gap-6 sm:p-6">
           <div>
-            <h3 className="text-sm font-bold text-gray-900 mb-4">Project Communications</h3>
+            <h3 className="mb-4 text-sm font-bold text-gray-900">Message Box</h3>
             <div className="flex items-center gap-3 border-b border-gray-50 pb-4 mb-4">
               <div className="w-9 h-9 rounded-full overflow-hidden shrink-0 border border-gray-100">
                 <div className="flex h-full w-full items-center justify-center bg-[#EBF3FA] text-[#016EA6]">

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Calendar,
   Bell,
@@ -28,6 +28,7 @@ import {
 } from "../../utils/dashboardNavbar";
 
 const DashboardSidebar = ({ activeTab, onTabChange, isOpen, onClose }) => {
+  const navigate = useNavigate();
   const { user } = useAuthStore();
   const {
     messages = [],
@@ -89,6 +90,7 @@ const DashboardSidebar = ({ activeTab, onTabChange, isOpen, onClose }) => {
       ? [
           { id: "overview", name: "Overview", icon: HomeIcon },
           { id: "manage-jobs", name: "Manage jobs", icon: CaseIcon },
+          { id: "manage-applications", name: "Applications", icon: FileText, to: "/manage-jobs" },
           { id: "browse-professionals", name: "Browse Professionals", icon: TieIcon },
           { id: "messages", name: "Messages", icon: Message02Icon },
           { id: "wallet", name: "Wallet", icon: WalletIcon },
@@ -140,7 +142,11 @@ const DashboardSidebar = ({ activeTab, onTabChange, isOpen, onClose }) => {
   };
 
   const handleSearchNavigation = (tabId) => {
-    onTabChange(tabId);
+    if (tabId === "manage-applications") {
+      navigate("/manage-jobs");
+    } else {
+      onTabChange(tabId);
+    }
     onClose?.();
   };
 
@@ -219,7 +225,7 @@ const DashboardSidebar = ({ activeTab, onTabChange, isOpen, onClose }) => {
             <button
               key={item.id}
               type="button"
-              onClick={() => onTabChange(item.id)}
+              onClick={() => item.to ? navigate(item.to) : onTabChange(item.id)}
               className={`relative z-10 flex items-center rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer select-none group ${
                 isOpen
                   ? "w-full gap-3 px-4 py-3"

@@ -38,7 +38,9 @@ export const useMessagingStore = create((set, get) => ({
     }
   },
   startConversation: async (contact) => {
-    const thread = await messagingService.createThread(contact.id);
+    const thread = contact.publicSlug
+      ? await messagingService.createThreadForPublicProfile(contact.publicSlug)
+      : await messagingService.createThread(contact.id);
     set((state) => {
       const existing = state.threads.find((item) => item.id === thread.id);
       return {

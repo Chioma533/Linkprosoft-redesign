@@ -41,20 +41,20 @@ const PublicProfessionalProfile = () => {
 
   const handleContact = async () => {
     if (!state.profile) return;
-    const targetUserId = state.profile.userId || state.profile.id;
     if (!isAuthenticated) {
       toast("Please log in to contact this professional");
       navigate("/login");
       return;
     }
-    if (currentUser?.id === targetUserId) {
-      toast("You cannot message your own account");
+    const publicSlug = state.profile.canonicalSlug || state.profile.slug || slug;
+    if (!publicSlug) {
+      toast.error("Messaging is unavailable because this profile has no public URL.");
       return;
     }
     try {
       setIsContacting(true);
       const contactObj = {
-        id: targetUserId,
+        publicSlug,
         fullName: state.profile.fullName || "Professional",
         avatarUrl: state.profile.avatarUrl || null,
         profession: state.profile.profession || "Professional",

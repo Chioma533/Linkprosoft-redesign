@@ -15,6 +15,7 @@ const employerNavigationItems = [
   { id: "overview", label: "Overview", icon: FiCompass, keywords: ["home", "dashboard", "overview", "stats"] },
   { id: "browse-professionals", label: "Browse Professionals", icon: FiSearch, keywords: ["browse", "find", "professionals", "talent", "hire"] },
   { id: "manage-jobs", label: "My Jobs", icon: CaseIcon, keywords: ["my jobs", "manage", "contracts", "orders", "active"] },
+  { id: "manage-applications", label: "Applications", icon: FiFileText, keywords: ["applications", "offers", "proposals", "review applicants", "hire", "accept"] },
   { id: "messages", label: "Messages & Chats", icon: FiMessageSquare, keywords: ["messages", "chat", "inbox", "conversations"] },
   { id: "wallet", label: "Wallet & Escrow", icon: FiCreditCard, keywords: ["wallet", "escrow", "funds", "balance", "payments", "money"] },
   { id: "open-dispute", label: "Dispute Center", icon: FiFileText, keywords: ["dispute", "resolution", "help", "claim"] },
